@@ -27,9 +27,10 @@ function setInvTab(tab){
   if(tab==='seeds'){shopSig='';openModal('m-shop');shopUpdate();}else{invToggle(true);}
 }
 function seedToggle(v){
-  const el=$('seedpop'),open=v===undefined?!el.classList.contains('open'):v;
+  const el=$('seedpop');if(!el)return;
+  const open=v===undefined?!el.classList.contains('open'):v;
   el.classList.toggle('open',open);
-  $('seedbtn').classList.toggle('open',open);
+  const sb=$('seedbtn');if(sb)sb.classList.toggle('open',open);
 }
 function ui(force){hint();invUpdate();
  const nb=Object.values(S.b).reduce((a,b)=>a+b,0);const ce=$('coins');if(ce&&ce.textContent!==String(S.coins)){ce.textContent=S.coins;const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}
@@ -44,7 +45,7 @@ function ui(force){hint();invUpdate();
  const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,plots.length,S.chests.length,Object.values(S.seeds).join(),S.helpers.map(h=>`${h.on?1:0}.${h.spd||0}.${h.cap||0}`).join('')].join('|');
  if(key===sig&&!force)return;sig=key;
  const cb=$('chest-btn');if(cb)cb.textContent='Chest · '+chestCost()+'c';
- $('seedico').src=ASSETS[S.sel+'_seed.png']||'';
+ const si=$('seedico');if(si)si.src=ASSETS[S.sel+'_seed.png']||'';
  $('crops').innerHTML=stock.length
    ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${CROPS[c].sell}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
@@ -73,11 +74,11 @@ function ui(force){hint();invUpdate();
 }
 $('sell').onclick=()=>sellAll();
 document.querySelectorAll('.tool-btn').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
-$('seedbtn').onclick=e=>{e.stopPropagation();seedToggle()};
+const _sb=$('seedbtn');if(_sb)_sb.onclick=e=>{e.stopPropagation();seedToggle()};
 $('buyseeds').onclick=()=>{seedToggle(false);shopSig='';openModal('m-shop');shopUpdate()};
 document.addEventListener('pointerdown',e=>{
-  const pop=$('seedpop');
-  if(pop.classList.contains('open')&&!pop.contains(e.target)&&!$('seedbtn').contains(e.target))seedToggle(false);
+  const pop=$('seedpop'),sb=$('seedbtn');
+  if(pop&&pop.classList.contains('open')&&!pop.contains(e.target)&&(!sb||!sb.contains(e.target)))seedToggle(false);
 });
 
 addEventListener('keydown',e=>{const i=+e.key-1;const l=ownedSeeds();if(l[i]){S.sel=l[i];ui(true)}});
