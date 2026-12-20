@@ -559,7 +559,7 @@ function zoomCenter(f){const r=cv.getBoundingClientRect();zoomAt(r.left+r.width/
 /* minecart & vertical side tracks (Track 1 right edge, unlockable Track 2 left edge) */
 const trackX=()=>rectOf(S.land)[2]+1;
 const trackXOf=c=>c.side==='left'?rectOf(S.land)[0]-1:rectOf(S.land)[2]+1;
-const trackStopY=()=>rectOf(S.land)[1]+1;
+const trackStopY=()=>rectOf(S.land)[1];
 const cartParkY=()=>(trackStopY()+1)*T+38;
 const cartOffY=()=>(rectOf(S.land)[3]+4)*T+48;
 const cartStandOf=c=>({x:c.side==='left'?rectOf(S.land)[0]*T+12:trackXOf(c)*T-12,y:cartParkY()-2});
