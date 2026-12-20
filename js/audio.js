@@ -129,7 +129,7 @@ const SND = (() => {
     },
     harvest() {
       if (!ok('harvest', 0.085)) return;
-      const p = 0.92 + Math.random() * 0.28;
+      const p = 0.92 + Math.random() * 0.16;
       noiseBurst(2200 * p, 0.9, 0.13, 0.14, 'highpass');
       tone(440 * p, 660 * p, 0.14, 0.09, 'triangle', 0.015);
     },
@@ -154,7 +154,7 @@ const SND = (() => {
     },
     rain(amt, isPaused) {
       if (!ctx || !rainGain) return;
-      const target = muted || isPaused ? 0 : Math.max(0, Math.min(1, amt)) * 0.16;
+      const target = muted || isPaused ? 0 : Math.max(0, Math.min(1, amt)) * 0.28;
       rainGain.gain.setTargetAtTime(target, ctx.currentTime, 0.18);
     }
   };
