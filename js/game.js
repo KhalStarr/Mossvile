@@ -66,7 +66,8 @@ names.push(['oak1','oak1.png'],['oak2','oak2.png'],['soil','soil_wang.png'],['fe
 addEventListener('load',()=>{Promise.all(names.map(([k,f])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=r;i.src=ASSETS[f]}))).then(start)});
 const MT={0:15,1:9,2:8,3:1,4:4,5:5,6:13,7:0,8:3,9:14,10:7,11:2,12:11,13:10,14:12,15:16};
 const PMT={1:12,2:10,3:11,4:2,5:7,6:14,7:3,8:0,9:13,10:5,11:4,12:1,13:8,14:9,15:6};
-const pathAt=(x,y,k)=>unlocked(x,y)&&S.paths[x+','+y]===k?1:0;
+function pathAllowed(x,y){if(unlocked(x,y))return true;const r=rectOf(S.land);if(y<r[1]||y>r[3])return false;return x===trackX()||(S.track2&&x===r[0]-1)}
+const pathAt=(x,y,k)=>pathAllowed(x,y)&&S.paths[x+','+y]===k?1:0;
 const soilAt=(x,y)=>{const p=PM.get(x+','+y);return p&&isOn(p)&&p.till?1:0};
 const wetAt=(x,y)=>{const p=PM.get(x+','+y);return !!(p&&isOn(p)&&p.till&&p.wet)};
 const deco=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=Math.sin(x*91.7+y*37.3)*1e4;if(r-Math.floor(r)<.07&&!(x>=CX-2&&x<=CX+2&&y>=TOP_Y&&y<=TOP_Y+4))deco.push([x,y])}
@@ -136,7 +137,8 @@ function drawPlots(){
  if(!hoverTile)return;
  const {tx,ty}=hoverTile,cx=tx*T,cy=ty*T;
  if(toolMode==='play')return;
- if(!canBuildAt(tx,ty)){
+ const isPathTool=toolMode==='dirt'||toolMode==='cobble';
+ if(isPathTool?!pathAllowed(tx,ty):!canBuildAt(tx,ty)){
   g.fillStyle='rgba(224,108,98,.18)';g.fillRect(cx+2,cy+2,T-4,T-4);
   g.strokeStyle='rgba(224,108,98,.55)';g.lineWidth=2;g.strokeRect(cx+2,cy+2,T-4,T-4);
   return;
@@ -727,7 +729,7 @@ function clearPlot(p){
  pop(p.x*T+T/2,p.y*T+34,'Grass','#7dd38a');
 }
 function eraseAt(tx,ty){
- if(!unlocked(tx,ty))return;
+ if(!unlocked(tx,ty)){if(pathAllowed(tx,ty)&&S.paths[tx+','+ty]){delete S.paths[tx+','+ty];pop(tx*T+T/2,ty*T+30,'Path removed','#e8c56b');saveGame()}return}
  const ch=chestAt(tx,ty);
  if(ch){
   if(S.chests.length<=1){pop(tx*T+T/2,ty*T+26,'Keep 1 chest','#e8c56b');return}
@@ -745,8 +747,9 @@ function eraseAt(tx,ty){
  if(S.paths[k]){delete S.paths[k];pop(tx*T+T/2,ty*T+30,'Path removed','#e8c56b');saveGame();return}
 }
 function useToolAt(tx,ty){
- if(!canBuildAt(tx,ty))return;
  const k=tx+','+ty;
+ if(toolMode==='dirt'||toolMode==='cobble'){if(pathAllowed(tx,ty)&&S.paths[k]!==toolMode){S.paths[k]=toolMode;if(typeof SND!=='undefined')SND.build();burst(tx*T+T/2,ty*T+T/2,toolMode==='dirt'?'#c49a66':'#b8b0a8',4,32,22);saveGame()}return}
+ if(!canBuildAt(tx,ty))return;
  if(toolMode==='soil'){
   if(S.fences[k])return;
   if(!PM.has(k)){ensurePlot(tx,ty);if(typeof SND!=='undefined')SND.build();pop(tx*T+T/2,ty*T+30,'Soil placed','#e0c08c')}
@@ -787,7 +790,7 @@ function helperAt(pt){let hit=null;for(const h of S.helpers){if(Math.abs(pt.x-h.
 let down=false,lastKey=null,held=null,heldOx=0,heldOy=0,pan=null,pinching=false;
 cv.addEventListener('pointerleave',()=>{hoverTile=null});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();const {tx,ty}=tileAt(e);eraseAt(tx,ty);ui()});
-cv.addEventListener('pointerdown',e=>{if(e.button===2)return;const pt=canvasPt(e),tx=Math.floor(pt.x/T),ty=Math.floor(pt.y/T);const _hitC=toolMode==='play'?cartAt(pt):null;if(_hitC&&sendCart(_hitC)){ui();return}const _hitCh=chestAt(tx,ty);if(_hitCh&&toolMode!=='erase'){openChest(_hitCh);return}
+cv.addEventListener('pointerdown',e=>{if(e.button===2)return;const pt=canvasPt(e),tx=Math.floor(pt.x/T),ty=Math.floor(pt.y/T);const _hitC=toolMode==='play'?cartAt(pt):null;if(_hitC&&sendCart(_hitC)){ui();return}const _hitCh=chestAt(tx,ty);if(_hitCh&&toolMode!=='erase'&&toolMode!=='dirt'&&toolMode!=='cobble'){openChest(_hitCh);return}
  if(toolMode!=='play'){if(pinching)return;down=true;lastKey=tx+','+ty;useToolAt(tx,ty);ui();return}
  const h=helperAt(pt);if(h){held=h;heldOx=pt.x-h.x;heldOy=pt.y-h.y;if(h.task&&h.task.p)h.task.p.claim=null;if(h.task&&h.task.drop&&h.task.drop.claim===h)h.task.drop.claim=null;h.task=null;h.wpt=null;h.bench=null;h.state='held';h.dir='S';h.label='Wheee!';cv.style.cursor='grabbing';pop(h.x,h.y-56,'Wheee!','#e8c56b');ui();return}
  if(pinching)return;const pp=plotAt(e);if(!pp){pan={sx:e.clientX,sy:e.clientY,cx:CAM.x,cy:CAM.y};CAM.follow=false;cv.style.cursor='grabbing';return}
