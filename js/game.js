@@ -93,7 +93,7 @@ function drawGround(){
   if(!m)continue;const [sx,sy]=tile(MT[m]);
   const cells=[[x-1,y-1],[x,y-1],[x-1,y],[x,y]];
   for(let q=0;q<4;q++){const c=cells[q],wet=wetAt(c[0],c[1]),qx=(q&1)*32,qy=(q>>1)*32;
-   g.drawImage(wet?IM.wet:sw,sx+qx,sy+qy,32,32,x*T-32+qx-.75,y*T-32+qy-.75,33.5,33.5)}}
+   g.drawImage(wet?IM.wet:(IM.soilT||sw),sx+qx,sy+qy,32,32,x*T-32+qx-.75,y*T-32+qy-.75,33.5,33.5)}}
  // Deep forest border shading around the unlocked clearing (keep minecart track corridor(s) bright)
  const r=rectOf(S.land),rx=r[0]*T,ry=r[1]*T,rw=(r[2]-r[0]+1)*T,rh=(r[3]-r[1]+1)*T;
  const trX=trackX()*T,trW=T,leftTrX=(r[0]-1)*T;
@@ -816,7 +816,25 @@ function loop(t){const dt=Math.min(.1,(t-prev)/1000)*S.speed;prev=t;if(!paused)u
 function setPause(v){paused=v;document.getElementById('pause').style.display=v?'flex':'none'}
 document.addEventListener('visibilitychange',()=>{if(started)setPause(document.hidden)});
 
-function makeWet(){const c=document.createElement('canvas');c.width=320;c.height=256;const x=c.getContext('2d');x.drawImage(IM.soil,0,0);
- const d=x.getImageData(0,0,320,256),a=d.data;for(let i=0;i<a.length;i+=4){if(a[i+3]&&a[i]>a[i+1]){a[i]*=.62;a[i+1]*=.62;a[i+2]*=.62}}
- x.putImageData(d,0,0);IM.wet=c}
+function makeWet(){
+ const c=document.createElement('canvas');c.width=320;c.height=256;const x=c.getContext('2d');x.drawImage(IM.soil,0,0);
+ const d=x.getImageData(0,0,320,256),a=d.data;
+ const st=document.createElement('canvas');st.width=320;st.height=256;const sx=st.getContext('2d');sx.drawImage(IM.soil,0,0);
+ const sd=sx.getImageData(0,0,320,256),sa=sd.data;
+ // Remove flat background grass from soil transition tiles so paths hug the soil edge cleanly
+ for(let ty=0;ty<4;ty++)for(let tx=0;tx<5;tx++){
+  const idx=ty*5+tx;
+  for(let py=0;py<64;py++)for(let px=0;px<64;px++){
+   const i=((ty*64+py)*320+(tx*64+px))*4,gi=((192+py)*320+px)*4;
+   const diff=Math.max(Math.abs(sa[i]-sa[gi]),Math.abs(sa[i+1]-sa[gi+1]),Math.abs(sa[i+2]-sa[gi+2]));
+   if(idx===15||diff<=12)sa[i+3]=0;
+  }
+ }
+ sx.putImageData(sd,0,0);IM.soilT=st;
+ for(let i=0;i<a.length;i+=4){
+  if(sa[i+3]&&a[i]>a[i+1]){a[i]*=.62;a[i+1]*=.62;a[i+2]*=.62}
+  a[i+3]=sa[i+3];
+ }
+ x.putImageData(d,0,0);IM.wet=c
+}
 function start(){makeWet();clearLand();GAME_READY=true;frameFarm(true);ui(true);requestAnimationFrame(t=>{prev=t;loop(t)})}
