@@ -52,11 +52,20 @@ function ui(force){hint();invUpdate();
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
  $('hire').innerHTML=S.jobs.size?[...S.jobs].map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
-  return `<div class="row"><span><i class="rdot ${j}"></i>${HELP[j].n} <span class="dim">×${n}</span></span><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${c}c</button></div>`}).join(''):'';
- $('hl').innerHTML=S.helpers.map((h,i)=>{
-  const ref=Math.round((h.paid||0)*.75);
-  return `<div class="hcard"><div class="hrow"><div class="hinfo"><b>${h.name}</b><small><i class="rdot ${h.job}"></i>${HELP[h.job].n} · <span id="ha${i}"></span></small></div><div class="hacts"><label class="switch-row" title="Working"><input type="checkbox" data-h="${i}" ${h.on?'checked':''}><i class="sw"></i></label><button class="danger-ghost sm" data-del="${i}" title="${ref?`Sell helper for ${ref}c`:'Dismiss helper'}">${ref?`Sell ${ref}c`:'Dismiss'}</button></div></div></div>`;
- }).join('');
+  return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${c}c</button></div>`}).join(''):'';
+ const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Carry cap · '+hCap({});
+ const activeN=S.helpers.filter(h=>h.on).length,hsum=$('hsummary');
+ if(hsum)hsum.textContent=S.helpers.length?`${activeN}/${S.helpers.length} working`:'None yet';
+ const roleOrder=['planter','waterer','harvester'].filter(j=>S.helpers.some(h=>h.job===j));
+ $('hl').innerHTML=roleOrder.length?roleOrder.map(j=>{
+  const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
+  const onN=list.filter(e=>e.h.on).length;
+  const rows=list.map(({h,i})=>{
+   const ref=Math.round((h.paid||0)*.75);
+   return `<div class="hcard"><div class="hrow"><div class="hinfo"><b>${h.name}</b><small id="ha${i}">${!h.on?'Resting':(h.label||'Looking for work')}</small></div><div class="hacts"><label class="switch-row" title="Working"><input type="checkbox" data-h="${i}" ${h.on?'checked':''}><i class="sw"></i></label><button class="danger-ghost sm" data-del="${i}" title="${ref?`Sell helper for ${ref}c`:'Dismiss helper'}">${ref?`Sell ${ref}c`:'Dismiss'}</button></div></div></div>`;
+  }).join('');
+  return `<div class="h-group"><div class="h-group-head"><span><i class="rdot ${j}"></i>${HELP[j].n}s</span><span class="dim">${onN}/${list.length} active</span></div>${rows}</div>`;
+ }).join(''):'<div class="h-empty dim">No mosslings hired yet — pick a role above to get help on the farm.</div>';
  $('hl').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
  $('hl').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);

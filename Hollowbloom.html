@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mossvile</title>
-<link rel="stylesheet" href="styles.css?v=art42">
+<link rel="stylesheet" href="styles.css?v=art43">
 </head><body>
 <div id="title">
     <div id="title-box">
@@ -73,14 +73,15 @@
     <div class="modal-body"><div class="card" id="goal"></div></div>
 </div></div>
 <div id="m-helpers" class="modal"><div class="modal-card modal-md">
-    <div class="modal-head"><b>Helpers</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
+    <div class="modal-head"><b>Helpers</b><span id="hcap" class="h-cap-pill">Carry cap · 7</span><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
     <div class="modal-body">
-        <div id="opts">
+        <div id="opts" class="h-opt-card">
             <label class="switch-row"><span>Auto-buy selected seed</span><input type="checkbox" id="optbuy"><i class="sw"></i></label>
         </div>
+        <div class="h-sec-head"><h3 class="m-sub">Hire Mosslings</h3></div>
+        <div id="hire" class="hire-grid"></div>
+        <div class="h-sec-head"><h3 class="m-sub">Your Team</h3><span id="hsummary" class="dim h-summary"></span></div>
         <div id="hl"></div>
-        <h3 class="m-sub">Hire</h3>
-        <div id="hire"></div>
     </div>
 </div></div>
 <div id="m-land" class="modal"><div class="modal-card modal-sm">
@@ -89,11 +90,11 @@
 </div></div>
 <div id="bask" style="display:none"></div>
 <div id="pause">Paused</div></div></div></div>
-<script src="js/assets.js?v=art42"></script>
-<script src="js/audio.js?v=art42"></script>
-<script src="js/game.js?v=art42"></script>
-<script src="js/helpers.js?v=art42"></script>
-<script src="js/save.js?v=art42"></script>
-<script src="js/ui.js?v=art42"></script>
+<script src="js/assets.js?v=art43"></script>
+<script src="js/audio.js?v=art43"></script>
+<script src="js/game.js?v=art43"></script>
+<script src="js/helpers.js?v=art43"></script>
+<script src="js/save.js?v=art43"></script>
+<script src="js/ui.js?v=art43"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>
