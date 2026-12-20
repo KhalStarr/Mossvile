@@ -14,7 +14,7 @@ const SND = (() => {
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.42;
+    master.gain.value = muted ? 0 : 0.78;
     master.connect(ctx.destination);
 
     // Reusable 2-second soft pink-ish noise buffer for cozy warmth
@@ -51,8 +51,10 @@ const SND = (() => {
   }
 
   function ok(key, gap) {
-    if (muted || !ctx || ctx.state !== 'running') return false;
-    const t = ctx.currentTime;
+    if (muted) return false;
+    const c = ensure();
+    if (!c || c.state === 'closed') return false;
+    const t = c.currentTime;
     if (last[key] && t - last[key] < gap) return false;
     last[key] = t;
     return true;
@@ -94,7 +96,7 @@ const SND = (() => {
 
   // Unlock automatically on first user gesture
   ['pointerdown', 'keydown'].forEach(ev =>
-    addEventListener(ev, () => ensure(), { passive: true })
+    addEventListener(ev, () => ensure(), { capture: true, passive: true })
   );
 
   return {
@@ -105,7 +107,7 @@ const SND = (() => {
       try { localStorage.setItem('mossvile_mute', muted ? '1' : '0'); } catch (_) {}
       const c = ensure();
       if (c && master) {
-        master.gain.setTargetAtTime(muted ? 0 : 0.42, c.currentTime, 0.04);
+        master.gain.setTargetAtTime(muted ? 0 : 0.78, c.currentTime, 0.03);
       }
       if (!muted) {
         tone(523, 523, 0.14, 0.12, 'triangle', 0);
@@ -127,7 +129,7 @@ const SND = (() => {
     },
     harvest() {
       if (!ok('harvest', 0.085)) return;
-      const p = 0.92 + Math.random() * 0.16;
+      const p = 0.92 + Math.random() * 0.28;
       noiseBurst(2200 * p, 0.9, 0.13, 0.14, 'highpass');
       tone(440 * p, 660 * p, 0.14, 0.09, 'triangle', 0.015);
     },
