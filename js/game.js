@@ -515,7 +515,11 @@ function camStep(){
 function frameFarm(inst){
  const [x0,y0,x1,y1]=viewBounds(),bw=x1-x0,bh=y1-y0;
  let z=Math.min(MAXZ,Math.max(minZoom(),Math.min(cv.width/bw,cv.height/bh)));
- CAM.tz=z;CAM.tx=(x0+x1)/2-cv.width/z/2;CAM.ty=(y0+y1)/2-cv.height/z/2;CAM.follow=true;
+ if(innerWidth<=820)z=Math.min(MAXZ,z*1.45);
+ const r=rectOf(S.land);
+ const fx=innerWidth<=820?(r[0]+r[2]+1)*T/2:(x0+x1)/2;
+ const fy=innerWidth<=820?(r[1]+Math.min(r[3]+1,r[1]+6.5))*T/2:(y0+y1)/2;
+ CAM.tz=z;CAM.tx=fx-cv.width/z/2;CAM.ty=fy-cv.height/z/2;CAM.follow=true;
  if(inst){CAM.z=z;CAM.x=CAM.tx;CAM.y=CAM.ty;clampCam(CAM);CAM.tx=CAM.x;CAM.ty=CAM.y}}
 function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),sx=(cx-r.left)/r.width*cv.width,sy=(cy-r.top)/r.height*cv.height;
  const wx=CAM.x+sx/CAM.z,wy=CAM.y+sy/CAM.z;CAM.follow=false;CAM.z=Math.max(minZoom(),Math.min(MAXZ,CAM.z*f));CAM.x=wx-sx/CAM.z;CAM.y=wy-sy/CAM.z;clampCam(CAM);CAM.tz=CAM.z;CAM.tx=CAM.x;CAM.ty=CAM.y}
