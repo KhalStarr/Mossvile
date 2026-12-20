@@ -1,4 +1,4 @@
-const CACHE = 'mossvile-v81';
+const CACHE = 'mossvile-v82';
 const FILES = [
   './',
   './index.html',

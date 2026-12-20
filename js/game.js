@@ -157,13 +157,19 @@ const BENCH_DIRS=['S','E','N','W'];
 const BENCH_NAMES={S:'South',E:'East',N:'North',W:'West'};
 function benchAt(tx,ty){return S.benches.find(b=>b.x===tx&&b.y===ty)||null}
 function releaseBench(b){for(const h of S.helpers){if(h.bench===b){h.bench=null;if(h.state==='sit'||h.state==='to_bench'){h.state='idle';h.t=.2;h.wt=1+Math.random()*1.5}}}}
+const BENCH_FIT={
+ N:[22,45,92,48,62,43,30],
+ S:[34,45,68,47,62,43,30],
+ E:[48,31,43,75,38,66,19],
+ W:[47,31,42,75,38,66,19]
+};
 function drawBench(b,preview){
- const im=IM['bench_'+(b.dir||'S')]||IM.bench_S;if(!im)return;
- const cx=b.x*T+T/2,cy=b.y*T+T/2-2,sz=122;
+ const d=b.dir||'S',im=IM['bench_'+d]||IM.bench_S;if(!im)return;
+ const [sx,sy,sw,sh,dw,dh,sr]=BENCH_FIT[d]||BENCH_FIT.S;
+ const cx=b.x*T+T/2,by=b.y*T+T/2+19;
  g.save();if(preview)g.globalAlpha=.72;
- const sw=(b.dir==='E'||b.dir==='W')?19:30;
- g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(cx,cy+21,sw,7,0,0,7);g.fill();
- g.drawImage(im,cx-sz/2,cy-sz/2,sz,sz);
+ g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(cx,by-2,sr,6.5,0,0,7);g.fill();
+ g.drawImage(im,sx,sy,sw,sh,cx-dw/2,by-dh,dw,dh);
  g.restore();
 }
 function chestAt(tx,ty){return S.chests.find(c=>c.x===tx&&c.y===ty)||null}

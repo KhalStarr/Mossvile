@@ -243,11 +243,15 @@ function idleLabel(h){
 function stepHelper(h,dt){
  if(h.dropT>0)h.dropT=Math.max(0,h.dropT-dt);
  if(h.state==='held'){h.label='Wheee!';return}
+ const startTask=tk=>{h.bench=null;h.wpt=null;h.task=tk;if(tk.p)tk.p.claim=h;h.state='move';h.label=LBL[tk.t][0];};
  if(h.state==='to_bench'){
   if(!h.bench||!S.benches.includes(h.bench)){h.bench=null;h.state='idle';return}
-  if(h.on){h.t+=dt;if(h.t>=.35){h.t=0;const tk=farmerThink(h);if(tk){h.bench=null;h.task=tk;if(tk.p)tk.p.claim=h;h.state='move';h.label=LBL[tk.t][0];return}}}
+  if(h.on){h.t+=dt;if(h.t>=.15){h.t=0;const tk=farmerThink(h);if(tk){startTask(tk);return}}}
   const sp2=benchSeatOf(h.bench),dx=sp2.x-h.x,dy=sp2.y-h.y,d=Math.hypot(dx,dy);
-  if(d<4){h.x=sp2.x;h.y=sp2.y;h.dir=h.bench.dir||'S';h.state='sit';h.sitT=8+Math.random()*12;h.label='Resting on bench';return}
+  if(d<4){
+   if(h.on){const tk=farmerThink(h);if(tk){startTask(tk);return}}
+   h.x=sp2.x;h.y=sp2.y;h.dir=h.bench.dir||'S';h.state='sit';h.sitT=8+Math.random()*12;h.t=0;h.label='Resting on bench';return;
+  }
   const sp=Math.round(hSpeed(h)*.6)*dt;h.x+=dx/d*Math.min(sp,d);h.y+=dy/d*Math.min(sp,d);h.anim+=dt*.8;
   h.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'E':'W'):(dy>0?'S':'N');return;
  }
@@ -256,18 +260,18 @@ function stepHelper(h,dt){
   const sp2=benchSeatOf(h.bench);h.x=sp2.x;h.y=sp2.y;h.dir=h.bench.dir||'S';
   if(!h.on){h.label='Resting on bench';return}
   h.t+=dt;
-  if(h.t>=.35){h.t=0;const tk=farmerThink(h);if(tk){h.bench=null;h.task=tk;if(tk.p)tk.p.claim=h;h.state='move';h.label=LBL[tk.t][0];return}}
+  if(h.t>=.15){h.t=0;const tk=farmerThink(h);if(tk){startTask(tk);return}}
   h.sitT=(h.sitT??8)-dt;
-  if(h.sitT<=0){h.bench=null;h.state='idle';h.wt=2+Math.random()*3;h.wpt=pickWanderPt(h)}
+  if(h.sitT<=0){h.bench=null;h.state='idle';h.t=.15;h.wt=2+Math.random()*3;h.wpt=pickWanderPt(h)}
   return;
  }
  if(h.state==='idle'){
   if(!h.on){const b=findOpenBench(h);if(b){h.bench=b;h.wpt=null;h.state='to_bench';h.label='Going to rest';return}h.label='Resting';h.wpt=null;return}
   h.t+=dt;
-  if(h.t>=.35){
+  if(h.t>=.15){
    h.t=0;
    const tk=farmerThink(h);
-   if(tk){h.wpt=null;h.task=tk;if(tk.p)tk.p.claim=h;h.state='move';h.label=LBL[tk.t][0];return}
+   if(tk){startTask(tk);return}
    h.label=idleLabel(h);
   }
   if(h.wpt){
@@ -277,13 +281,19 @@ function stepHelper(h,dt){
    h.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'E':'W'):(dy>0?'S':'N');
   }else{
    h.wt=(h.wt??(1+Math.random()*2))-dt;
-   if(h.wt<=0){const b=findOpenBench(h);if(b&&Math.random()<.65){h.bench=b;h.state='to_bench';h.label='Going to rest';return}h.wpt=pickWanderPt(h);}
+   if(h.wt<=0){
+    const tk=farmerThink(h);
+    if(tk){startTask(tk);return}
+    h.t=0;
+    const b=findOpenBench(h);if(b&&Math.random()<.65){h.bench=b;h.state='to_bench';h.label='Going to rest';return}
+    h.wpt=pickWanderPt(h);
+   }
   }
   return;
  }
  const tk=h.task;
  if(h.state==='move'){
-  if(!validTask(tk)){if(tk.p)tk.p.claim=null;if(tk.tree&&tk.tree.claim===h)tk.tree.claim=null;if(tk.drop&&tk.drop.claim===h)tk.drop.claim=null;h.task=null;h.state='idle';return}
+  if(!validTask(tk)){if(tk.p)tk.p.claim=null;if(tk.tree&&tk.tree.claim===h)tk.tree.claim=null;if(tk.drop&&tk.drop.claim===h)tk.drop.claim=null;h.task=null;h.state='idle';h.t=.15;return}
   if(tk.t==='pickup'&&tk.drop){tk.pt.x=tk.drop.x;tk.pt.y=tk.drop.y+6}
   const dx=tk.pt.x-h.x,dy=tk.pt.y-h.y,d=Math.hypot(dx,dy);
   if(d<3){h.state='work';h.wp=0;h.label=LBL[tk.t][1];return}
@@ -292,6 +302,6 @@ function stepHelper(h,dt){
  }
  if(h.state==='work'){
   h.wp+=dt*hWork(h)/tk.d;
-  if(h.wp>=1){if(validTask(tk))finishTask(h,tk);if(tk.p)tk.p.claim=null;if(tk.tree&&tk.tree.claim===h)tk.tree.claim=null;if(tk.drop&&tk.drop.claim===h)tk.drop.claim=null;h.task=null;h.state='idle';h.dir='S';h.t=.1;h.wt=.8+Math.random()*1.2}
+  if(h.wp>=1){if(validTask(tk))finishTask(h,tk);if(tk.p)tk.p.claim=null;if(tk.tree&&tk.tree.claim===h)tk.tree.claim=null;if(tk.drop&&tk.drop.claim===h)tk.drop.claim=null;h.task=null;h.state='idle';h.dir='S';h.t=.15;h.wt=1.8+Math.random()*1.4}
  }
 }
