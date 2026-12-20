@@ -664,11 +664,11 @@ function drawCart(c=CART){
   g.fillStyle='#6b4426';g.fillRect(-26,-20,52,32);
  }
  // Render loaded crops nestled cleanly inside the open wooden basin of the real cart
- const slots=[[-15,-22],[-5,-25],[5,-24],[15,-21],[-10,-16],[0,-18],[10,-16],[0,-28]];
+ const slots=[[-14,-27],[-5,-29],[5,-28],[14,-26],[-9,-22],[0,-24],[9,-22],[0,-31]];
  const flat=[];
  for(const it of c.items){for(let i=0;i<it.n&&flat.length<slots.length;i++)flat.push(it.crop)}
  g.save();
- g.beginPath();g.rect(-26,-38,52,27);g.clip();
+ g.beginPath();g.rect(-25,-40,50,21);g.clip();
  flat.forEach((cr,i)=>{
   const im=IM[cr+'_item']||IM[cr+'_4'];
   if(!im)return;
