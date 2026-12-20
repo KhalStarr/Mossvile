@@ -679,13 +679,15 @@ function drawCart(c=CART){
  const n=cartLoadCount(c);
  if(c.state==='idle'&&n>0){
   const lbl=n+'/'+c.cap;
-  g.font='600 10px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif';
+  g.font='700 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif';
   g.textAlign='center';g.textBaseline='middle';
-  const tw=g.measureText(lbl).width,pw=Math.max(30,tw+10),ph=15,py=-52;
-  g.fillStyle='rgba(22,18,14,0.88)';
-  g.beginPath();g.roundRect(-pw/2,py-ph/2,pw,ph,7);g.fill();
-  g.strokeStyle='rgba(232,197,107,0.72)';g.lineWidth=1;g.stroke();
-  g.fillStyle='#f7ebd0';
+  const tw=g.measureText(lbl).width,pw=Math.max(44,tw+14),ph=20,py=-3;
+  g.fillStyle='rgba(18,14,10,0.94)';
+  g.beginPath();g.roundRect(-pw/2,py-ph/2,pw,ph,9);g.fill();
+  g.strokeStyle='#e8c56b';g.lineWidth=1.5;g.stroke();
+  g.lineWidth=2.5;g.strokeStyle='rgba(0,0,0,0.65)';
+  g.strokeText(lbl,0,py+.5);
+  g.fillStyle='#fff6df';
   g.fillText(lbl,0,py+.5);
   g.textAlign='left';g.textBaseline='alphabetic';
  }
