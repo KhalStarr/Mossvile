@@ -1,9 +1,13 @@
 /* audio — gentle zero-dependency Web Audio synthesizer for Mossvile */
 const SND = (() => {
   let ctx = null, master = null, rainGain = null, rainSrc = null, noiseBuf = null;
-  let muted = false;
+  let muted = false, vol = 0.78;
   const last = {};
-  try { muted = localStorage.getItem('mossvile_mute') === '1'; } catch (_) {}
+  try {
+    muted = localStorage.getItem('mossvile_mute') === '1';
+    const sv = parseFloat(localStorage.getItem('mossvile_vol'));
+    if (!Number.isNaN(sv)) vol = Math.max(0, Math.min(1, sv));
+  } catch (_) {}
 
   function ensure() {
     if (ctx) {
@@ -14,7 +18,7 @@ const SND = (() => {
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = muted ? 0 : 0.78;
+    master.gain.value = muted ? 0 : vol;
     master.connect(ctx.destination);
 
     // Reusable 2-second soft pink-ish noise buffer for cozy warmth
@@ -101,13 +105,30 @@ const SND = (() => {
 
   return {
     init: ensure,
-    isMuted: () => muted,
+    isMuted: () => muted || vol <= 0.001,
+    getVol: () => vol,
+    setVol(v) {
+      vol = Math.max(0, Math.min(1, v));
+      muted = vol <= 0.001;
+      try {
+        localStorage.setItem('mossvile_vol', String(vol));
+        localStorage.setItem('mossvile_mute', muted ? '1' : '0');
+      } catch (_) {}
+      const c = ensure();
+      if (c && master) master.gain.setTargetAtTime(muted ? 0 : vol, c.currentTime, 0.03);
+      return vol;
+    },
     toggle() {
-      muted = !muted;
+      if (muted || vol <= 0.001) {
+        muted = false;
+        if (vol <= 0.001) { vol = 0.5; try { localStorage.setItem('mossvile_vol', '0.5'); } catch (_) {} }
+      } else {
+        muted = true;
+      }
       try { localStorage.setItem('mossvile_mute', muted ? '1' : '0'); } catch (_) {}
       const c = ensure();
       if (c && master) {
-        master.gain.setTargetAtTime(muted ? 0 : 0.78, c.currentTime, 0.03);
+        master.gain.setTargetAtTime(muted ? 0 : vol, c.currentTime, 0.03);
       }
       if (!muted) {
         tone(523, 523, 0.14, 0.12, 'triangle', 0);
