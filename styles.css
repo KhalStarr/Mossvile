@@ -711,3 +711,37 @@ html,body,canvas,button,#stage,#wrap,#hud,#hud-r,#tools,#camctl,.pill,.tool-btn,
     bottom:calc(112px + env(safe-area-inset-bottom))!important;
   }
 }
+
+/* ---------- Hide UI / Zen Mode ---------- */
+.dock-eye{
+  width:30px;height:30px;border-radius:999px!important;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);
+  color:var(--dim);padding:0;display:grid;place-items:center;
+  flex:0 0 30px;outline:none;
+}
+.dock-eye:hover:not(:disabled){color:var(--txt);background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+#btn-showui{
+  position:absolute;right:12px;bottom:12px;z-index:9;
+  width:34px;height:34px;border-radius:999px;padding:0;
+  display:none;place-items:center;
+  background:rgba(15,20,17,.45);border:1px solid rgba(255,255,255,.14);
+  color:rgba(236,239,233,.7);opacity:.38;outline:none;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:opacity .2s,background .2s,color .2s;
+}
+#btn-showui:hover{opacity:1;color:var(--txt);background:rgba(15,20,17,.85)}
+body.ui-hidden #dock,
+body.ui-hidden #build-pop,
+body.ui-hidden #camctl,
+body.ui-hidden #hint,
+body.ui-hidden #seedpop{
+  opacity:0!important;pointer-events:none!important;
+}
+body.ui-hidden #btn-showui{display:grid}
+@media(max-width:820px){
+  #btn-showui{
+    position:fixed;
+    right:calc(12px + env(safe-area-inset-right));
+    bottom:calc(12px + env(safe-area-inset-bottom));
+  }
+}

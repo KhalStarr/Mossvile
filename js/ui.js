@@ -206,3 +206,17 @@ function syncSndBtn(){const b=$('btn-snd'),v=$('vol');if(!b||typeof SND==='undef
 if($('btn-snd')){$('btn-snd').onclick=()=>{if(typeof SND!=='undefined')SND.toggle();syncSndBtn()};}
 if($('vol')){$('vol').oninput=e=>{if(typeof SND!=='undefined')SND.setVol(+e.target.value/100);syncSndBtn()};}
 syncSndBtn();
+
+const _eyeOpen='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const _eyeOff='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function setUiHidden(hide){
+  document.body.classList.toggle('ui-hidden',!!hide);
+  if(hide){closeModals();buildToggle(false);seedToggle(false)}
+}
+if($('btn-hideui')){$('btn-hideui').innerHTML=_eyeOff;$('btn-hideui').onclick=()=>setUiHidden(true)}
+if($('btn-showui')){$('btn-showui').innerHTML=_eyeOpen;$('btn-showui').onclick=()=>setUiHidden(false)}
+addEventListener('keydown',e=>{
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='u'||e.key==='U')setUiHidden(!document.body.classList.contains('ui-hidden'));
+  else if(e.key==='Escape'&&document.body.classList.contains('ui-hidden'))setUiHidden(false);
+});
