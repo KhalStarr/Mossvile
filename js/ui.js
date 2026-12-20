@@ -109,7 +109,7 @@ function buyLand(){const L=LAND[S.land];if(!L||S.coins<L.cost)return;S.coins-=L.
 function buyCart(){const n=cartCount();if(n>=MAX_CARTS)return;const cost=CART_COSTS[n];if(S.coins<cost)return;S.coins-=cost;S.carts=n+1;S.track2=S.carts>=2;const ac=activeCarts(),lead=CARTS[0];ac.forEach((c,i)=>{c.x=cartParkX(c);if(i===ac.length-1){c.state=lead.state;c.items=[];c.waitT=0}});if(typeof SND!=='undefined')SND.unlock();const last=ac[ac.length-1];pop(last.x,trackYOf(last)*T-24,'Minecart #'+S.carts+' hitched!','#7dd38a');saveGame();ui(true)}
 const _ob=$('optbuy');if(_ob)_ob.onchange=e=>S.autobuy=e.target.checked;
 const ALLC=Object.keys(CROPS);
-const SEEDC=ALLC.filter(c=>!CROPS[c].isTree);let invSig='',shopSig='',chestSig='',activeChest=null;
+const SEEDC=ALLC.filter(c=>!CROPS[c].isTree);let invSig='',shopSig='',chestSig='',activeChest=null,shopTab='seeds';
 function sellHelper(i){
  const h=S.helpers[i];if(!h)return;
  const ref=Math.round((h.paid||0)*.75);
@@ -123,8 +123,17 @@ function sellHelper(i){
 }
 function sellCrop(c){const n=S.b[c];if(!n)return;const t=n*CROPS[c].sell;S.b[c]=0;S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+t+'c','#e8c56b');ui(true)}
 function sellAll(){let t=0;for(const c in S.b){t+=S.b[c]*CROPS[c].sell;S.b[c]=0}if(t){S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+t+'c','#e8c56b')}ui(true)}
+function setShopTab(tab){shopTab=tab||'seeds';document.querySelectorAll('.shop-tab').forEach(b=>{const on=b.dataset.stab===shopTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});shopSig='';shopUpdate()}
+document.querySelectorAll('.shop-tab').forEach(b=>b.onclick=()=>setShopTab(b.dataset.stab));
 function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
- const sg=SEEDC.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+S.coins;if(sg===shopSig)return;shopSig=sg;
+ if(shopTab==='trees'){
+  const sg='trees|'+S.coins+'|'+S.trees.length+'|'+treeType;if(sg===shopSig)return;shopSig=sg;
+  $('invs').innerHTML=TREE_TYPES.map(c=>{const k=CROPS[c],cnt=S.trees.filter(tr=>tr.type===c).length;
+   return `<div class="srow tree-row"><img src="${ASSETS['tree_'+c+'.png']}"><span><b>${k.n} Tree</b> <span class="dim">· ${cnt} planted · ${k.t}s · sells ${k.sell}c/fruit</span></span><button data-tr="${c}" ${S.coins<k.treeCost?'disabled':''}>Plant · ${k.treeCost.toLocaleString()}c</button></div>`}).join('');
+  $('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
+  return;
+ }
+ const sg='seeds|'+SEEDC.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+S.coins;if(sg===shopSig)return;shopSig=sg;
  $('invs').innerHTML=SEEDC.map(c=>{const k=CROPS[c];
   if(S.crops.has(c))return `<div class="srow"><img src="${ASSETS[c+'_seed.png']}"><span><b>${k.n}</b> <span class="dim">· ${S.seeds[c]} seeds · sells ${k.sell}c</span></span><button data-b="${c}" data-n="1" ${S.coins<k.seed?'disabled':''}>+1 · ${k.seed}c</button><button data-b="${c}" data-n="5" ${S.coins<k.seed*5?'disabled':''}>+5 · ${k.seed*5}c</button></div>`;
   return `<div class="srow locked" style="opacity:.78"><img src="${ASSETS[c+'_seed.png']}" style="filter:grayscale(.7) brightness(.8)"><span><b>${k.n}</b> <span class="dim">· locked · sells ${k.sell}c</span></span><button data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock · ${k.u}c</button></div>`}).join('');
@@ -234,7 +243,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v69';
+const APP_VER = 'mossvile-v70';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

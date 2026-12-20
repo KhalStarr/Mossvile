@@ -812,3 +812,12 @@ body.ui-hidden #ver-badge{opacity:0!important;pointer-events:none!important}
     bottom:calc(12px + env(safe-area-inset-bottom))!important;
   }
 }
+
+/* Shop modal Seeds | Trees tabs */
+#m-shop .modal-head{gap:10px}
+#m-shop .modal-head b{margin-right:4px}
+.shop-tabs{display:flex;gap:4px;margin-right:auto;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:3px}
+.shop-tab{appearance:none;border:0;background:transparent;color:var(--dim,#a9b5a6);font:600 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;padding:6px 12px;border-radius:6px;cursor:pointer;transition:background .15s,color .15s}
+.shop-tab:hover{color:#fff6df}
+.shop-tab.on{background:rgba(232,197,107,.18);color:#ffe8a6;box-shadow:inset 0 0 0 1px rgba(232,197,107,.5)}
+.srow.tree-row img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated}
