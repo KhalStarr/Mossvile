@@ -60,7 +60,7 @@ function ui(force){hint();invUpdate();
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
  $('hire').innerHTML=S.jobs.size?[...S.jobs].map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
   return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${c}c</button></div>`}).join(''):'';
- const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Cap · 5 seeds / 7 crops';
+ const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Cap · 5 seeds / 7 crops / 10 haul';
  const activeN=S.helpers.filter(h=>h.on).length,hsum=$('hsummary');
  if(hsum)hsum.textContent=S.helpers.length?`${activeN}/${S.helpers.length} working`:'None yet';
  const roleOrder=['planter','waterer','harvester','hauler'].filter(j=>S.helpers.some(h=>h.job===j));

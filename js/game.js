@@ -530,7 +530,7 @@ const trackStopY=()=>rectOf(S.land)[1]+1;
 const cartParkY=()=>(trackStopY()+1)*T+38;
 const cartOffY=()=>(rectOf(S.land)[3]+4)*T+48;
 const cartStand=()=>({x:trackX()*T-12,y:cartParkY()-2});
-const CART={y:cartParkY(),state:'idle',items:[],cap:20,waitT:0,_b:0};
+const CART={y:cartParkY(),state:'idle',items:[],cap:50,waitT:0,_b:0};
 const cartLoadCount=()=>CART.items.reduce((s,it)=>s+it.n,0);
 const cartValue=()=>CART.items.reduce((s,it)=>s+it.n*(CROPS[it.crop]?.sell||0),0);
 function addToCart(crop,n){
@@ -588,13 +588,14 @@ function stepCart(dt){
 }
 function drawTrack(){
  const tx=trackX(),x=tx*T,sy=trackStopY(),ey=rectOf(S.land)[3]+4;
+ const startY=(sy+1)*T,endY=(ey+1)*T,tileH=51;
  if(IM.rail_v){
-  for(let y=sy+1;y<=ey;y++)g.drawImage(IM.rail_v,x+8,y*T,48,T);
+  for(let y=startY;y<endY;y+=tileH)g.drawImage(IM.rail_v,x+8,y,48,tileH);
  }
  if(IM.rail_stop){
-  g.drawImage(IM.rail_stop,x+3,(sy+1)*T-78,58,78);
+  g.drawImage(IM.rail_stop,x+3,startY-78,58,78);
  }else if(IM.rail_v){
-  g.drawImage(IM.rail_v,x+8,sy*T,48,T);
+  g.drawImage(IM.rail_v,x+8,startY-tileH,48,tileH);
  }
 }
 function drawCart(){
