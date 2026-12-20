@@ -788,16 +788,33 @@ function clearPlot(p){
  if(idx>=0)plots.splice(idx,1);
  pop(p.x*T+T/2,p.y*T+34,'Grass','#7dd38a');
 }
+function chestSellPreview(ch){
+ if(!ch||!ch.crop)return {n:0,val:0};
+ const other=S.chests.some(c=>c!==ch&&c.crop===ch.crop);
+ if(other)return {n:0,val:0};
+ const n=S.b[ch.crop]||0,val=n*(CROPS[ch.crop]?.sell||0);
+ return {n,val};
+}
+function removeChest(ch){
+ if(!ch||S.chests.length<=1)return false;
+ const idx=S.chests.indexOf(ch);if(idx<0)return false;
+ const ref=Math.round((ch.paid||0)*.75);
+ const {n,val}=chestSellPreview(ch);
+ if(val>0){S.b[ch.crop]=0;S.coins+=val;if(typeof SND!=='undefined')SND.coin(val);}
+ if(ref>0)S.coins+=ref;
+ S.chests.splice(idx,1);
+ const total=val+ref;
+ const msg=val>0?(ref>0?`Sold ${n} ${CROPS[ch.crop].n} + refund (+${total}c)`:`Sold ${n} ${CROPS[ch.crop].n} (+${val}c)`):(ref>0?`Removed (+${ref}c)`:'Chest removed');
+ pop(ch.x*T+T/2,ch.y*T+30,msg,'#e8c56b');
+ saveGame();
+ return true;
+}
 function eraseAt(tx,ty){
  if(!unlocked(tx,ty)){if(pathAllowed(tx,ty)&&S.paths[tx+','+ty]){delete S.paths[tx+','+ty];pop(tx*T+T/2,ty*T+30,'Path removed','#e8c56b');saveGame()}return}
  const ch=chestAt(tx,ty);
  if(ch){
   if(S.chests.length<=1){pop(tx*T+T/2,ty*T+26,'Keep 1 chest','#e8c56b');return}
-  const ref=Math.round((ch.paid||0)*.75);
-  if(ref>0)S.coins+=ref;
-  S.chests.splice(S.chests.indexOf(ch),1);
-  pop(tx*T+T/2,ty*T+30,ref?'Removed (+'+ref+'c)':'Chest removed','#e8c56b');
-  saveGame();return;
+  removeChest(ch);return;
  }
  const k=tx+','+ty;
  const bn=benchAt(tx,ty);if(bn){releaseBench(bn);S.benches.splice(S.benches.indexOf(bn),1);pop(tx*T+T/2,ty*T+30,'Bench removed','#e8c56b');saveGame();return}

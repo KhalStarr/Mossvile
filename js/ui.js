@@ -162,9 +162,9 @@ function renderChestModal(){
  if(!$('m-chest').classList.contains('open')||!activeChest)return;
  const ch=activeChest;
  if(!S.chests.includes(ch)){closeModals();activeChest=null;return}
- const cur=ch.crop,k=cur?CROPS[cur]:null,cnt=cur?(S.b[cur]||0):0,ref=Math.round((ch.paid||0)*.75);
+ const cur=ch.crop,k=cur?CROPS[cur]:null,cnt=cur?(S.b[cur]||0):0,ref=Math.round((ch.paid||0)*.75),pv=chestSellPreview(ch),total=ref+pv.val;
  const unlockedList=[...S.crops,...(treesUnlocked()?TREE_TYPES:[])];
- const cg=[S.chests.indexOf(ch),cur||'',cnt,ch.autosell?1:0,ch.autobuy?1:0,S.chests.length,unlockedList.join()].join('|');
+ const cg=[S.chests.indexOf(ch),cur||'',cnt,ch.autosell?1:0,ch.autobuy?1:0,S.chests.length,pv.val,unlockedList.join()].join('|');
  if(cg===chestSig)return;chestSig=cg;
  $('chest-title').textContent=k?k.n+' Chest':'Unassigned Chest';
  $('chest-body').innerHTML=
@@ -172,11 +172,11 @@ function renderChestModal(){
   +(k?`<label class="switch-row" style="padding:6px 2px"><span>Auto-sell ${k.n} <small class="dim">${S.helpers.some(h=>h.job==='hauler'&&h.on)?'(+25% cart bonus)':'(needs Hauler)'}</small></span><input type="checkbox" id="chest-auto" ${ch.autosell?'checked':''}><i class="sw"></i></label>${k.isTree?'':`<label class="switch-row" style="padding:6px 2px"><span>Auto-buy ${k.n} seeds</span><input type="checkbox" id="chest-autobuy" ${ch.autobuy?'checked':''}><i class="sw"></i></label>`}`:'')
   +`<h3 class="m-sub">Item frame</h3>`
   +`<div class="cpick">${unlockedList.map(c=>`<button class="${c===cur?'on':''}" data-cc="${c}"><img src="${ASSETS[c+'_item.png']}"><b>${CROPS[c].n}</b></button>`).join('')}</div>`
-  +`<div class="chest-foot"><span class="dim" style="font-size:11px">${S.chests.length>1?'Only 1 crop per chest':'Keep at least 1 chest'}</span><button class="danger-ghost sm" id="chest-del" ${S.chests.length>1?'':'disabled'}>${ref?'Remove (+'+ref+'c)':'Remove chest'}</button></div>`;
+  +`<div class="chest-foot"><span class="dim" style="font-size:11px">${S.chests.length>1?(pv.val>0?'Crops auto-sell on remove':'Only 1 crop per chest'):'Keep at least 1 chest'}</span><button class="danger-ghost sm" id="chest-del" ${S.chests.length>1?'':'disabled'}>${total>0?'Remove (+'+total+'c)':'Remove chest'}</button></div>`;
  const autoCb=$('chest-auto');if(autoCb)autoCb.onchange=()=>{ch.autosell=autoCb.checked;chestSig='';saveGame();renderChestModal();ui(true)};
  const autoBuyCb=$('chest-autobuy');if(autoBuyCb)autoBuyCb.onchange=()=>{ch.autobuy=autoBuyCb.checked;chestSig='';saveGame();renderChestModal();ui(true)};
  const sellBtn=$('chest-sell');if(sellBtn)sellBtn.onclick=()=>{if(cur)sellCrop(cur);chestSig='';renderChestModal()};
- const delBtn=$('chest-del');if(delBtn)delBtn.onclick=()=>{if(S.chests.length<=1)return;const i=S.chests.indexOf(ch);if(i>=0)S.chests.splice(i,1);if(ref>0)S.coins+=ref;closeModals();activeChest=null;pop(ch.x*T+T/2,ch.y*T+30,ref?'Removed (+'+ref+'c)':'Chest removed','#e8c56b');saveGame();ui(true)};
+ const delBtn=$('chest-del');if(delBtn)delBtn.onclick=()=>{if(!removeChest(ch))return;closeModals();activeChest=null;invSig='';ui(true)};
  $('chest-body').querySelectorAll('button[data-cc]').forEach(b=>b.onclick=()=>{ch.crop=b.dataset.cc;ch._b=.35;if(S.missingChest===ch.crop)S.missingChest=null;chestSig='';saveGame();renderChestModal();ui(true)});
 }
 function invUpdate(){shopUpdate();renderChestModal();if(!$('inv').classList.contains('open'))return;
@@ -260,7 +260,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v79';
+const APP_VER = 'mossvile-v80';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
@@ -363,7 +363,7 @@ const TUT_STEPS=[
   },
   {
     t:'Seeds & fruit trees',
-    b:'Click Seeds in the top bar to buy more crops and unlock new ones — unlock Pumpkin to open the fruit tree orchard!',
+    b:'Click Seeds in the bottom bar to buy more crops and unlock new ones — unlock Pumpkin to open the fruit tree orchard!',
     done:()=>($('m-shop')&&$('m-shop').classList.contains('open'))||S.trees.length>0
   },
   {
