@@ -116,19 +116,23 @@ let toolMode='play',hoverTile=null,benchDir='S',treeType='apple';
 const TREE_TYPES=['apple','orange','lemon','peach','cherry'];
 const treeAt=(tx,ty)=>S.trees.find(tr=>tr.x===tx&&tr.y===ty)||null;
 function drawFruitTree(tr,preview){
- const ripe=tr.p>=1,im=ripe?(IM['tree_'+tr.type]||IM.oak1):IM.oak1;
+ const pr=Math.max(0,Math.min(1,tr.p||0)),ripe=pr>=1,im=ripe?(IM['tree_'+tr.type]||IM.oak1):IM.oak1;
  if(!im)return;
- const cx=tr.x*T+T/2,by=tr.y*T+T-6;
- let k=0;if(tr._b>0){tr._b=Math.max(0,tr._b-FDT);k=Math.sin(tr._b/.35*Math.PI)*.1}
+ const cx=tr.x*T+T/2,by=tr.y*T+T-12;
+ const gr=preview?1:(.4+Math.pow(pr,.72)*.6),sz=128*gr;
+ let k=0;if(tr._b>0){tr._b=Math.max(0,tr._b-FDT);k=Math.sin(tr._b/.42*Math.PI)*.11}
  g.save();if(preview)g.globalAlpha=.72;
- g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(cx,by,26,8,0,0,7);g.fill();
- g.translate(cx,by);g.scale(1-k*.5,1+k);
- g.rotate(Math.sin(NOW*1.1+tr.x*1.7+tr.y)*.015);
- g.drawImage(im,-52,-100,104,104);
+ // Soft ground shadow centered right under the trunk roots (scales with growth)
+ g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.ellipse(cx,by+1,24*gr,6.8*gr,0,0,7);g.fill();
+ g.translate(cx,by);g.scale(1-k*.45,1+k);
+ g.rotate(Math.sin(NOW*1.1+tr.x*1.7+tr.y)*(.012+.008*(1-gr)));
+ // Anchor sprite's actual trunk center (x=65) and root base (y=108, -2px into shadow)
+ g.drawImage(im,-sz/2-gr,-sz*(106/128),sz,sz);
  g.restore();
  if(!preview&&!ripe){
-  g.fillStyle='rgba(18,14,10,.7)';g.fillRect(cx-18,by+2,36,4);
-  g.fillStyle='#7dd38a';g.fillRect(cx-18,by+2,36*Math.max(0,Math.min(1,tr.p)),4);
+  const bw=36,bh=4,bx=cx-bw/2,bgy=by+9;
+  g.fillStyle='rgba(18,14,10,.78)';g.fillRect(bx,bgy,bw,bh);
+  g.fillStyle='#7dd38a';g.fillRect(bx,bgy,bw*pr,bh);
  }
 }
 function harvestTree(tr){
@@ -140,11 +144,11 @@ function harvestTree(tr){
  if(typeof SND!=='undefined')SND.harvest();
  burst(tr.x*T+T/2,tr.y*T+10,'#7dd38a',6,55,48);
  pop(tr.x*T+T/2,tr.y*T-6,'+'+qty+' '+CROPS[c].n,'#7dd38a');
- tr.p=0;tr._b=.35;tr.claim=null;return true;
+ tr.p=0;tr._b=.42;tr.claim=null;return true;
 }
 function fruitTreeAtPt(pt){
  let best=null;
- for(const tr of S.trees){if(!unlocked(tr.x,tr.y)||tr.p<1)continue;const cx=tr.x*T+T/2,by=tr.y*T+T-6;if(Math.abs(pt.x-cx)<=32&&pt.y>=by-90&&pt.y<=by+4){if(!best||tr.y>best.y)best=tr}}
+ for(const tr of S.trees){if(!unlocked(tr.x,tr.y)||tr.p<1)continue;const cx=tr.x*T+T/2,by=tr.y*T+T-12;if(Math.abs(pt.x-cx)<=36&&pt.y>=by-92&&pt.y<=by+6){if(!best||tr.y>best.y)best=tr}}
  return best;
 }
 const BENCH_DIRS=['S','E','N','W'];
@@ -885,7 +889,7 @@ let started=false,paused=true,prev=0,NOW=0,saveT=0;
 function update(dt){
  stepWeather(dt);
  plots.forEach(p=>{if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt/CROPS[p.crop].t)}});
- S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y)&&tr.p<1){tr.p=Math.min(1,tr.p+dt/CROPS[tr.type].t)}});
+ S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y)&&tr.p<1){const prev=tr.p;tr.p=Math.min(1,tr.p+dt/CROPS[tr.type].t);if(prev<1&&tr.p>=1){tr._b=.42;burst(tr.x*T+T/2,tr.y*T+T-54,'#ffe27a',6,48,38);}}});
  S.helpers.forEach(h=>stepHelper(h,dt));
  // safety net: broke bird
  const grow=plots.filter(isOn).some(p=>p.crop),bask=Object.values(S.b).reduce((a,b)=>a+b,0);
