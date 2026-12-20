@@ -844,3 +844,51 @@ body.ui-hidden #ver-badge{opacity:0!important;pointer-events:none!important}
 }
 #dev-btn.on .ddot{background:#1b1506;opacity:.9}
 body.ui-hidden #dev-btn{opacity:0!important;pointer-events:none!important}
+
+/* ---------- cozy floating tutorial card ---------- */
+#tut-help{
+  position:absolute;left:12px;bottom:12px;z-index:8;
+  width:30px;height:30px;padding:0;border-radius:999px;
+  display:none;place-items:center;
+  font-size:13px;font-weight:700;
+  color:var(--dim);background:rgba(15,20,17,.68);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  outline:none;cursor:pointer;
+  transition:opacity .18s,color .18s,border-color .18s,background .18s;
+}
+#tut-help:hover{color:var(--txt);border-color:var(--line-hi);background:rgba(24,30,27,.9)}
+#tut-help.show{display:grid}
+
+#tut-card{
+  position:absolute;left:12px;bottom:12px;z-index:9;
+  width:min(300px,calc(100% - 70px));
+  display:none;flex-direction:column;gap:6px;
+  padding:12px 13px 11px;
+  background:rgba(15,20,17,.88);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(125,211,138,.28);
+  border-radius:14px;
+  box-shadow:0 16px 38px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06);
+  animation:tutIn .22s ease-out;
+}
+#tut-card.show{display:flex}
+@keyframes tutIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.tut-head{display:flex;align-items:center;gap:8px}
+.tut-dots{display:flex;align-items:center;gap:4px}
+.tut-dot{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.16);transition:width .2s,background .2s}
+.tut-dot.done{background:rgba(125,211,138,.6)}
+.tut-dot.on{width:16px;background:var(--leaf)}
+.tut-count{font-size:10px;font-weight:600;color:var(--dim);letter-spacing:.03em;margin-right:auto;font-variant-numeric:tabular-nums}
+.tut-skip{
+  background:transparent!important;border:0!important;padding:2px 4px!important;
+  font-size:11px!important;color:var(--dim)!important;cursor:pointer;
+}
+.tut-skip:hover{color:var(--txt)!important}
+.tut-title{font-size:13.5px;font-weight:600;color:var(--txt);letter-spacing:-.01em;line-height:1.25}
+.tut-body{margin:0;font-size:12px;line-height:1.42;color:#cdd4ce;font-weight:400}
+.tut-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.tut-status{font-size:11px;font-weight:500;color:var(--leaf);min-height:14px}
+.tut-nav{display:flex;gap:5px}
+.tut-nav button{border-radius:8px;padding:4px 10px;font-size:11px}
+body.ui-hidden #tut-card,body.ui-hidden #tut-help{opacity:0!important;pointer-events:none!important}

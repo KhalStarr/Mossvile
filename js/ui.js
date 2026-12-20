@@ -46,7 +46,7 @@ function seedToggle(v){
   el.classList.toggle('open',open);
   const sb=$('seedbtn');if(sb)sb.classList.toggle('open',open);
 }
-function ui(force){hint();invUpdate();
+function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate();
  const nb=Object.values(S.b).reduce((a,b)=>a+b,0),sellVal=Object.entries(S.b).reduce((t,[c,n])=>t+n*CROPS[c].sell,0);
  const coinTxt=S.dev?'∞':String(S.coins);const ce=$('coins');if(ce&&ce.textContent!==coinTxt){ce.textContent=coinTxt;if(!S.dev){const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}}
  const sb=$('sell');if(sb){sb.disabled=nb===0;sb.textContent=sellVal>0?'Sell · '+sellVal+'c':'Sell'}
@@ -197,6 +197,7 @@ function enterGame() {
   $('title').style.display = 'none';
   const ob = $('optbuy'); if (ob) ob.checked = S.autobuy;
   if (typeof syncDevBtn === 'function') syncDevBtn();
+  if (typeof tutUpdate === 'function') tutUpdate(true);
   ui(true);
   frameFarm(true);
 }
@@ -206,6 +207,8 @@ $('btn-continue').onclick = () => {
 $('btn-new').onclick = () => {
   if (hasSave() && !confirm('Start a new game? This will replace your current save.')) return;
   deleteSave();
+  S.tutDone = false;
+  S.tutStep = 0;
   resetStarterPlots();
   spawnHelper('planter');
   saveGame();
@@ -243,7 +246,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v74';
+const APP_VER = 'mossvile-v75';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
@@ -321,3 +324,83 @@ function toggleDevMode(){
   ui(true);
 }
 if($('dev-btn')){$('dev-btn').onclick=toggleDevMode;syncDevBtn();}
+
+/* ---------- Cozy 6-step interactive tutorial ---------- */
+const TUT_STEPS=[
+  {
+    t:'Welcome to Mossvile!',
+    b:'Click any brown soil tile in the center to plant a Wheat seed.',
+    done:()=>plots.some(p=>isOn(p)&&p.crop)||Object.values(S.h).some(v=>v>0)
+  },
+  {
+    t:'Water your crop',
+    b:'Click your planted tile again to water it — crops grow once they\'re wet.',
+    done:()=>plots.some(p=>isOn(p)&&p.crop&&p.wet)||Object.values(S.h).some(v=>v>0)
+  },
+  {
+    t:'Harvest when ripe',
+    b:'Once the wheat turns tall & golden, click it to pop crops into your chest.',
+    done:()=>Object.values(S.h).some(v=>v>0)
+  },
+  {
+    t:'Open your chest & sell',
+    b:'Click the wooden chest at the top (or Build → Sell) to turn crops into coins. You can also assign chests to specific crops or fruit!',
+    done:()=>($('m-chest')&&$('m-chest').classList.contains('open'))||S.coins>=12
+  },
+  {
+    t:'Seeds & fruit trees',
+    b:'Click Seeds in the top bar to buy more crops — or switch to the Trees tab to plant fruit trees on green grass.',
+    done:()=>($('m-shop')&&$('m-shop').classList.contains('open'))||S.trees.length>0
+  },
+  {
+    t:'Meet your mosslings',
+    b:'Open Helpers to see your little team or hire more — Planters, Waterers, Harvesters, Tree Mosslings, and Haulers keep the farm running for you. Have fun!',
+    done:()=>false
+  }
+];
+let _tutAdvT=null,_tutLastKey='';
+function tutUpdate(force){
+  const card=$('tut-card'),help=$('tut-help');
+  if(!card||!help)return;
+  if(!started){card.classList.remove('show');help.classList.remove('show');return}
+  if(S.tutDone){
+    card.classList.remove('show');
+    help.classList.add('show');
+    return;
+  }
+  help.classList.remove('show');
+  card.classList.add('show');
+  const idx=Math.max(0,Math.min(TUT_STEPS.length-1,S.tutStep||0));
+  const step=TUT_STEPS[idx];
+  const isDone=step.done();
+  if(isDone&&idx<TUT_STEPS.length-1&&!_tutAdvT){
+    _tutAdvT=setTimeout(()=>{
+      _tutAdvT=null;
+      if(!S.tutDone&&S.tutStep===idx){S.tutStep=idx+1;saveGame();tutUpdate(true)}
+    },900);
+  }
+  const key=idx+'|'+(isDone?1:0);
+  if(key===_tutLastKey&&!force)return;
+  _tutLastKey=key;
+  $('tut-dots').innerHTML=TUT_STEPS.map((_,i)=>`<i class="tut-dot ${i===idx?'on':(i<idx?'done':'')}"></i>`).join('');
+  $('tut-count').textContent=`${idx+1} / ${TUT_STEPS.length}`;
+  $('tut-title').textContent=step.t;
+  $('tut-body').textContent=step.b;
+  $('tut-status').textContent=isDone?'✓ Nice job!':'';
+  $('tut-prev').disabled=idx===0;
+  $('tut-next').textContent=idx===TUT_STEPS.length-1?'Got it!':'Next';
+}
+function tutFinish(){
+  if(_tutAdvT){clearTimeout(_tutAdvT);_tutAdvT=null}
+  S.tutDone=true;
+  saveGame();
+  tutUpdate(true);
+}
+if($('tut-skip'))$('tut-skip').onclick=tutFinish;
+if($('tut-help'))$('tut-help').onclick=()=>{S.tutDone=false;S.tutStep=0;_tutLastKey='';saveGame();tutUpdate(true)};
+if($('tut-prev'))$('tut-prev').onclick=()=>{if(_tutAdvT){clearTimeout(_tutAdvT);_tutAdvT=null}if(S.tutStep>0){S.tutStep--;saveGame();tutUpdate(true)}};
+if($('tut-next'))$('tut-next').onclick=()=>{
+  if(_tutAdvT){clearTimeout(_tutAdvT);_tutAdvT=null}
+  if(S.tutStep>=TUT_STEPS.length-1)tutFinish();
+  else{S.tutStep++;saveGame();tutUpdate(true)}
+};

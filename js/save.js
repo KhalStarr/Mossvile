@@ -30,6 +30,8 @@ function saveGame() {
         layout: 2,
         autobuy: S.autobuy,
         autosell: S.autosell,
+        tutDone: !!S.tutDone,
+        tutStep: S.tutStep || 0,
         cartsItems: (typeof CARTS!=='undefined'&&Array.isArray(CARTS))?CARTS.map(c=>c.items.map(it=>({crop:it.crop,n:it.n}))):[],
         // Save only plain helper data (no circular targets)
         helpers: S.helpers.map(h => ({
@@ -72,6 +74,8 @@ function loadGame() {
     S.track2 = S.carts >= 2;
     S.autobuy = data.autobuy ?? false;
     S.autosell = data.autosell ?? false;
+    S.tutDone = typeof data.tutDone === 'boolean' ? data.tutDone : (S.land > 0 || (data.helpers || []).length > 1);
+    S.tutStep = Math.max(0, Math.min(5, data.tutStep || 0));
 
     const layoutV2 = data.layout === 2;
     S.fences = layoutV2 && data.fences && typeof data.fences === 'object' ? { ...data.fences } : {};

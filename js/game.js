@@ -46,7 +46,7 @@ const GOALS=[
  {txt:'Harvest 30 beetroot',chk:s=>s.h.beetroot>=30,prog:s=>[Math.min(s.h.beetroot,30),30],un:'Master Farmer title',fx:()=>{}},
 ];
 const HELP={planter:{n:'Planter',base:60,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:85,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:120,img:'harvester',col:'#e8c56b'},orchard:{n:'Tree Mossling',base:150,img:'orchard',col:'#d47a96'},hauler:{n:'Hauler',base:95,img:'hauler',col:'#d98855'}};
-const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null};
+const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
 const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
@@ -532,14 +532,14 @@ function drawPops(dt){for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.a+=dt;
 const TREES=[];
 function viewBounds(){
  const r=rectOf(S.land);
- return [(r[0]-1.85)*T,(r[1]-1.65)*T,(r[2]+1.85)*T,(r[3]+2.95)*T];
+ return [(r[0]-0.8)*T,r[1]*T-6,(r[2]+0.8)*T,(r[3]+2)*T];
 }
 function fitZoom(){
- const [x0,y0,x1,y1]=viewBounds();
- return Math.max(MINZ,Math.min(cv.width/(x1-x0),cv.height/(y1-y0)));
+ const [,y0,,y1]=viewBounds();
+ return Math.max(MINZ,Math.min(MAXZ,cv.height/(y1-y0)));
 }
 function minZoom(){
- return Math.min(MAXZ,fitZoom()*1.25);
+ return fitZoom();
 }
 function clearLand(){
  TREES.length=0;
