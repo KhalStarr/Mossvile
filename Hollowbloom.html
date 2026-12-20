@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mossvile</title>
-<link rel="stylesheet" href="styles.css?v=art54">
+<link rel="stylesheet" href="styles.css?v=art55">
 </head><body>
 <div id="title">
     <div id="title-box">
@@ -32,7 +32,6 @@
     <span class="dock-sep" aria-hidden="true"></span>
     <div id="hud-r">
         <button id="btn-shop" class="ghost">Seeds</button>
-        <button id="btn-goals" class="ghost">Goals</button>
         <button id="btn-helpers" class="ghost">Helpers<span id="hdot" class="badge-dot" style="display:none"></span></button>
         <button id="btn-land" class="ghost">Land</button>
     </div>
@@ -74,16 +73,9 @@
     <div class="modal-head"><b id="chest-title">Chest</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
     <div class="modal-body" id="chest-body"></div>
 </div></div>
-<div id="m-goals" class="modal"><div class="modal-card modal-sm">
-    <div class="modal-head"><b>Goals</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
-    <div class="modal-body"><div class="card" id="goal"></div></div>
-</div></div>
 <div id="m-helpers" class="modal"><div class="modal-card modal-md">
-    <div class="modal-head"><b>Helpers</b><span id="hcap" class="h-cap-pill">Carry cap · 7</span><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
+    <div class="modal-head"><b>Helpers</b><span id="hcap" class="h-cap-pill">Cap · 5 seeds / 7 crops</span><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
     <div class="modal-body">
-        <div id="opts" class="h-opt-card">
-            <label class="switch-row"><span>Auto-buy selected seed</span><input type="checkbox" id="optbuy"><i class="sw"></i></label>
-        </div>
         <div class="h-sec-head"><h3 class="m-sub">Hire Mosslings</h3></div>
         <div id="hire" class="hire-grid"></div>
         <div class="h-sec-head"><h3 class="m-sub">Your Team</h3><span id="hsummary" class="dim h-summary"></span></div>
@@ -96,11 +88,11 @@
 </div></div>
 <div id="bask" style="display:none"></div>
 <div id="pause">Paused</div></div></div></div>
-<script src="js/assets.js?v=art54"></script>
-<script src="js/audio.js?v=art54"></script>
-<script src="js/game.js?v=art54"></script>
-<script src="js/helpers.js?v=art54"></script>
-<script src="js/save.js?v=art54"></script>
-<script src="js/ui.js?v=art54"></script>
+<script src="js/assets.js?v=art55"></script>
+<script src="js/audio.js?v=art55"></script>
+<script src="js/game.js?v=art55"></script>
+<script src="js/helpers.js?v=art55"></script>
+<script src="js/save.js?v=art55"></script>
+<script src="js/ui.js?v=art55"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>

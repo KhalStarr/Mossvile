@@ -30,7 +30,7 @@ function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  else if(toolMode==='chest')t='Click unlocked grass to place a chest ('+chestCost()+'c) — click it to assign a crop';
  else if(toolMode==='erase')t='Click to remove chests or soil';
  else if(miss)t='Need a '+CROPS[miss].n+' chest! Place one & assign it';
- else if(f)t=S.autobuy?'Out of coins — sell some crops':'Out of seeds — click Seeds to buy more';
+ else if(f)t=S.chests.some(ch=>ch.crop&&ch.autobuy)?'Out of coins — sell some crops':'Out of seeds — click Seeds to buy more';
  el.style.display=t?'block':'none';if(el.textContent!==t)el.textContent=t}
 function setInvTab(tab){
   if(tab==='seeds'){shopSig='';openModal('m-shop');shopUpdate();}else{invToggle(true);}
@@ -45,8 +45,6 @@ function ui(force){hint();invUpdate();
  const nb=Object.values(S.b).reduce((a,b)=>a+b,0),sellVal=Object.entries(S.b).reduce((t,[c,n])=>t+n*CROPS[c].sell,0);
  const ce=$('coins');if(ce&&ce.textContent!==String(S.coins)){ce.textContent=S.coins;const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}
  const sb=$('sell');if(sb){sb.disabled=nb===0;sb.textContent=sellVal>0?'Sell · '+sellVal+'c':'Sell'}
- const gl=GOALS[S.goal];
- $('goal').innerHTML=gl?`<div>${gl.txt}</div><div class="bar"><i style="width:${Math.min(100,gl.prog(S)[0]/gl.prog(S)[1]*100)}%"></i></div><div class="unl">Unlocks: ${gl.un}</div>`:'<div>All goals complete</div><div class="dim">More goals coming soon.</div>';
  $('bask').textContent=Object.entries(S.b).filter(e=>e[1]).map(e=>CROPS[e[0]].n+' '+e[1]).join(', ')||'Empty';
  S.helpers.forEach((h,i)=>{const el=document.getElementById('ha'+i);if(el){const v=!h.on?'Resting':(h.label||'Looking for work');if(el.textContent!==v)el.textContent=v}});
  const stock=ownedSeeds();
@@ -96,7 +94,7 @@ document.addEventListener('pointerdown',e=>{
 addEventListener('keydown',e=>{const i=+e.key-1;const l=ownedSeeds();if(l[i]){S.sel=l[i];ui(true)}});
 
 function buyLand(){const L=LAND[S.land];if(!L||S.coins<L.cost)return;S.coins-=L.cost;S.land++;S.groups.add(L.g);clearLand();frameFarm(false);pop(STORE.x,STORE.y+80,'Land expanded!','#7dd38a');saveGame();ui(true)}
-$('optbuy').onchange=e=>S.autobuy=e.target.checked;
+const _ob=$('optbuy');if(_ob)_ob.onchange=e=>S.autobuy=e.target.checked;
 const ALLC=Object.keys(CROPS);let invSig='',shopSig='',chestSig='',activeChest=null;
 function sellHelper(i){
  const h=S.helpers[i];if(!h)return;
@@ -131,16 +129,17 @@ function renderChestModal(){
  if(!S.chests.includes(ch)){closeModals();activeChest=null;return}
  const cur=ch.crop,k=cur?CROPS[cur]:null,cnt=cur?(S.b[cur]||0):0,ref=Math.round((ch.paid||0)*.75);
  const unlockedList=[...S.crops];
- const cg=[S.chests.indexOf(ch),cur||'',cnt,ch.autosell?1:0,S.chests.length,unlockedList.join()].join('|');
+ const cg=[S.chests.indexOf(ch),cur||'',cnt,ch.autosell?1:0,ch.autobuy?1:0,S.chests.length,unlockedList.join()].join('|');
  if(cg===chestSig)return;chestSig=cg;
  $('chest-title').textContent=k?k.n+' Chest':'Unassigned Chest';
  $('chest-body').innerHTML=
   `<div class="chest-cur">${k?`<img src="${ASSETS[cur+'_item.png']}">`:''}<div class="cinfo"><b>${k?k.n:'Pick a crop'}</b><small>${k?`${cnt} stored · sells ${k.sell}c each`:'Assign this chest so helpers know where to drop crops.'}</small></div>${k?`<button class="accent sm" id="chest-sell" ${cnt?'':'disabled'}>${cnt?'Sell '+cnt*k.sell+'c':'Empty'}</button>`:''}</div>`
-  +(k?`<label class="switch-row" style="padding:6px 2px"><span>Auto-sell ${k.n}</span><input type="checkbox" id="chest-auto" ${ch.autosell?'checked':''}><i class="sw"></i></label>`:'')
+  +(k?`<label class="switch-row" style="padding:6px 2px"><span>Auto-sell ${k.n}</span><input type="checkbox" id="chest-auto" ${ch.autosell?'checked':''}><i class="sw"></i></label><label class="switch-row" style="padding:6px 2px"><span>Auto-buy ${k.n} seeds</span><input type="checkbox" id="chest-autobuy" ${ch.autobuy?'checked':''}><i class="sw"></i></label>`:'')
   +`<h3 class="m-sub">Item frame</h3>`
   +`<div class="cpick">${unlockedList.map(c=>`<button class="${c===cur?'on':''}" data-cc="${c}"><img src="${ASSETS[c+'_item.png']}"><b>${CROPS[c].n}</b></button>`).join('')}</div>`
   +`<div class="chest-foot"><span class="dim" style="font-size:11px">${S.chests.length>1?'Only 1 crop per chest':'Keep at least 1 chest'}</span><button class="danger-ghost sm" id="chest-del" ${S.chests.length>1?'':'disabled'}>${ref?'Remove (+'+ref+'c)':'Remove chest'}</button></div>`;
  const autoCb=$('chest-auto');if(autoCb)autoCb.onchange=()=>{ch.autosell=autoCb.checked;chestSig='';saveGame();renderChestModal();ui(true)};
+ const autoBuyCb=$('chest-autobuy');if(autoBuyCb)autoBuyCb.onchange=()=>{ch.autobuy=autoBuyCb.checked;chestSig='';saveGame();renderChestModal();ui(true)};
  const sellBtn=$('chest-sell');if(sellBtn)sellBtn.onclick=()=>{if(cur)sellCrop(cur);chestSig='';renderChestModal()};
  const delBtn=$('chest-del');if(delBtn)delBtn.onclick=()=>{if(S.chests.length<=1)return;const i=S.chests.indexOf(ch);if(i>=0)S.chests.splice(i,1);if(ref>0)S.coins+=ref;closeModals();activeChest=null;pop(ch.x*T+T/2,ch.y*T+30,ref?'Removed (+'+ref+'c)':'Chest removed','#e8c56b');saveGame();ui(true)};
  $('chest-body').querySelectorAll('button[data-cc]').forEach(b=>b.onclick=()=>{ch.crop=b.dataset.cc;ch._b=.35;if(S.missingChest===ch.crop)S.missingChest=null;chestSig='';saveGame();renderChestModal();ui(true)});
@@ -155,7 +154,6 @@ function invUpdate(){shopUpdate();renderChestModal();if(!$('inv').classList.cont
 function closeModals(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
 function openModal(id){const was=$(id).classList.contains('open');closeModals();seedToggle(false);buildToggle(false);if(!was)$(id).classList.add('open');if(id==='inv'){invSig='';invUpdate()}else if(id==='m-shop'){shopSig='';shopUpdate()}else if(id==='m-chest'){chestSig='';renderChestModal()}else ui(true)}
 $('btn-shop').onclick=()=>{shopSig='';openModal('m-shop');shopUpdate()};
-$('btn-goals').onclick=()=>openModal('m-goals');
 $('btn-helpers').onclick=()=>openModal('m-helpers');
 $('btn-land').onclick=()=>openModal('m-land');
 document.querySelectorAll('.mclose').forEach(b=>b.onclick=closeModals);
@@ -175,7 +173,7 @@ function enterGame() {
   started = true;
   paused = false;
   $('title').style.display = 'none';
-  $('optbuy').checked = S.autobuy;
+  const ob = $('optbuy'); if (ob) ob.checked = S.autobuy;
   ui(true);
   frameFarm(true);
 }

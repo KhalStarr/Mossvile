@@ -17,7 +17,8 @@ function nearestPlot(h,l){let b=null,bd=1e9;for(const p of l){const d=dist(h.x,h
 function pickSeed(requireChest){
  const st=Object.keys(CROPS).filter(c=>(S.seeds[c]||0)>0&&(!requireChest||chestFor(c)));
  if(st.length)return st[Math.floor(Math.random()*st.length)];
- if(S.autobuy&&S.coins>=CROPS[S.sel].seed&&(!requireChest||chestFor(S.sel)))return S.sel;
+ const auto=S.chests.filter(ch=>ch.crop&&ch.autobuy&&S.coins>=CROPS[ch.crop].seed).map(ch=>ch.crop);
+ if(auto.length)return auto[Math.floor(Math.random()*auto.length)];
  return null;
 }
 function farmerThink(h){
@@ -105,11 +106,12 @@ function finishTask(h,tk){
  else if(tk.t==='fetch'){
   const c=tk.crop&&chestFor(tk.crop)?tk.crop:pickSeed(true);
   if(c){
+   const ch=chestFor(c);
    const n=Math.min(hCap(h),Math.max(1,tk.need||hCap(h)));
    let have=Math.min(n,S.seeds[c]);
    S.seeds[c]-=have;
-   while(have<n&&S.autobuy&&S.coins>=CROPS[c].seed){S.coins-=CROPS[c].seed;have++}
-   if(have>0){h.cs={crop:c,n:have};const fcx=(tk.chest?tk.chest.x:STORE.tx)*T+32,fcy=(tk.chest?tk.chest.y:STORE.ty)*T+50;pop(fcx,fcy-30,'Seeds ×'+have,'#e8c56b')}
+   while(have<n&&ch&&ch.autobuy&&S.coins>=CROPS[c].seed){S.coins-=CROPS[c].seed;have++}
+   if(have>0){h.cs={crop:c,n:have};const fcx=(ch?ch.x:STORE.tx)*T+32,fcy=(ch?ch.y:STORE.ty)*T+50;pop(fcx,fcy-30,'Seeds ×'+have,'#e8c56b')}
   }
  }
 }

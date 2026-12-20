@@ -40,7 +40,7 @@ const GOALS=[
  {txt:'Harvest 30 beetroot',chk:s=>s.h.beetroot>=30,prog:s=>[Math.min(s.h.beetroot,30),30],un:'Master Farmer title',fx:()=>{}},
 ];
 const HELP={planter:{n:'Planter',base:60,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:85,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:120,img:'harvester',col:'#e8c56b'}};
-const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,groups:new Set(['base']),fences:{},chests:[{x:16,y:6,crop:'wheat',autosell:false,paid:0}],speed:1,hideBirdT:0,missingChest:null};
+const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,groups:new Set(['base']),fences:{},chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null};
 const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
@@ -663,7 +663,7 @@ function useToolAt(tx,ty){
    const cost=chestCost();
    if(S.coins<cost){pop(tx*T+T/2,ty*T+26,'Need '+cost+'c','#e8c56b');return}
    S.coins-=cost;
-   const ch={x:tx,y:ty,crop:null,autosell:false,paid:cost,_b:.35};
+   const ch={x:tx,y:ty,crop:null,autosell:false,autobuy:false,paid:cost,_b:.35};
    S.chests.push(ch);
    if(typeof SND!=='undefined')SND.build();
    burst(tx*T+T/2,ty*T+T/2,'#ffe27a',6,45,35);
@@ -725,7 +725,7 @@ function update(dt){
  const seedN=Object.values(S.seeds).reduce((a,b)=>a+b,0);
  if(S.coins<minSeed&&seedN===0&&!grow&&bask===0&&!S.helpers.some(h=>h.cs||h.cc)){S.hideBirdT+=dt;if(S.hideBirdT>3&&!S.bird){S.bird={x:-30,y:90,give:true}}}else S.hideBirdT=0;
  if(S.bird){S.bird.x+=220*dt;if(S.bird.give&&S.bird.x>300){S.bird.give=false;S.seeds.wheat+=3;pop(CAM.x+300/CAM.z,CAM.y+100/CAM.z,'Free seeds x3!','#f3c969')}if(S.bird.x>cv.width+40)S.bird=null}
- const gl=GOALS[S.goal];if(gl&&gl.chk(S)){gl.fx(S);S.goal++;ui(true);$('goal').classList.remove('done');void $('goal').offsetWidth;$('goal').classList.add('done')}
+ const gl=GOALS[S.goal];if(gl&&gl.chk(S)){gl.fx(S);S.goal++;ui(true)}
  for(const ch of S.chests){if(ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0){const n=S.b[ch.crop],amt=n*CROPS[ch.crop].sell;S.b[ch.crop]=0;S.coins+=amt;if(typeof SND!=='undefined')SND.coin(amt);pop(ch.x*T+32,ch.y*T+18,'+'+amt+'c','#e8c56b')}}
  saveT+=dt;
  if(saveT>=5){saveT=0;saveGame()}
