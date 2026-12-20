@@ -103,8 +103,9 @@ button.danger-ghost:hover:not(:disabled){background:rgba(224,108,98,.12);color:v
 /* seeds toggle button & floating popover */
 #seedbtn{
   background:var(--glass);border:1px solid var(--line);
-  display:flex;align-items:center;gap:5px;
-  padding:3px 10px 3px 6px;border-radius:999px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+  padding:4px 7px;border-radius:999px;font-weight:600;
+  outline:none;
 }
 #seedbtn.open{border-color:var(--leaf);background:rgba(125,211,138,.14)}
 #tools{display:flex;gap:4px;align-items:center}

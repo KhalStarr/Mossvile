@@ -32,7 +32,7 @@ function seedToggle(v){
   $('seedbtn').classList.toggle('open',open);
 }
 function ui(force){hint();invUpdate();
- const nb=Object.values(S.b).reduce((a,b)=>a+b,0);for(const [id,v] of [['coins',S.coins],['basket',nb]]){const el=$(id);if(el.textContent!==String(v)){el.textContent=v;const pill=el.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}}
+ const nb=Object.values(S.b).reduce((a,b)=>a+b,0);const ce=$('coins');if(ce&&ce.textContent!==String(S.coins)){ce.textContent=S.coins;const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}
  $('sell').disabled=nb===0;
  const gl=GOALS[S.goal];
  $('goal').innerHTML=gl?`<div>${gl.txt}</div><div class="bar"><i style="width:${Math.min(100,gl.prog(S)[0]/gl.prog(S)[1]*100)}%"></i></div><div class="unl">Unlocks: ${gl.un}</div>`:'<div>All goals complete</div><div class="dim">More goals coming soon.</div>';
@@ -44,9 +44,7 @@ function ui(force){hint();invUpdate();
  const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,plots.length,S.chests.length,Object.values(S.seeds).join(),S.helpers.map(h=>`${h.on?1:0}.${h.spd||0}.${h.cap||0}`).join('')].join('|');
  if(key===sig&&!force)return;sig=key;
  const cb=$('chest-btn');if(cb)cb.textContent='Chest · '+chestCost()+'c';
- const selCnt=S.seeds[S.sel]||0;
  $('seedico').src=ASSETS[S.sel+'_seed.png']||'';
- $('seedcnt').textContent=selCnt>0?selCnt:'Seeds';
  $('crops').innerHTML=stock.length
    ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${CROPS[c].sell}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
