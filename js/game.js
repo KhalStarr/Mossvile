@@ -241,7 +241,8 @@ function pushCrops(L,MV){
    if(pl.a>.9){pl.a=.9;pl.v*=-.3}else if(pl.a<-.9){pl.a=-.9;pl.v*=-.3}
    if(Math.abs(pl.v)>3.4&&Math.random()<.35){
     fx.push({x:gx+(Math.random()-.5)*10,y:gy-w0*hr*.5*Math.random(),vx:(pl.v>0?1:-1)*(14+Math.random()*26),vy:-14-Math.random()*20,c:LEAFC[p.crop]||'#7dd38a',sz:1.6+Math.random()*1.4,a:0,life:.6+Math.random()*.4,g:55})}
-   const w=48*o.sz*(p.crop==='beetroot'?.82:1),h=Math.round(w*hr);
+   const sc=p.crop==='beetroot'?.82:p.crop==='cabbage'?.7:1;
+   const w=48*o.sz*sc,h=Math.round(w*hr);
    const sh=tugH?Math.sin(NOW*34+k)*2*(.4+tugP*.8):0;
    const idle=(isWheat?Math.sin(NOW*1.9+gx*.045+gy*.03)*.065:Math.sin(NOW*1.5+o.ph)*.032)*(st>1?1:.5);
    const droop=thirsty?(o.fl?-.09:.09):0;
