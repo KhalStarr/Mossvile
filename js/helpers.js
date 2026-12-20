@@ -93,7 +93,15 @@ function farmerThink(h){
   if(c){
    const autos=S.chests.filter(ch=>ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
    if(autos.length){
-    let b=null,bd=1e9;for(const ch of autos){const d=dist(h.x,h.y,chestStand(ch));if(d<bd){bd=d;b=ch}}
+    // Rotate across all auto-sell chests (preferring a different crop than last haul, then fullest chest, then nearest)
+    let b=null,bestScore=-1e9;
+    for(const ch of autos){
+     const diff=(h._lastHaulCrop&&ch.crop!==h._lastHaulCrop)?1:0;
+     const amt=S.b[ch.crop]||0;
+     const d=dist(h.x,h.y,chestStand(ch));
+     const score=diff*10000+amt*10-d*.01;
+     if(score>bestScore){bestScore=score;b=ch}
+    }
     return {t:'to_cart_pick',chest:b,crop:b.crop,cart:c,pt:chestStand(b),d:.35};
    }
   }
@@ -182,6 +190,7 @@ function finishTask(h,tk){
   if(take>0){
    S.b[tk.crop]-=take;
    h.cc={crop:tk.crop,n:take};
+   h._lastHaulCrop=tk.crop;
    tk.chest._b=.3;
    if(typeof SND!=='undefined')SND.plant();
   }
