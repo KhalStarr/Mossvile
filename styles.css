@@ -770,3 +770,45 @@ body.ui-hidden #btn-showui{display:grid}
 #ver-badge.ready .vdot{background:#0b170e;opacity:.9}
 @keyframes verPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 body.ui-hidden #ver-badge{opacity:0!important;pointer-events:none!important}
+
+/* ---------- top-centered dock override (leaves bottom minecart track clear) ---------- */
+#dock{
+  top:12px!important;
+  bottom:auto!important;
+}
+#build-pop{
+  top:62px!important;
+  bottom:auto!important;
+}
+#hint{
+  top:62px!important;
+  bottom:auto!important;
+}
+#hint.lift{
+  top:112px!important;
+  bottom:auto!important;
+}
+#camctl{
+  bottom:12px!important;
+}
+@media(max-width:820px){
+  #dock{
+    top:calc(10px + env(safe-area-inset-top))!important;
+    bottom:auto!important;
+  }
+  #build-pop{
+    top:calc(60px + env(safe-area-inset-top))!important;
+    bottom:auto!important;
+  }
+  #hint{
+    top:calc(60px + env(safe-area-inset-top))!important;
+    bottom:auto!important;
+  }
+  #hint.lift{
+    top:calc(110px + env(safe-area-inset-top))!important;
+    bottom:auto!important;
+  }
+  #camctl{
+    bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  }
+}
