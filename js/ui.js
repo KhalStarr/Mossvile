@@ -31,8 +31,8 @@ function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  else if(toolMode==='cobble')t='Click or drag to paint cobblestone paths';
  else if(toolMode==='fence')t='Click or drag to place auto-connecting wooden fences';
  else if(toolMode==='bench')t='Click to place bench (facing '+BENCH_NAMES[benchDir]+') · R or click bench to rotate';
- else if(toolMode==='tree')t='Click unlocked grass to plant '+CROPS[treeType].n+' tree ('+CROPS[treeType].treeCost+'c) · Esc to cancel';
- else if(toolMode==='chest')t='Click unlocked grass to place a chest ('+chestCost()+'c) — click it to assign a crop or fruit';
+ else if(toolMode==='tree')t='Click unlocked grass to plant '+CROPS[treeType].n+' tree ('+fmtNum(CROPS[treeType].treeCost)+'c) · Esc to cancel';
+ else if(toolMode==='chest')t='Click unlocked grass to place a chest ('+fmtNum(chestCost())+'c) — click it to assign a crop or fruit';
  else if(toolMode==='erase')t='Click or drag to remove chests, soil, paths, fences, or benches';
  else if(miss)t='Need a '+CROPS[miss].n+' chest! Place one & assign it';
  else if(f)t=S.chests.some(ch=>ch.crop&&ch.autobuy)?'Out of coins — sell some crops':'Out of seeds — click Seeds to buy more';
@@ -48,8 +48,8 @@ function seedToggle(v){
 }
 function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate();
  const nb=Object.values(S.b).reduce((a,b)=>a+b,0),sellVal=Object.entries(S.b).reduce((t,[c,n])=>t+n*CROPS[c].sell,0);
- const coinTxt=S.dev?'∞':String(S.coins);const ce=$('coins');if(ce&&ce.textContent!==coinTxt){ce.textContent=coinTxt;if(!S.dev){const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}}
- const sb=$('sell');if(sb){sb.disabled=nb===0;sb.textContent=sellVal>0?'Sell · '+sellVal+'c':'Sell'}
+ const coinTxt=S.dev?'∞':fmtNum(S.coins);const ce=$('coins');if(ce&&ce.textContent!==coinTxt){ce.textContent=coinTxt;if(!S.dev){const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}}
+ const sb=$('sell');if(sb){sb.disabled=nb===0;sb.textContent=sellVal>0?'Sell · '+fmtNum(sellVal)+'c':'Sell'}
  $('bask').textContent=Object.entries(S.b).filter(e=>e[1]).map(e=>CROPS[e[0]].n+' '+e[1]).join(', ')||'Empty';
  S.helpers.forEach((h,i)=>{const el=document.getElementById('ha'+i);if(el){const v=!h.on?'Resting':(h.label||'Looking for work');if(el.textContent!==v)el.textContent=v}});
  const stock=ownedSeeds();
@@ -57,14 +57,14 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  const hd=$('hdot');if(hd)hd.style.display='none';
  const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,cartCount(),plots.length,S.chests.length,Object.values(S.seeds).join(),S.helpers.map(h=>`${h.on?1:0}.${h.spd||0}.${h.cap||0}`).join('')].join('|');
  if(key===sig&&!force)return;sig=key;
- const cb=$('chest-btn');if(cb)cb.textContent='Chest · '+chestCost()+'c';
+ const cb=$('chest-btn');if(cb)cb.textContent='Chest · '+fmtNum(chestCost())+'c';
  const si=$('seedico');if(si)si.src=ASSETS[S.sel+'_seed.png']||'';
  $('crops').innerHTML=stock.length
-   ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${CROPS[c].sell}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
+   ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${fmtNum(CROPS[c].sell)}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
  $('hire').innerHTML=S.jobs.size?[...S.jobs].map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
-  return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${c}c</button></div>`}).join(''):'';
+  return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${fmtNum(c)}c</button></div>`}).join(''):'';
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Cap · 10 items';
  const activeN=S.helpers.filter(h=>h.on).length,hsum=$('hsummary');
  if(hsum)hsum.textContent=S.helpers.length?`${activeN}/${S.helpers.length} working`:'None yet';
@@ -74,7 +74,7 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
   const onN=list.filter(e=>e.h.on).length;
   const rows=list.map(({h,i})=>{
    const ref=Math.round((h.paid||0)*.75);
-   return `<div class="hcard"><div class="hrow"><div class="hinfo"><b>${h.name}</b><small id="ha${i}">${!h.on?'Resting':(h.label||'Looking for work')}</small></div><div class="hacts"><label class="switch-row" title="Working"><input type="checkbox" data-h="${i}" ${h.on?'checked':''}><i class="sw"></i></label><button class="danger-ghost sm" data-del="${i}" title="${ref?`Sell helper for ${ref}c`:'Dismiss helper'}">${ref?`Sell ${ref}c`:'Dismiss'}</button></div></div></div>`;
+   return `<div class="hcard"><div class="hrow"><div class="hinfo"><b>${h.name}</b><small id="ha${i}">${!h.on?'Resting':(h.label||'Looking for work')}</small></div><div class="hacts"><label class="switch-row" title="Working"><input type="checkbox" data-h="${i}" ${h.on?'checked':''}><i class="sw"></i></label><button class="danger-ghost sm" data-del="${i}" title="${ref?`Sell helper for ${fmtNum(ref)}c`:'Dismiss helper'}">${ref?`Sell ${fmtNum(ref)}c`:'Dismiss'}</button></div></div></div>`;
   }).join('');
   return `<div class="h-group"><div class="h-group-head"><span><i class="rdot ${j}"></i>${HELP[j].n}s</span><span class="dim">${onN}/${list.length} active</span></div>${rows}</div>`;
  }).join(''):'<div class="h-empty dim">No mosslings hired yet — pick a role above to get help on the farm.</div>';
@@ -83,9 +83,9 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
  const nextCart=cartCount()+1,cartCost=CART_COSTS[cartCount()]||0;
  const ord=['','1st','2nd','3rd','4th','5th'];
- const cartCard=cartCount()>=MAX_CARTS?'':`<div class="lcard"><b>${ord[nextCart]||nextCart+'th'} Minecart (Train)</b><small>Hitches car #${nextCart} (${nextCart*25} total cap) · +25% bonus (+15% full)</small><button data-cart="1" ${S.coins<cartCost?'disabled':''}>Buy · ${cartCost.toLocaleString()}c</button></div>`;
+ const cartCard=cartCount()>=MAX_CARTS?'':`<div class="lcard"><b>${ord[nextCart]||nextCart+'th'} Minecart (Train)</b><small>Hitches car #${nextCart} (${nextCart*25} total cap) · +25% bonus (+15% full)</small><button data-cart="1" ${S.coins<cartCost?'disabled':''}>Buy · ${fmtNum(cartCost)}c</button></div>`;
  const availLand=LAND.map((L,i)=>({L,i})).filter(({i})=>S.land<=i);
- const landCards=availLand.length?availLand.map(({L,i})=>{const lock=S.land<i;return `<div class="lcard"><b>${L.name}</b><small>+${L.more} tiles · ${L.dir||'East &amp; West'}</small><button data-l="${i}" ${lock||S.coins<L.cost?'disabled':''}>${lock?'Buy previous first':'Buy · '+L.cost.toLocaleString()+'c'}</button></div>`}).join(''):'<div class="dim" style="font-size:12px;padding:8px 4px;text-align:center">All land expansions unlocked!</div>';
+ const landCards=availLand.length?availLand.map(({L,i})=>{const lock=S.land<i;return `<div class="lcard"><b>${L.name}</b><small>+${L.more} tiles · ${L.dir||'East &amp; West'}</small><button data-l="${i}" ${lock||S.coins<L.cost?'disabled':''}>${lock?'Buy previous first':'Buy · '+fmtNum(L.cost)+'c'}</button></div>`}).join(''):'<div class="dim" style="font-size:12px;padding:8px 4px;text-align:center">All land expansions unlocked!</div>';
  $('land').innerHTML=landCards+cartCard+`<div class="dim" style="font-size:11px;padding:2px">Unlocked land: ${area} / ${maxArea} tiles · Soil: ${plots.length} · Carts: ${cartCount()}/${MAX_CARTS}</div>`;
  $('land').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>buyLand());
  $('land').querySelectorAll('button[data-cart]').forEach(b=>b.onclick=()=>buyCart());
@@ -126,11 +126,11 @@ function sellHelper(i){
  plots.forEach(p=>{if(p.claim===h)p.claim=null});
  S.helpers.splice(i,1);
  S.hired=Math.max(0,S.hired-1);
- if(ref>0){S.coins+=ref;pop(VX+110,70,'+'+ref+'c','#e8c56b')}
+ if(ref>0){S.coins+=ref;pop(VX+110,70,'+'+fmtNum(ref)+'c','#e8c56b')}
  saveGame();ui(true);
 }
-function sellCrop(c){const n=S.b[c];if(!n)return;const t=n*CROPS[c].sell;S.b[c]=0;S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+t+'c','#e8c56b');ui(true)}
-function sellAll(){let t=0;for(const c in S.b){t+=S.b[c]*CROPS[c].sell;S.b[c]=0}if(t){S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+t+'c','#e8c56b')}ui(true)}
+function sellCrop(c){const n=S.b[c];if(!n)return;const t=n*CROPS[c].sell;S.b[c]=0;S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+fmtNum(t)+'c','#e8c56b');ui(true)}
+function sellAll(){let t=0;for(const c in S.b){t+=S.b[c]*CROPS[c].sell;S.b[c]=0}if(t){S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+fmtNum(t)+'c','#e8c56b')}ui(true)}
 function setShopTab(tab){shopTab=tab||'seeds';syncShopTabs();shopSig='';shopUpdate()}
 document.querySelectorAll('.shop-tab').forEach(b=>b.onclick=()=>setShopTab(b.dataset.stab));
 function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
@@ -140,15 +140,15 @@ function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
   const sg='trees|'+(trOpen?1:0)+'|'+S.coins+'|'+S.trees.length+'|'+treeType;if(sg===shopSig)return;shopSig=sg;
   const note=trOpen?'':`<div class="dim" style="font-size:12px;padding:8px 10px;margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.04);text-align:center">Unlock <b style="color:#f3c969">Pumpkin</b> in the Seeds tab to start planting fruit trees.</div>`;
   $('invs').innerHTML=note+TREE_TYPES.map(c=>{const k=CROPS[c],cnt=S.trees.filter(tr=>tr.type===c).length;
-   if(!trOpen)return `<div class="srow tree-row locked" style="opacity:.62"><img src="${ASSETS['tree_'+c+'.png']}" style="filter:grayscale(.75) brightness(.8)"><span><b>${k.n} Tree</b> <span class="dim">· unlock Pumpkin first · sells ${k.sell}c/fruit</span></span><button disabled>Locked</button></div>`;
-   return `<div class="srow tree-row"><img src="${ASSETS['tree_'+c+'.png']}"><span><b>${k.n} Tree</b> <span class="dim">· ${cnt} planted · ${k.t}s · sells ${k.sell}c/fruit</span></span><button data-tr="${c}" ${S.coins<k.treeCost?'disabled':''}>Plant · ${k.treeCost.toLocaleString()}c</button></div>`}).join('');
+   if(!trOpen)return `<div class="srow tree-row locked" style="opacity:.62"><img src="${ASSETS['tree_'+c+'.png']}" style="filter:grayscale(.75) brightness(.8)"><span><b>${k.n} Tree</b> <span class="dim">· unlock Pumpkin first · sells ${fmtNum(k.sell)}c/fruit</span></span><button disabled>Locked</button></div>`;
+   return `<div class="srow tree-row"><img src="${ASSETS['tree_'+c+'.png']}"><span><b>${k.n} Tree</b> <span class="dim">· ${cnt} planted · ${k.t}s · sells ${fmtNum(k.sell)}c/fruit</span></span><button data-tr="${c}" ${S.coins<k.treeCost?'disabled':''}>Plant · ${fmtNum(k.treeCost)}c</button></div>`}).join('');
   if(trOpen)$('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
   return;
  }
  const sg='seeds|'+SEEDC.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+S.coins;if(sg===shopSig)return;shopSig=sg;
  $('invs').innerHTML=SEEDC.map(c=>{const k=CROPS[c];
-  if(S.crops.has(c))return `<div class="srow"><img src="${ASSETS[c+'_seed.png']}"><span><b>${k.n}</b> <span class="dim">· ${S.seeds[c]} seeds · sells ${k.sell}c</span></span><button data-b="${c}" data-n="1" ${S.coins<k.seed?'disabled':''}>+1 · ${k.seed}c</button><button data-b="${c}" data-n="5" ${S.coins<k.seed*5?'disabled':''}>+5 · ${k.seed*5}c</button></div>`;
-  return `<div class="srow locked" style="opacity:.78"><img src="${ASSETS[c+'_seed.png']}" style="filter:grayscale(.7) brightness(.8)"><span><b>${k.n}</b> <span class="dim">· locked · sells ${k.sell}c</span></span><button data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock · ${k.u}c</button></div>`}).join('');
+  if(S.crops.has(c))return `<div class="srow"><img src="${ASSETS[c+'_seed.png']}"><span><b>${k.n}</b> <span class="dim">· ${S.seeds[c]} seeds · sells ${fmtNum(k.sell)}c</span></span><button data-b="${c}" data-n="1" ${S.coins<k.seed?'disabled':''}>+1 · ${fmtNum(k.seed)}c</button><button data-b="${c}" data-n="5" ${S.coins<k.seed*5?'disabled':''}>+5 · ${fmtNum(k.seed*5)}c</button></div>`;
+  return `<div class="srow locked" style="opacity:.78"><img src="${ASSETS[c+'_seed.png']}" style="filter:grayscale(.7) brightness(.8)"><span><b>${k.n}</b> <span class="dim">· locked · sells ${fmtNum(k.sell)}c</span></span><button data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock · ${fmtNum(k.u)}c</button></div>`}).join('');
  $('invs').querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>{const c=b.dataset.b,n=+b.dataset.n,cost=CROPS[c].seed*n;if(S.coins>=cost){S.coins-=cost;S.seeds[c]+=n;shopSig='';ui(true)}});
  $('invs').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const c=b.dataset.u,k=CROPS[c];if(!S.crops.has(c)&&S.coins>=k.u){S.coins-=k.u;S.crops.add(c);if(typeof SND!=='undefined')SND.unlock();pop(VX+110,70,c===FINAL_CROP?'Pumpkin & Fruit Trees unlocked!':k.n+' unlocked!','#7dd38a');invSig='';shopSig='';syncShopTabs();ui(true)}});
 }
@@ -168,11 +168,11 @@ function renderChestModal(){
  if(cg===chestSig)return;chestSig=cg;
  $('chest-title').textContent=k?k.n+' Chest':'Unassigned Chest';
  $('chest-body').innerHTML=
-  `<div class="chest-cur">${k?`<img src="${ASSETS[cur+'_item.png']}">`:''}<div class="cinfo"><b>${k?k.n:'Pick a crop'}</b><small>${k?`${cnt} stored · sells ${k.sell}c each`:'Assign this chest so helpers know where to drop crops.'}</small></div>${k?`<button class="accent sm" id="chest-sell" ${cnt?'':'disabled'}>${cnt?'Sell '+cnt*k.sell+'c':'Empty'}</button>`:''}</div>`
+  `<div class="chest-cur">${k?`<img src="${ASSETS[cur+'_item.png']}">`:''}<div class="cinfo"><b>${k?k.n:'Pick a crop'}</b><small>${k?`${cnt} stored · sells ${fmtNum(k.sell)}c each`:'Assign this chest so helpers know where to drop crops.'}</small></div>${k?`<button class="accent sm" id="chest-sell" ${cnt?'':'disabled'}>${cnt?'Sell '+fmtNum(cnt*k.sell)+'c':'Empty'}</button>`:''}</div>`
   +(k?`<label class="switch-row" style="padding:6px 2px"><span>Auto-sell ${k.n} <small class="dim">${S.helpers.some(h=>h.job==='hauler'&&h.on)?'(+25% cart bonus)':'(needs Hauler)'}</small></span><input type="checkbox" id="chest-auto" ${ch.autosell?'checked':''}><i class="sw"></i></label>${k.isTree?'':`<label class="switch-row" style="padding:6px 2px"><span>Auto-buy ${k.n} seeds</span><input type="checkbox" id="chest-autobuy" ${ch.autobuy?'checked':''}><i class="sw"></i></label>`}`:'')
   +`<h3 class="m-sub">Item frame</h3>`
   +`<div class="cpick">${unlockedList.map(c=>`<button class="${c===cur?'on':''}" data-cc="${c}" ${pv.val>0&&c!==cur?'disabled title="Sell or haul stored crops first"':''}><img src="${ASSETS[c+'_item.png']}"><b>${CROPS[c].n}</b></button>`).join('')}</div>`
-  +`<div class="chest-foot"><span class="dim" style="font-size:11px">${pv.val>0?'Empty chest first to switch crops':(S.chests.length>1?'Only 1 crop per chest':'Keep at least 1 chest')}</span><button class="danger-ghost sm" id="chest-del" ${S.chests.length>1?'':'disabled'}>${total>0?'Remove (+'+total+'c)':'Remove chest'}</button></div>`;
+  +`<div class="chest-foot"><span class="dim" style="font-size:11px">${pv.val>0?'Empty chest first to switch crops':(S.chests.length>1?'Only 1 crop per chest':'Keep at least 1 chest')}</span><button class="danger-ghost sm" id="chest-del" ${S.chests.length>1?'':'disabled'}>${total>0?'Remove (+'+fmtNum(total)+'c)':'Remove chest'}</button></div>`;
  const autoCb=$('chest-auto');if(autoCb)autoCb.onchange=()=>{ch.autosell=autoCb.checked;chestSig='';saveGame();renderChestModal();ui(true)};
  const autoBuyCb=$('chest-autobuy');if(autoBuyCb)autoBuyCb.onchange=()=>{ch.autobuy=autoBuyCb.checked;chestSig='';saveGame();renderChestModal();ui(true)};
  const sellBtn=$('chest-sell');if(sellBtn)sellBtn.onclick=()=>{if(cur)sellCrop(cur);chestSig='';renderChestModal()};
@@ -191,8 +191,8 @@ function invUpdate(){shopUpdate();renderChestModal();if(!$('inv').classList.cont
  const trOpen=treesUnlocked();
  const sig=ALLC.map(c=>S.b[c]+':'+S.h[c]+':'+(S.crops.has(c)||(CROPS[c].isTree&&trOpen))+':'+S.seeds[c]).join()+S.coins;if(sig===invSig)return;invSig=sig;
  let tot=0;$('invg').innerHTML=ALLC.map(c=>{const k=CROPS[c],n=S.b[c],un=S.crops.has(c)||(k.isTree&&(trOpen||n>0));tot+=n*k.sell;
-  return `<div class="slot ${un?(n?'':'empty'):'locked'}"><img src="${ASSETS[c+'_item.png']}"><span class="n">${un?n:''}</span><b>${un?k.n:'???'}</b><small>${un?k.sell+'c · '+k.t+'s':'Locked'}</small>${un?`<button data-s="${c}" ${n?'':'disabled'}>${n?'Sell '+n*k.sell+'c':'Empty'}</button>`:''}</div>`}).join('');
- $('invt').textContent=tot;$('sellall').disabled=!tot;
+  return `<div class="slot ${un?(n?'':'empty'):'locked'}"><img src="${ASSETS[c+'_item.png']}"><span class="n">${un?n:''}</span><b>${un?k.n:'???'}</b><small>${un?fmtNum(k.sell)+'c · '+k.t+'s':'Locked'}</small>${un?`<button data-s="${c}" ${n?'':'disabled'}>${n?'Sell '+fmtNum(n*k.sell)+'c':'Empty'}</button>`:''}</div>`}).join('');
+ $('invt').textContent=fmtNum(tot);$('sellall').disabled=!tot;
  $('invg').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>sellCrop(b.dataset.s))}
 
 function closeModals(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
@@ -287,7 +287,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v89';
+const APP_VER = 'mossvile-v90';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

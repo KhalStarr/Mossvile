@@ -24,6 +24,14 @@ const CROPS={
  cherry:{n:'Cherry',t:720,seed:0,sell:1620,u:0,treeCost:1500000,isTree:true}
 };
 const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
+function fmtNum(n){
+ n=Number(n)||0;const a=Math.abs(n),sg=n<0?'-':'';
+ const trim=v=>v.toFixed(v>=100?0:v>=10?1:2).replace(/\.?0+$/,'');
+ if(a>=1e9)return sg+trim(a/1e9)+'B';
+ if(a>=1e6)return sg+trim(a/1e6)+'M';
+ if(a>=1e3)return sg+trim(a/1e3)+'K';
+ return String(Math.round(n));
+}
 // Locked chest sits at top center (16, 6); unlocked land grows left, right, and downward
 const CX=16,TOP_Y=6;
 const AREA_SIZES=[[8,7],[10,9],[12,11],[16,11],[20,11],[24,11],[28,11]];
@@ -675,7 +683,7 @@ function stepCarts(dt){
    if(amt>0){
     S.coins+=amt;
     if(typeof SND!=='undefined')SND.coin(amt);
-    pop((rectOf(S.land)[2]+1)*T-24,cy-34,'+'+amt+'c '+(wasFull?'(Full Bonus!)':'(+25%)'),wasFull?'#ffe27a':'#e8c56b');
+    pop((rectOf(S.land)[2]+1)*T-24,cy-34,'+'+fmtNum(amt)+'c '+(wasFull?'(Full Bonus!)':'(+25%)'),wasFull?'#ffe27a':'#e8c56b');
    }
    saveGame();
   }
@@ -811,7 +819,7 @@ function removeChest(ch){
  if(ref>0)S.coins+=ref;
  S.chests.splice(idx,1);
  const total=val+ref;
- const msg=val>0?(ref>0?`Sold ${n} ${CROPS[ch.crop].n} + refund (+${total}c)`:`Sold ${n} ${CROPS[ch.crop].n} (+${val}c)`):(ref>0?`Removed (+${ref}c)`:'Chest removed');
+ const msg=val>0?(ref>0?`Sold ${n} ${CROPS[ch.crop].n} + refund (+${fmtNum(total)}c)`:`Sold ${n} ${CROPS[ch.crop].n} (+${fmtNum(val)}c)`):(ref>0?`Removed (+${fmtNum(ref)}c)`:'Chest removed');
  pop(ch.x*T+T/2,ch.y*T+30,msg,'#e8c56b');
  saveGame();
  return true;
@@ -825,7 +833,7 @@ function eraseAt(tx,ty){
  }
  const k=tx+','+ty;
  const bn=benchAt(tx,ty);if(bn){releaseBench(bn);S.benches.splice(S.benches.indexOf(bn),1);pop(tx*T+T/2,ty*T+30,'Bench removed','#e8c56b');saveGame();return}
- const tr=treeAt(tx,ty);if(tr){if(tr.claim){tr.claim.task=null;tr.claim.state='idle';tr.claim=null}const ref=Math.round((CROPS[tr.type]?.treeCost||0)*.75);if(ref>0)S.coins+=ref;S.trees.splice(S.trees.indexOf(tr),1);pop(tx*T+T/2,ty*T+30,ref?'Removed (+'+ref+'c)':'Tree removed','#e8c56b');saveGame();return}
+ const tr=treeAt(tx,ty);if(tr){if(tr.claim){tr.claim.task=null;tr.claim.state='idle';tr.claim=null}const ref=Math.round((CROPS[tr.type]?.treeCost||0)*.75);if(ref>0)S.coins+=ref;S.trees.splice(S.trees.indexOf(tr),1);pop(tx*T+T/2,ty*T+30,ref?'Removed (+'+fmtNum(ref)+'c)':'Tree removed','#e8c56b');saveGame();return}
  if(S.fences[k]){delete S.fences[k];pop(tx*T+T/2,ty*T+30,'Fence removed','#e8c56b');saveGame();return}
  const p=PM.get(k);
  if(p){clearPlot(p);return}
@@ -851,7 +859,7 @@ function useToolAt(tx,ty){
   if(!treesUnlocked()){pop(tx*T+T/2,ty*T+26,'Unlock Pumpkin first','#e8c56b');return}
   if(!PM.has(k)&&!S.fences[k]&&!benchAt(tx,ty)&&!treeAt(tx,ty)){
    const cost=CROPS[treeType].treeCost;
-   if(S.coins<cost){pop(tx*T+T/2,ty*T+26,'Need '+cost+'c','#e8c56b');return}
+   if(S.coins<cost){pop(tx*T+T/2,ty*T+26,'Need '+fmtNum(cost)+'c','#e8c56b');return}
    S.coins-=cost;
    S.trees.push({x:tx,y:ty,type:treeType,p:0,claim:null,_b:.35});
    if(typeof SND!=='undefined')SND.build();
@@ -862,7 +870,7 @@ function useToolAt(tx,ty){
  }else if(toolMode==='chest'){
   if(!PM.has(k)&&!S.fences[k]&&!chestAt(tx,ty)){
    const cost=chestCost();
-   if(S.coins<cost){pop(tx*T+T/2,ty*T+26,'Need '+cost+'c','#e8c56b');return}
+   if(S.coins<cost){pop(tx*T+T/2,ty*T+26,'Need '+fmtNum(cost)+'c','#e8c56b');return}
    S.coins-=cost;
    const ch={x:tx,y:ty,crop:null,autosell:false,autobuy:false,paid:cost,_b:.35};
    S.chests.push(ch);
