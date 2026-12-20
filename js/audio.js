@@ -40,7 +40,7 @@ const SND = (() => {
     rainSrc.loop = true;
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 1150;
+    lp.frequency.value = 680;
     const hp = ctx.createBiquadFilter();
     hp.type = 'highpass';
     hp.frequency.value = 260;
@@ -183,7 +183,7 @@ const SND = (() => {
     },
     rain(amt, isPaused) {
       if (!ctx || !rainGain) return;
-      const target = muted || isPaused ? 0 : Math.max(0, Math.min(1, amt)) * 0.28;
+      const target = muted || isPaused ? 0 : Math.max(0, Math.min(1, amt)) * 0.06;
       rainGain.gain.setTargetAtTime(target, ctx.currentTime, 0.18);
     }
   };
