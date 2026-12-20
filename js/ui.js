@@ -177,7 +177,20 @@ function renderChestModal(){
  const autoBuyCb=$('chest-autobuy');if(autoBuyCb)autoBuyCb.onchange=()=>{ch.autobuy=autoBuyCb.checked;chestSig='';saveGame();renderChestModal();ui(true)};
  const sellBtn=$('chest-sell');if(sellBtn)sellBtn.onclick=()=>{if(cur)sellCrop(cur);chestSig='';renderChestModal()};
  const delBtn=$('chest-del');if(delBtn)delBtn.onclick=()=>{if(!removeChest(ch))return;closeModals();activeChest=null;invSig='';ui(true)};
- $('chest-body').querySelectorAll('button[data-cc]').forEach(b=>b.onclick=()=>{ch.crop=b.dataset.cc;ch._b=.35;if(S.missingChest===ch.crop)S.missingChest=null;chestSig='';saveGame();renderChestModal();ui(true)});
+ $('chest-body').querySelectorAll('button[data-cc]').forEach(b=>b.onclick=()=>{
+  const next=b.dataset.cc,prev=ch.crop;
+  if(next===prev)return;
+  const pv=chestSellPreview(ch);
+  if(pv.val>0){
+   S.b[prev]=0;S.coins+=pv.val;
+   if(typeof SND!=='undefined')SND.coin(pv.val);
+   pop(ch.x*T+T/2,ch.y*T+26,`Sold ${pv.n} ${CROPS[prev].n} (+${pv.val}c)`,'#e8c56b');
+   invSig='';
+  }
+  ch.crop=next;ch._b=.35;
+  if(S.missingChest===ch.crop)S.missingChest=null;
+  chestSig='';saveGame();renderChestModal();ui(true);
+ });
 }
 function invUpdate(){shopUpdate();renderChestModal();if(!$('inv').classList.contains('open'))return;
  const trOpen=treesUnlocked();
@@ -260,7 +273,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v80';
+const APP_VER = 'mossvile-v81';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
