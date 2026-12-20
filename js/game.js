@@ -114,6 +114,8 @@ function drawYard(){}
 function stage(p){return p.p>=1?4:p.p<.34?1:p.p<.67?2:3}
 let toolMode='play',hoverTile=null,benchDir='S',treeType='apple';
 const TREE_TYPES=['apple','orange','lemon','peach','cherry'];
+const FINAL_CROP='pumpkin';
+const treesUnlocked=()=>S.crops.has(FINAL_CROP)||S.trees.length>0;
 const treeAt=(tx,ty)=>S.trees.find(tr=>tr.x===tx&&tr.y===ty)||null;
 function drawFruitTree(tr,preview){
  const pr=Math.max(0,Math.min(1,tr.p||0)),ripe=pr>=1,im=ripe?(IM['tree_'+tr.type]||IM.oak1):IM.oak1;
@@ -822,6 +824,7 @@ function useToolAt(tx,ty){
   if(ex){ex.dir=BENCH_DIRS[(BENCH_DIRS.indexOf(ex.dir)+1)%4];if(typeof SND!=='undefined')SND.build();pop(tx*T+T/2,ty*T+20,'Facing '+BENCH_NAMES[ex.dir],'#e8c56b');saveGame()}
   else if(!PM.has(k)&&!S.fences[k]){S.benches.push({x:tx,y:ty,dir:benchDir});if(typeof SND!=='undefined')SND.build();burst(tx*T+T/2,ty*T+T/2,'#c99c62',5,36,26);pop(tx*T+T/2,ty*T+22,'Bench placed ('+BENCH_NAMES[benchDir]+')','#7dd38a');saveGame()}
  }else if(toolMode==='tree'){
+  if(!treesUnlocked()){pop(tx*T+T/2,ty*T+26,'Unlock Pumpkin first','#e8c56b');return}
   if(!PM.has(k)&&!S.fences[k]&&!benchAt(tx,ty)&&!treeAt(tx,ty)){
    const cost=CROPS[treeType].treeCost;
    if(S.coins<cost){pop(tx*T+T/2,ty*T+26,'Need '+cost+'c','#e8c56b');return}

@@ -109,6 +109,15 @@ function buyCart(){const n=cartCount();if(n>=MAX_CARTS)return;const cost=CART_CO
 const _ob=$('optbuy');if(_ob)_ob.onchange=e=>S.autobuy=e.target.checked;
 const ALLC=Object.keys(CROPS);
 const SEEDC=ALLC.filter(c=>!CROPS[c].isTree);let invSig='',shopSig='',chestSig='',activeChest=null,shopTab='seeds';
+function syncShopTabs(){
+ const unlocked=treesUnlocked();
+ document.querySelectorAll('.shop-tab').forEach(b=>{
+  const on=b.dataset.stab===shopTab;
+  b.classList.toggle('on',on);
+  b.setAttribute('aria-selected',on?'true':'false');
+  if(b.dataset.stab==='trees')b.textContent=unlocked?'Trees':'Trees 🔒';
+ });
+}
 function sellHelper(i){
  const h=S.helpers[i];if(!h)return;
  const ref=Math.round((h.paid||0)*.75);
@@ -122,14 +131,18 @@ function sellHelper(i){
 }
 function sellCrop(c){const n=S.b[c];if(!n)return;const t=n*CROPS[c].sell;S.b[c]=0;S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+t+'c','#e8c56b');ui(true)}
 function sellAll(){let t=0;for(const c in S.b){t+=S.b[c]*CROPS[c].sell;S.b[c]=0}if(t){S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+t+'c','#e8c56b')}ui(true)}
-function setShopTab(tab){shopTab=tab||'seeds';document.querySelectorAll('.shop-tab').forEach(b=>{const on=b.dataset.stab===shopTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')});shopSig='';shopUpdate()}
+function setShopTab(tab){shopTab=tab||'seeds';syncShopTabs();shopSig='';shopUpdate()}
 document.querySelectorAll('.shop-tab').forEach(b=>b.onclick=()=>setShopTab(b.dataset.stab));
 function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
+ syncShopTabs();
+ const trOpen=treesUnlocked();
  if(shopTab==='trees'){
-  const sg='trees|'+S.coins+'|'+S.trees.length+'|'+treeType;if(sg===shopSig)return;shopSig=sg;
-  $('invs').innerHTML=TREE_TYPES.map(c=>{const k=CROPS[c],cnt=S.trees.filter(tr=>tr.type===c).length;
+  const sg='trees|'+(trOpen?1:0)+'|'+S.coins+'|'+S.trees.length+'|'+treeType;if(sg===shopSig)return;shopSig=sg;
+  const note=trOpen?'':`<div class="dim" style="font-size:12px;padding:8px 10px;margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.04);text-align:center">Unlock <b style="color:#f3c969">Pumpkin</b> in the Seeds tab to start planting fruit trees.</div>`;
+  $('invs').innerHTML=note+TREE_TYPES.map(c=>{const k=CROPS[c],cnt=S.trees.filter(tr=>tr.type===c).length;
+   if(!trOpen)return `<div class="srow tree-row locked" style="opacity:.62"><img src="${ASSETS['tree_'+c+'.png']}" style="filter:grayscale(.75) brightness(.8)"><span><b>${k.n} Tree</b> <span class="dim">· unlock Pumpkin first · sells ${k.sell}c/fruit</span></span><button disabled>Locked</button></div>`;
    return `<div class="srow tree-row"><img src="${ASSETS['tree_'+c+'.png']}"><span><b>${k.n} Tree</b> <span class="dim">· ${cnt} planted · ${k.t}s · sells ${k.sell}c/fruit</span></span><button data-tr="${c}" ${S.coins<k.treeCost?'disabled':''}>Plant · ${k.treeCost.toLocaleString()}c</button></div>`}).join('');
-  $('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
+  if(trOpen)$('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
   return;
  }
  const sg='seeds|'+SEEDC.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+S.coins;if(sg===shopSig)return;shopSig=sg;
@@ -137,7 +150,7 @@ function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
   if(S.crops.has(c))return `<div class="srow"><img src="${ASSETS[c+'_seed.png']}"><span><b>${k.n}</b> <span class="dim">· ${S.seeds[c]} seeds · sells ${k.sell}c</span></span><button data-b="${c}" data-n="1" ${S.coins<k.seed?'disabled':''}>+1 · ${k.seed}c</button><button data-b="${c}" data-n="5" ${S.coins<k.seed*5?'disabled':''}>+5 · ${k.seed*5}c</button></div>`;
   return `<div class="srow locked" style="opacity:.78"><img src="${ASSETS[c+'_seed.png']}" style="filter:grayscale(.7) brightness(.8)"><span><b>${k.n}</b> <span class="dim">· locked · sells ${k.sell}c</span></span><button data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock · ${k.u}c</button></div>`}).join('');
  $('invs').querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>{const c=b.dataset.b,n=+b.dataset.n,cost=CROPS[c].seed*n;if(S.coins>=cost){S.coins-=cost;S.seeds[c]+=n;shopSig='';ui(true)}});
- $('invs').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const c=b.dataset.u,k=CROPS[c];if(!S.crops.has(c)&&S.coins>=k.u){S.coins-=k.u;S.crops.add(c);if(typeof SND!=='undefined')SND.unlock();pop(VX+110,70,k.n+' unlocked!','#7dd38a');invSig='';shopSig='';ui(true)}});
+ $('invs').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const c=b.dataset.u,k=CROPS[c];if(!S.crops.has(c)&&S.coins>=k.u){S.coins-=k.u;S.crops.add(c);if(typeof SND!=='undefined')SND.unlock();pop(VX+110,70,c===FINAL_CROP?'Pumpkin & Fruit Trees unlocked!':k.n+' unlocked!','#7dd38a');invSig='';shopSig='';syncShopTabs();ui(true)}});
 }
 function openChest(ch){
  activeChest=ch;chestSig='';
@@ -150,7 +163,7 @@ function renderChestModal(){
  const ch=activeChest;
  if(!S.chests.includes(ch)){closeModals();activeChest=null;return}
  const cur=ch.crop,k=cur?CROPS[cur]:null,cnt=cur?(S.b[cur]||0):0,ref=Math.round((ch.paid||0)*.75);
- const unlockedList=[...S.crops,...TREE_TYPES];
+ const unlockedList=[...S.crops,...(treesUnlocked()?TREE_TYPES:[])];
  const cg=[S.chests.indexOf(ch),cur||'',cnt,ch.autosell?1:0,ch.autobuy?1:0,S.chests.length,unlockedList.join()].join('|');
  if(cg===chestSig)return;chestSig=cg;
  $('chest-title').textContent=k?k.n+' Chest':'Unassigned Chest';
@@ -167,8 +180,9 @@ function renderChestModal(){
  $('chest-body').querySelectorAll('button[data-cc]').forEach(b=>b.onclick=()=>{ch.crop=b.dataset.cc;ch._b=.35;if(S.missingChest===ch.crop)S.missingChest=null;chestSig='';saveGame();renderChestModal();ui(true)});
 }
 function invUpdate(){shopUpdate();renderChestModal();if(!$('inv').classList.contains('open'))return;
- const sig=ALLC.map(c=>S.b[c]+':'+S.h[c]+':'+(S.crops.has(c)||CROPS[c].isTree)+':'+S.seeds[c]).join()+S.coins;if(sig===invSig)return;invSig=sig;
- let tot=0;$('invg').innerHTML=ALLC.map(c=>{const k=CROPS[c],n=S.b[c],un=S.crops.has(c)||k.isTree;tot+=n*k.sell;
+ const trOpen=treesUnlocked();
+ const sig=ALLC.map(c=>S.b[c]+':'+S.h[c]+':'+(S.crops.has(c)||(CROPS[c].isTree&&trOpen))+':'+S.seeds[c]).join()+S.coins;if(sig===invSig)return;invSig=sig;
+ let tot=0;$('invg').innerHTML=ALLC.map(c=>{const k=CROPS[c],n=S.b[c],un=S.crops.has(c)||(k.isTree&&(trOpen||n>0));tot+=n*k.sell;
   return `<div class="slot ${un?(n?'':'empty'):'locked'}"><img src="${ASSETS[c+'_item.png']}"><span class="n">${un?n:''}</span><b>${un?k.n:'???'}</b><small>${un?k.sell+'c · '+k.t+'s':'Locked'}</small>${un?`<button data-s="${c}" ${n?'':'disabled'}>${n?'Sell '+n*k.sell+'c':'Empty'}</button>`:''}</div>`}).join('');
  $('invt').textContent=tot;$('sellall').disabled=!tot;
  $('invg').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>sellCrop(b.dataset.s))}
@@ -246,7 +260,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v77';
+const APP_VER = 'mossvile-v78';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
@@ -349,7 +363,7 @@ const TUT_STEPS=[
   },
   {
     t:'Seeds & fruit trees',
-    b:'Click Seeds in the top bar to buy more crops — or switch to the Trees tab to plant fruit trees on green grass.',
+    b:'Click Seeds in the top bar to buy more crops and unlock new ones — unlock Pumpkin to open the fruit tree orchard!',
     done:()=>($('m-shop')&&$('m-shop').classList.contains('open'))||S.trees.length>0
   },
   {
