@@ -171,7 +171,7 @@ function finishTask(h,tk){
   }
  }
 }
-function benchSeatOf(b){const cx=b.x*T+T/2,by=b.y*T+T-6;if(b.dir==='N')return{x:cx,y:by-14};if(b.dir==='E')return{x:cx+4,y:by-13};if(b.dir==='W')return{x:cx-4,y:by-13};return{x:cx,y:by-11}}
+function benchSeatOf(b){const cx=b.x*T+T/2,by=b.y*T+T-8;if(b.dir==='N')return{x:cx,y:by-14};if(b.dir==='E')return{x:cx+4,y:by-13};if(b.dir==='W')return{x:cx-4,y:by-13};return{x:cx,y:by-11}}
 function findOpenBench(h){
  if(!S.benches||!S.benches.length)return null;
  let best=null,bd=1e9;
