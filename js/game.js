@@ -97,7 +97,7 @@ function drawGround(){
    g.drawImage(wet?IM.wet:(IM.soilT||sw),sx+qx,sy+qy,32,32,x*T-32+qx-.75,y*T-32+qy-.75,33.5,33.5)}}
  // Deep forest border shading around the unlocked clearing (keep minecart track corridor(s) bright)
  const r=rectOf(S.land),rx=r[0]*T,ry=r[1]*T,rw=(r[2]-r[0]+1)*T,rh=(r[3]-r[1]+1)*T;
- const trH=(S.track2?2:1)*T;
+ const trH=T;
  g.fillStyle='rgba(16,28,12,0.52)';
  if(ry>0)g.fillRect(0,0,W*T,ry);
  if(ry+rh+trH<H*T)g.fillRect(0,ry+rh+trH,W*T,H*T-(ry+rh+trH));
@@ -485,7 +485,7 @@ function drawPops(dt){for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.a+=dt;
 const TREES=[];
 function viewBounds(){
  const r=rectOf(S.land);
- return [(r[0]-1.85)*T,(r[1]-1.65)*T,(r[2]+1.85)*T,(r[3]+(S.track2?3.85:2.95))*T];
+ return [(r[0]-1.85)*T,(r[1]-1.65)*T,(r[2]+1.85)*T,(r[3]+2.95)*T];
 }
 function fitZoom(){
  const [x0,y0,x1,y1]=viewBounds();
@@ -548,11 +548,15 @@ function frameFarm(inst){
 function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),sx=(cx-r.left)/r.width*cv.width,sy=(cy-r.top)/r.height*cv.height;
  const wx=CAM.x+sx/CAM.z,wy=CAM.y+sy/CAM.z;CAM.follow=false;CAM.z=Math.max(minZoom(),Math.min(MAXZ,CAM.z*f));CAM.x=wx-sx/CAM.z;CAM.y=wy-sy/CAM.z;clampCam(CAM);CAM.tz=CAM.z;CAM.tx=CAM.x;CAM.ty=CAM.y}
 function zoomCenter(f){const r=cv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f)}
-/* minecart & horizontal bottom tracks (Track 1 rolls left-to-right, Track 2 right-to-left) */
-const trackYOf=c=>c.side==='bot'?rectOf(S.land)[3]+2:rectOf(S.land)[3]+1;
-const cartParkX=c=>c.side==='bot'?(rectOf(S.land)[2]+1)*T-96:rectOf(S.land)[0]*T+96;
-const cartOffX=c=>c.side==='bot'?(rectOf(S.land)[0]-4)*T-48:(rectOf(S.land)[2]+5)*T+48;
-const cartStandOf=c=>({x:cartParkX(c),y:(rectOf(S.land)[3]+1)*T-6});
+/* minecart train on a single horizontal bottom track (rolls left-to-right off screen) */
+const TRAIN_GAP=82;
+const trackYOf=()=>rectOf(S.land)[3]+1;
+const cartParkX=c=>{
+ const lead=rectOf(S.land)[0]*T+(S.track2?174:96);
+ return c&&c.side==='bot'?lead-TRAIN_GAP:lead;
+};
+const cartOffX=()=>(rectOf(S.land)[2]+6)*T+48;
+const cartStandOf=c=>({x:c.x,y:(rectOf(S.land)[3]+1)*T-6});
 const cartStand=()=>cartStandOf(CARTS[0]);
 const CARTS=[
  {side:'top',x:0,state:'idle',items:[],cap:25,waitT:0,_b:0,full:false},
@@ -562,17 +566,21 @@ CARTS.forEach(c=>c.x=cartParkX(c));
 const CART=CARTS[0];
 const activeCarts=()=>S.track2?CARTS:[CARTS[0]];
 const cartLoadCount=(c=CART)=>c.items.reduce((s,it)=>s+it.n,0);
+const trainLoadCount=()=>activeCarts().reduce((s,c)=>s+cartLoadCount(c),0);
+const trainCap=()=>activeCarts().reduce((s,c)=>s+c.cap,0);
 const cartValue=(c=CART)=>{const base=c.items.reduce((s,it)=>s+it.n*(CROPS[it.crop]?.sell||0),0);return Math.round(base*CART_BONUS*(c.full?CART_FULL_BONUS:1))};
+const trainValue=(full)=>{const base=activeCarts().reduce((s,c)=>s+c.items.reduce((t,it)=>t+it.n*(CROPS[it.crop]?.sell||0),0),0);return Math.round(base*CART_BONUS*(full?CART_FULL_BONUS:1))};
 function addToCart(c,crop,n){
  if(!c||!crop||n<=0)return;
  const ex=c.items.find(it=>it.crop===crop);
  if(ex)ex.n+=n;else c.items.push({crop,n});
- c._b=.28;c.waitT=0;
+ c._b=.28;CART.waitT=0;
 }
-function sendCart(c=CART){
- if(!c||c.state!=='idle'||cartLoadCount(c)<=0)return false;
- c.full=cartLoadCount(c)>=c.cap;
- c.state='out';c.waitT=0;c._b=.22;
+function sendCart(){
+ const lead=CART;
+ if(!lead||lead.state!=='idle'||trainLoadCount()<=0)return false;
+ const full=trainLoadCount()>=trainCap();
+ activeCarts().forEach(c=>{c.full=full;c.state='out';c.waitT=0;c._b=.22});
  if(typeof SND!=='undefined')SND.build();
  return true;
 }
@@ -583,53 +591,66 @@ function cartAt(pt){
  }
  return null;
 }
-function stepCart(dt,c=CART){
- if(c._b>0)c._b=Math.max(0,c._b-dt);
- const park=cartParkX(c),off=cartOffX(c),cy=trackYOf(c)*T+T/2,dir=c.side==='bot'?-1:1;
- if(c.state==='idle'){
-  c.x=park;
-  const n=cartLoadCount(c);
-  if(n>=c.cap){sendCart(c);return}
+function stepCarts(dt){
+ const lead=CART;
+ activeCarts().forEach(c=>{if(c._b>0)c._b=Math.max(0,c._b-dt)});
+ const park=cartParkX(lead),off=cartOffX(),cy=trackYOf(lead)*T+T/2;
+ if(lead.state==='idle'){
+  lead.x=park;
+  if(S.track2){CARTS[1].x=lead.x-TRAIN_GAP;CARTS[1].state='idle'}
+  const n=trainLoadCount();
+  if(n>=trainCap()){sendCart();return}
   if(n>0){
    const moreAuto=S.chests.some(ch=>ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
-   const carryAuto=S.helpers.some(h=>h.job==='hauler'&&h.on&&h.cc&&(!h.task||!h.task.cart||h.task.cart===c));
+   const carryAuto=S.helpers.some(h=>h.job==='hauler'&&h.on&&h.cc);
    if(!moreAuto&&!carryAuto){
-    c.waitT+=dt;
-    if(c.waitT>=5.5)sendCart(c);
-   }else{c.waitT=0}
-  }else{c.waitT=0}
- }else if(c.state==='out'){
-  c.x+=dir*235*dt;
-  if(Math.random()<dt*16)fx.push({x:c.x-dir*26,y:cy+12+(Math.random()-.5)*6,vx:-dir*(12+Math.random()*16),vy:-10-Math.random()*14,c:'#d9c8a6',sz:2.4,a:0,life:.35,g:20});
-  if(dir>0?c.x>=off:c.x<=off){
-   const wasFull=!!c.full,amt=cartValue(c);
-   c.items=[];c.full=false;
+    lead.waitT+=dt;
+    if(lead.waitT>=5.5)sendCart();
+   }else{lead.waitT=0}
+  }else{lead.waitT=0}
+ }else if(lead.state==='out'){
+  lead.x+=235*dt;
+  if(S.track2){CARTS[1].x=lead.x-TRAIN_GAP;CARTS[1].state='out'}
+  if(Math.random()<dt*16){
+   const tail=S.track2?CARTS[1]:lead;
+   fx.push({x:tail.x-26,y:cy+12+(Math.random()-.5)*6,vx:-14-Math.random()*14,vy:-10-Math.random()*14,c:'#d9c8a6',sz:2.4,a:0,life:.35,g:20});
+  }
+  const checkX=S.track2?CARTS[1].x:lead.x;
+  if(checkX>=off){
+   const wasFull=!!lead.full,amt=trainValue(wasFull);
+   activeCarts().forEach(c=>{c.items=[];c.full=false;c.state='in'});
    if(amt>0){
     S.coins+=amt;
     if(typeof SND!=='undefined')SND.coin(amt);
-    const px=dir>0?(rectOf(S.land)[2]+1)*T-20:rectOf(S.land)[0]*T+20;
-    pop(px,cy-30,'+'+amt+'c '+(wasFull?'(Full Bonus!)':'(+25%)'),wasFull?'#ffe27a':'#e8c56b');
+    pop((rectOf(S.land)[2]+1)*T-24,cy-34,'+'+amt+'c '+(wasFull?'(Full Bonus!)':'(+25%)'),wasFull?'#ffe27a':'#e8c56b');
    }
-   c.state='in';
    saveGame();
   }
- }else if(c.state==='in'){
-  c.x-=dir*220*dt;
-  if(dir>0?c.x<=park:c.x>=park){
-   c.x=park;c.state='idle';c._b=.2;
-   burst(park-dir*30,cy,'#cbb896',4,28,18);
+ }else if(lead.state==='in'){
+  lead.x-=220*dt;
+  if(S.track2){CARTS[1].x=lead.x-TRAIN_GAP;CARTS[1].state='in'}
+  if(lead.x<=park){
+   lead.x=park;lead.state='idle';lead._b=.2;
+   if(S.track2){CARTS[1].x=park-TRAIN_GAP;CARTS[1].state='idle';CARTS[1]._b=.2}
+   burst(park-30,cy,'#cbb896',4,28,18);
   }
  }
 }
-function stepCarts(dt){activeCarts().forEach(c=>stepCart(dt,c))}
-function drawTrackAt(c){
- const r=rectOf(S.land),ty=trackYOf(c),y=ty*T;
+function drawTrack(){
+ const r=rectOf(S.land),y=trackYOf()*T;
  const x0=(r[0]-8)*T,x1=(r[2]+9)*T,tileW=51;
  if(IM.rail_h){
   for(let x=x0;x<x1;x+=tileW)g.drawImage(IM.rail_h,x,y+8,tileW,48);
  }
+ // Draw sturdy iron hitch bar linking the two minecart train cars
+ if(S.track2){
+  const cy=y+T/2+6;
+  const xA=CARTS[1].x+26,xB=CARTS[0].x-26;
+  g.fillStyle='#2a1e1a';g.fillRect(xA,cy-4,xB-xA,8);
+  g.fillStyle='#786c66';g.fillRect(xA,cy-2,xB-xA,4);
+  g.fillStyle='#a89a90';g.fillRect(xA,cy-2,xB-xA,1);
+ }
 }
-function drawTrack(){activeCarts().forEach(drawTrackAt)}
 function drawCart(c=CART){
  const cx=c.x,cy=trackYOf(c)*T+T/2;
  const k=c._b>0?Math.sin(c._b/.28*Math.PI)*.08:0;
