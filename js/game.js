@@ -23,7 +23,7 @@ const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
 const CX=16,TOP_Y=6;
 const AREA_SIZES=[[8,7],[10,9],[12,11]];
 const LAND_COST=[250,1200];
-const CART2_COST=15000;
+const CART2_COST=15000,CART_BONUS=1.25,CART_FULL_BONUS=1.15;
 const rectOf=i=>{const [w,h]=AREA_SIZES[Math.min(i,AREA_SIZES.length-1)],x0=CX-Math.floor(w/2);return [x0,TOP_Y,x0+w-1,TOP_Y+h-1]};
 const inR=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
 const unlocked=(x,y)=>inR(x,y,rectOf(S.land));
@@ -537,13 +537,13 @@ const cartOffY=()=>(rectOf(S.land)[3]+4)*T+48;
 const cartStandOf=c=>({x:c.side==='left'?rectOf(S.land)[0]*T+12:trackXOf(c)*T-12,y:cartParkY()-2});
 const cartStand=()=>cartStandOf(CARTS[0]);
 const CARTS=[
- {side:'right',y:cartParkY(),state:'idle',items:[],cap:25,waitT:0,_b:0},
- {side:'left',y:cartParkY(),state:'idle',items:[],cap:25,waitT:0,_b:0}
+ {side:'right',y:cartParkY(),state:'idle',items:[],cap:25,waitT:0,_b:0,full:false},
+ {side:'left',y:cartParkY(),state:'idle',items:[],cap:25,waitT:0,_b:0,full:false}
 ];
 const CART=CARTS[0];
 const activeCarts=()=>S.track2?CARTS:[CARTS[0]];
 const cartLoadCount=(c=CART)=>c.items.reduce((s,it)=>s+it.n,0);
-const cartValue=(c=CART)=>c.items.reduce((s,it)=>s+it.n*(CROPS[it.crop]?.sell||0),0);
+const cartValue=(c=CART)=>{const base=c.items.reduce((s,it)=>s+it.n*(CROPS[it.crop]?.sell||0),0);return Math.round(base*CART_BONUS*(c.full?CART_FULL_BONUS:1))};
 function addToCart(c,crop,n){
  if(!c||!crop||n<=0)return;
  const ex=c.items.find(it=>it.crop===crop);
@@ -552,6 +552,7 @@ function addToCart(c,crop,n){
 }
 function sendCart(c=CART){
  if(!c||c.state!=='idle'||cartLoadCount(c)<=0)return false;
+ c.full=cartLoadCount(c)>=c.cap;
  c.state='out';c.waitT=0;c._b=.22;
  if(typeof SND!=='undefined')SND.build();
  return true;
@@ -582,12 +583,12 @@ function stepCart(dt,c=CART){
   c.y+=185*dt;
   if(Math.random()<dt*16)fx.push({x:cx+(Math.random()-.5)*22,y:c.y-6,vx:(Math.random()-.5)*14,vy:-12-Math.random()*14,c:'#d9c8a6',sz:2.4,a:0,life:.35,g:20});
   if(c.y>=off){
-   const amt=cartValue(c);
-   c.items=[];
+   const wasFull=!!c.full,amt=cartValue(c);
+   c.items=[];c.full=false;
    if(amt>0){
     S.coins+=amt;
     if(typeof SND!=='undefined')SND.coin(amt);
-    pop(cx,(rectOf(S.land)[3]+1)*T,'+'+amt+'c','#e8c56b');
+    pop(cx,(rectOf(S.land)[3]+1)*T,'+'+amt+'c '+(wasFull?'(Full Bonus!)':'(+25%)'),wasFull?'#ffe27a':'#e8c56b');
    }
    c.state='in';
    saveGame();
@@ -791,8 +792,7 @@ function update(dt){
  if(S.bird){S.bird.x+=220*dt;if(S.bird.give&&S.bird.x>300){S.bird.give=false;S.seeds.wheat+=3;pop(CAM.x+300/CAM.z,CAM.y+100/CAM.z,'Free seeds x3!','#f3c969')}if(S.bird.x>cv.width+40)S.bird=null}
  const gl=GOALS[S.goal];if(gl&&gl.chk(S)){gl.fx(S);S.goal++;ui(true)}
  stepCarts(dt);
- const hasHauler=S.helpers.some(h=>h.job==='hauler'&&h.on);
- if(!hasHauler){for(const ch of S.chests){if(ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0){const n=S.b[ch.crop],amt=n*CROPS[ch.crop].sell;S.b[ch.crop]=0;S.coins+=amt;if(typeof SND!=='undefined')SND.coin(amt);pop(ch.x*T+32,ch.y*T+18,'+'+amt+'c','#e8c56b')}}}
+ // Auto-sell requires an active Hauler + minecart delivery (manual Sell still works anytime)
  saveT+=dt;
  if(saveT>=5){saveT=0;saveGame()}
 }

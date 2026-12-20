@@ -76,7 +76,7 @@ function ui(force){hint();invUpdate();
  $('hl').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
  $('hl').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
- const t2Card=`<div class="lcard ${S.track2?'done':''}"><b>Left Minecart Track</b><small>2nd track &amp; cart (25 cap) for faster auto-sell</small><button data-t2="1" ${S.track2||S.coins<CART2_COST?'disabled':''}>${S.track2?'Unlocked':'Buy · '+CART2_COST.toLocaleString()+'c'}</button></div>`;
+ const t2Card=`<div class="lcard ${S.track2?'done':''}"><b>Left Minecart Track</b><small>2nd track &amp; cart (25 cap) · +25% bonus (+15% full)</small><button data-t2="1" ${S.track2||S.coins<CART2_COST?'disabled':''}>${S.track2?'Unlocked':'Buy · '+CART2_COST.toLocaleString()+'c'}</button></div>`;
  $('land').innerHTML=LAND.map((L,i)=>{const done=S.land>i,lock=S.land<i;return `<div class="lcard ${done?'done':''}"><b>${L.name}</b><small>+${L.more} tiles of buildable land</small><button data-l="${i}" ${done||lock||S.coins<L.cost?'disabled':''}>${done?'Unlocked':lock?'Buy previous first':'Buy · '+L.cost+'c'}</button></div>`}).join('')+t2Card+`<div class="dim" style="font-size:11px;padding:2px">Unlocked land: ${area} / ${maxArea} tiles · Soil: ${plots.length}</div>`;
  $('land').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>buyLand());
  $('land').querySelectorAll('button[data-t2]').forEach(b=>b.onclick=()=>buyTrack2());
@@ -137,7 +137,7 @@ function renderChestModal(){
  $('chest-title').textContent=k?k.n+' Chest':'Unassigned Chest';
  $('chest-body').innerHTML=
   `<div class="chest-cur">${k?`<img src="${ASSETS[cur+'_item.png']}">`:''}<div class="cinfo"><b>${k?k.n:'Pick a crop'}</b><small>${k?`${cnt} stored · sells ${k.sell}c each`:'Assign this chest so helpers know where to drop crops.'}</small></div>${k?`<button class="accent sm" id="chest-sell" ${cnt?'':'disabled'}>${cnt?'Sell '+cnt*k.sell+'c':'Empty'}</button>`:''}</div>`
-  +(k?`<label class="switch-row" style="padding:6px 2px"><span>Auto-sell ${k.n}</span><input type="checkbox" id="chest-auto" ${ch.autosell?'checked':''}><i class="sw"></i></label><label class="switch-row" style="padding:6px 2px"><span>Auto-buy ${k.n} seeds</span><input type="checkbox" id="chest-autobuy" ${ch.autobuy?'checked':''}><i class="sw"></i></label>`:'')
+  +(k?`<label class="switch-row" style="padding:6px 2px"><span>Auto-sell ${k.n} <small class="dim">${S.helpers.some(h=>h.job==='hauler'&&h.on)?'(+25% cart bonus)':'(needs Hauler)'}</small></span><input type="checkbox" id="chest-auto" ${ch.autosell?'checked':''}><i class="sw"></i></label><label class="switch-row" style="padding:6px 2px"><span>Auto-buy ${k.n} seeds</span><input type="checkbox" id="chest-autobuy" ${ch.autobuy?'checked':''}><i class="sw"></i></label>`:'')
   +`<h3 class="m-sub">Item frame</h3>`
   +`<div class="cpick">${unlockedList.map(c=>`<button class="${c===cur?'on':''}" data-cc="${c}"><img src="${ASSETS[c+'_item.png']}"><b>${CROPS[c].n}</b></button>`).join('')}</div>`
   +`<div class="chest-foot"><span class="dim" style="font-size:11px">${S.chests.length>1?'Only 1 crop per chest':'Keep at least 1 chest'}</span><button class="danger-ghost sm" id="chest-del" ${S.chests.length>1?'':'disabled'}>${ref?'Remove (+'+ref+'c)':'Remove chest'}</button></div>`;
