@@ -3,7 +3,7 @@ const plotPt=p=>({x:p.x*T+T/2,y:p.y*T+T-6});
 const NAMES=['Daisy','Fern','Basil','Poppy','Clover','Willow','Juniper','Ivy','Rowan','Sage','Hazel','Briar'];
 const hLvl=h=>1+(h.spd||0)+(h.cap||0);
 const hSpeed=h=>72+(h.spd||0)*18;
-const hCap=h=>h&&h.job==='hauler'?10:(h&&h.job==='planter'?5:7);
+const hCap=()=>10;
 const hWork=h=>1+(h.job==='waterer'?(h.cap||0)*.25:(h.spd||0)*.10);
 const hSpdCost=h=>Math.round(25*Math.pow(1.65,h.spd||0));
 const hCapCost=h=>Math.round(30*Math.pow(1.65,h.cap||0));
