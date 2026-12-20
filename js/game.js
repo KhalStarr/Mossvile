@@ -533,6 +533,9 @@ function minZoom(){
  const [x0,y0,x1,y1]=viewBounds();
  return Math.max(MINZ,Math.min(cv.width/(x1-x0),cv.height/(y1-y0)));
 }
+function maxZoom(){
+ return Math.min(MAXZ,minZoom()*(innerWidth<=820?1.45*1.25:1.25));
+}
 function clearLand(){
  TREES.length=0;
  const r=rectOf(S.land);
@@ -575,15 +578,15 @@ function camStep(){
  clampCam(CAM);VX=CAM.x}
 function frameFarm(inst){
  const [x0,y0,x1,y1]=viewBounds(),bw=x1-x0,bh=y1-y0;
- let z=Math.min(MAXZ,Math.max(minZoom(),Math.min(cv.width/bw,cv.height/bh)));
- if(innerWidth<=820)z=Math.min(MAXZ,z*1.45);
+ let z=Math.min(maxZoom(),Math.max(minZoom(),Math.min(cv.width/bw,cv.height/bh)));
+ if(innerWidth<=820)z=Math.min(maxZoom(),z*1.45);
  const r=rectOf(S.land);
  const fx=innerWidth<=820?(r[0]+r[2]+1)*T/2:(x0+x1)/2;
  const fy=innerWidth<=820?(r[1]+Math.min(r[3]+1,r[1]+6.5))*T/2:(y0+y1)/2;
  CAM.tz=z;CAM.tx=fx-cv.width/z/2;CAM.ty=fy-cv.height/z/2;CAM.follow=true;
  if(inst){CAM.z=z;CAM.x=CAM.tx;CAM.y=CAM.ty;clampCam(CAM);CAM.tx=CAM.x;CAM.ty=CAM.y}}
 function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),sx=(cx-r.left)/r.width*cv.width,sy=(cy-r.top)/r.height*cv.height;
- const wx=CAM.x+sx/CAM.z,wy=CAM.y+sy/CAM.z;CAM.follow=false;CAM.z=Math.max(minZoom(),Math.min(MAXZ,CAM.z*f));CAM.x=wx-sx/CAM.z;CAM.y=wy-sy/CAM.z;clampCam(CAM);CAM.tz=CAM.z;CAM.tx=CAM.x;CAM.ty=CAM.y}
+ const wx=CAM.x+sx/CAM.z,wy=CAM.y+sy/CAM.z;CAM.follow=false;CAM.z=Math.max(minZoom(),Math.min(maxZoom(),CAM.z*f));CAM.x=wx-sx/CAM.z;CAM.y=wy-sy/CAM.z;clampCam(CAM);CAM.tz=CAM.z;CAM.tx=CAM.x;CAM.ty=CAM.y}
 function zoomCenter(f){const r=cv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f)}
 function render(){{const now=performance.now()/1000;FDT=Math.min(.05,Math.max(.001,now-NOW));NOW=now}const MV=movers(FDT);trackPlots();camStep();g.setTransform(1,0,0,1,0,0);g.fillStyle='#1d2e17';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=CAM.z<.99;g.setTransform(CAM.z,0,0,CAM.z,-CAM.x*CAM.z,-CAM.y*CAM.z);drawGround();drawFloor(.016);drawPlots();
  {const r=cleared();const L=[];stepDrops(FDT);pushCrops(L,MV);pushDrops(L);pushFences(L);S.helpers.forEach(h=>L.push([h.y,()=>drawHelper(h)]));S.chests.forEach(ch=>{if(unlocked(ch.x,ch.y))L.push([ch.y*T+50,()=>drawChest(ch)])});for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.fall>=0&&t.fall>.8){TREES.splice(i,1);continue}if(t.fall<0&&inRect(t.tx,t.ty,r))continue;L.push([t.y,()=>treeDraw(t,.016)])}L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}drawPlotIcons();drawRipples();drawFx(FDT);drawFlies(FDT);drawPops(FDT);g.setTransform(1,0,0,1,0,0);drawMotes(FDT);drawAtmos();
