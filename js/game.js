@@ -174,7 +174,8 @@ function drawPlots(){
  const {tx,ty}=hoverTile,cx=tx*T,cy=ty*T;
  if(toolMode==='play')return;
  const isPathTool=toolMode==='dirt'||toolMode==='cobble';
- if(isPathTool?!pathAllowed(tx,ty):!canBuildAt(tx,ty)){
+ const canHere=toolMode==='erase'?unlocked(tx,ty):(isPathTool?pathAllowed(tx,ty):canBuildAt(tx,ty));
+ if(!canHere){
   g.fillStyle='rgba(224,108,98,.18)';g.fillRect(cx+2,cy+2,T-4,T-4);
   g.strokeStyle='rgba(224,108,98,.55)';g.lineWidth=2;g.strokeRect(cx+2,cy+2,T-4,T-4);
   return;
@@ -806,6 +807,7 @@ function eraseAt(tx,ty){
 }
 function useToolAt(tx,ty){
  const k=tx+','+ty;
+ if(toolMode==='erase'){eraseAt(tx,ty);return}
  if(toolMode==='dirt'||toolMode==='cobble'){if(pathAllowed(tx,ty)&&S.paths[k]!==toolMode){S.paths[k]=toolMode;if(typeof SND!=='undefined')SND.build();burst(tx*T+T/2,ty*T+T/2,toolMode==='dirt'?'#c49a66':'#b8b0a8',4,32,22);saveGame()}return}
  if(!canBuildAt(tx,ty))return;
  if(toolMode==='soil'){
