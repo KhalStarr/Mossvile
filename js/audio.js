@@ -146,13 +146,12 @@ const SND = (() => {
       if (!ok('water', 0.09)) return;
       const p = 0.9 + Math.random() * 0.22;
       tone(340 * p, 610 * p, 0.11, 0.1, 'sine');
-      noiseBurst(1600 * p, 1.1, 0.12, 0.09, 'bandpass');
+      noiseBurst(1100 * p, 1.4, 0.09, 0.045, 'bandpass');
     },
     harvest() {
       if (!ok('harvest', 0.085)) return;
       const p = 0.92 + Math.random() * 0.16;
-      noiseBurst(2200 * p, 0.9, 0.13, 0.14, 'highpass');
-      tone(440 * p, 660 * p, 0.14, 0.09, 'triangle', 0.015);
+      tone(440 * p, 660 * p, 0.14, 0.11, 'triangle', 0);
     },
     coin(amt) {
       if (!ok('coin', 0.09)) return;
