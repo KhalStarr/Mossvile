@@ -223,3 +223,55 @@ addEventListener('keydown',e=>{
   if(e.key==='u'||e.key==='U')setUiHidden(!document.body.classList.contains('ui-hidden'));
   else if(e.key==='Escape'&&document.body.classList.contains('ui-hidden'))setUiHidden(false);
 });
+
+/* ---------- live update status pill ---------- */
+const APP_VER = 'mossvile-v51';
+let _liveVer = null;
+function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
+async function checkLiveUpdate(manual){
+  const badge=$('ver-badge'),txt=$('ver-txt');
+  if(!badge||!txt)return;
+  if(!/^https?:$/.test(location.protocol)){
+    txt.textContent=_shortVer(APP_VER);
+    badge.title='Local file · '+APP_VER;
+    return;
+  }
+  try{
+    const res=await fetch('sw.js?t='+Date.now(),{cache:'no-store'});
+    if(!res.ok)return;
+    const body=await res.text();
+    const m=body.match(/const\s+CACHE\s*=\s*['"]([^'"]+)['"]/);
+    if(!m)return;
+    _liveVer=m[1];
+    if(_liveVer!==APP_VER){
+      badge.classList.add('ready');
+      txt.textContent='Update ready · '+_shortVer(_liveVer);
+      badge.title='New version deployed! Click to refresh';
+    }else{
+      badge.classList.remove('ready');
+      txt.textContent=_shortVer(APP_VER);
+      badge.title='Up to date ('+_shortVer(APP_VER)+') · click to check again';
+      if(manual&&typeof pop==='function')pop(CAM.x+cv.width/CAM.z-90,CAM.y+48/CAM.z,'Up to date','#7dd38a');
+    }
+  }catch(_){}
+}
+async function applyLiveUpdate(){
+  try{
+    if('caches' in window){
+      const ks=await caches.keys();
+      await Promise.all(ks.map(k=>caches.delete(k)));
+    }
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r=>r.update().catch(()=>{})));
+    }
+  }catch(_){}
+  location.reload();
+}
+if($('ver-badge')){
+  $('ver-badge').onclick=()=>{if(_liveVer&&_liveVer!==APP_VER)applyLiveUpdate();else checkLiveUpdate(true)};
+  $('ver-txt').textContent=_shortVer(APP_VER);
+  checkLiveUpdate(false);
+  setInterval(()=>checkLiveUpdate(false),15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLiveUpdate(false)});
+}
