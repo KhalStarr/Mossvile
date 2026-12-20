@@ -1,0 +1,123 @@
+const SAVE_KEY = 'hollowbloom_save2';
+const OLD_KEY = 'hollowbloom_save'; // pre-map-expansion saves (migrated on load)
+
+function hasSave() {
+    return localStorage.getItem(SAVE_KEY) !== null || localStorage.getItem(OLD_KEY) !== null;
+}
+
+function saveGame() {
+    const data = {
+        coins: S.coins,
+        b: S.b,
+        h: S.h,
+        seeds: S.seeds,
+        crops: [...S.crops],     // Set -> Array
+        jobs: [...S.jobs],       // Set -> Array
+        groups: [...S.groups],   // Set -> Array
+        fences: S.fences,        // { 'x,y': 1 }
+        chests: S.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop || null, autosell: !!c.autosell, paid: c.paid ?? 0 })),
+        goal: S.goal,
+        sel: S.sel,
+        hired: S.hired,
+        land: S.land,
+        layout: 2,
+        autobuy: S.autobuy,
+        autosell: S.autosell,
+        // Save only plain helper data (no circular targets)
+        helpers: S.helpers.map(h => ({
+            name: h.name, on: h.on, job: h.job, paid: h.paid ?? 0, spd: h.spd ?? 0, cap: h.cap ?? 0,
+            x: h.x, y: h.y, dir: h.dir,
+            cc: h.cc || null, cs: h.cs || null
+        })),
+        // Save only tilled plots (dynamic freeform placement)
+        plots: plots.filter(p => p.till).map(p => ({
+            x: p.x, y: p.y, till: true, crop: p.crop, p: p.p, wet: p.wet
+        }))
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+}
+
+function loadGame() {
+    let raw = localStorage.getItem(SAVE_KEY), migrated = false;
+    if (!raw) { raw = localStorage.getItem(OLD_KEY); migrated = !!raw; }
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+
+    S.coins = data.coins ?? 10;
+    const validCrop = k => Object.prototype.hasOwnProperty.call(CROPS, k);
+    S.b = emptyCrops(); for (const [k, v] of Object.entries(data.b || {})) if (validCrop(k)) S.b[k] = v;
+    S.h = emptyCrops(); for (const [k, v] of Object.entries(data.h || {})) if (validCrop(k)) S.h[k] = v;
+    S.seeds = emptyCrops(); for (const [k, v] of Object.entries(data.seeds || {})) if (validCrop(k)) S.seeds[k] = v;
+    const savedCrops = (data.crops || []).filter(validCrop);
+    S.crops = new Set(savedCrops.length ? savedCrops : ['wheat']);
+    if (!savedCrops.length && !Object.values(S.seeds).some(v => v > 0)) S.seeds.wheat = 4;
+    S.jobs = new Set(['planter', 'waterer', 'harvester', ...(data.jobs || []).filter(j => j !== 'plower')]);
+    S.groups = new Set(data.groups || ['base']);
+    S.goal = Math.min(data.goal ?? 0, GOALS.length);
+    if (!savedCrops.length) S.goal = 0;
+    S.sel = validCrop(data.sel) ? data.sel : 'wheat';
+    S.hired = data.hired ?? 0;
+    S.land = Math.min(data.land ?? 0, AREA_SIZES.length - 1);
+    S.autobuy = data.autobuy ?? false;
+    S.autosell = data.autosell ?? false;
+
+    const layoutV2 = data.layout === 2;
+    S.fences = layoutV2 && data.fences && typeof data.fences === 'object' ? { ...data.fences } : {};
+    S.chests = Array.isArray(data.chests) && data.chests.length
+        ? data.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop && validCrop(c.crop) ? c.crop : null, autosell: !!c.autosell, paid: c.paid ?? 0, _b: 0 }))
+        : [{ x: 16, y: 6, crop: 'wheat', autosell: false, paid: 0, _b: 0 }];
+
+    // Restore helpers (if migrating from pre-v2 layout, place them around the new starting field)
+    S.helpers = (data.helpers || []).filter(h => h.job !== 'plower').map((h, i) => {
+        const hx = [[14, 7], [18, 7], [14, 9], [18, 9]][i % 4];
+        const usePos = layoutV2 && !migrated && typeof h.x === 'number' && typeof h.y === 'number';
+        return {
+            ...h,
+            x: usePos ? h.x : hx[0] * T + T / 2,
+            y: usePos ? h.y : hx[1] * T + T / 2,
+            cc: h.cc && validCrop(h.cc.crop) ? h.cc : null,
+            cs: h.cs && validCrop(h.cs.crop) ? h.cs : null,
+            job: h.job === 'farmer' ? 'planter' : h.job,
+            spd: h.spd ?? 0, cap: h.cap ?? 0,
+            state: 'idle', anim: 0, tgt: null, task: null, wp: 0, t: 0
+        };
+    });
+
+    // Restore dynamic tilled plots
+    if (layoutV2 && !migrated) {
+        plots.length = 0;
+        PM.clear();
+        (data.plots || []).forEach(saved => {
+            if (!saved.till) return;
+            if (saved.x === STORE.tx && saved.y === STORE.ty) return;
+            if (saved.x < 0 || saved.x >= W || saved.y < 0 || saved.y >= H) return;
+            const pl = {
+                x: saved.x, y: saved.y, g: 'free', till: true,
+                crop: validCrop(saved.crop) ? saved.crop : null,
+                p: validCrop(saved.crop) ? (saved.p ?? 0) : 0,
+                wet: validCrop(saved.crop) ? !!saved.wet : false,
+                claim: null, v: null, _off: null, _st: null
+            };
+            plots.push(pl);
+            PM.set(pl.x + ',' + pl.y, pl);
+        });
+        if (!plots.length) resetStarterPlots();
+    } else {
+        // One-time migration from old left-chest layout: keep crops neatly in the new starter 3×3 below the top chest
+        resetStarterPlots();
+        const oldCrops = (data.plots || []).filter(sp => sp.crop && validCrop(sp.crop));
+        oldCrops.slice(0, plots.length).forEach((sp, i) => {
+            plots[i].crop = sp.crop;
+            plots[i].p = sp.p ?? 0;
+            plots[i].wet = !!sp.wet;
+        });
+    }
+
+    if (S.land > 0) clearLand();
+    return true;
+}
+
+function deleteSave() {
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(OLD_KEY);
+}

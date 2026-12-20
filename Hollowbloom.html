@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141816">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mossvile">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mossvile</title>
+<link rel="stylesheet" href="styles.css?v=art24c">
+</head><body>
+<div id="title">
+    <div id="title-box">
+        <div class="brand">
+            <span class="brand-dot"></span>
+            <h1>Mossvile</h1>
+        </div>
+        <p class="subtitle">Cozy idle herb garden</p>
+        <div class="title-actions">
+            <button id="btn-continue" class="primary">Continue</button>
+            <button id="btn-new">New Game</button>
+            <button id="btn-delete" class="danger-ghost">Delete Save</button>
+        </div>
+    </div>
+</div>
+<div id="main"><div id="stage"><div id="wrap"><canvas id="c" width="768" height="512"></canvas>
+<div id="hud">
+    <div class="pill"><span class="coin"></span><span id="coins" class="num">0</span></div>
+    <div class="pill"><span class="bk"></span><span id="basket" class="num">0</span></div>
+    <button id="seedbtn" class="pill-btn" title="Switch active seed"><img id="seedico" alt=""><span id="seedcnt" class="num">0</span></button>
+    <div id="tools" role="group" aria-label="Farm tools">
+        <button class="ghost tool-btn" data-tool="soil" title="Place plowed soil anywhere in your unlocked land">Soil</button>
+        <button class="ghost tool-btn" data-tool="fence" title="Place fences (auto-links with neighbors)">Fence</button>
+        <button id="chest-btn" class="ghost tool-btn" data-tool="chest" title="Place crop chests anywhere in your unlocked land">Chest · 25c</button>
+        <button class="ghost tool-btn" data-tool="erase" title="Remove fences, chests, or soil (or right-click)">Erase</button>
+    </div>
+    <button id="sell" class="accent">Sell</button>
+</div>
+<div id="seedpop">
+    <div class="pop-head"><span>Your Seeds</span><button id="buyseeds" class="ghost sm">+ Buy seeds</button></div>
+    <div id="crops"></div>
+</div>
+<div id="hud-r">
+    <button id="btn-shop" class="ghost">Seeds</button>
+    <button id="btn-goals" class="ghost">Goals</button>
+    <button id="btn-helpers" class="ghost">Helpers<span id="hdot" class="badge-dot" style="display:none"></span></button>
+    <button id="btn-land" class="ghost">Land</button>
+</div>
+<div id="camctl"><button id="zin" class="ghost" title="Zoom in (+)">+</button><button id="zout" class="ghost" title="Zoom out (-)">&minus;</button><button id="zhome" class="ghost" title="Center on farm (H)">&#8962;</button></div>
+<div id="hint" style="display:none"></div>
+<div id="inv" class="modal"><div id="invc" class="modal-card">
+    <div id="invh">
+        <b>Storage Basket</b>
+        <button id="invx" class="ghost icon-btn" aria-label="Close">&times;</button>
+    </div>
+    <div id="invg"></div>
+    <div id="invf"><span>Basket value <em id="invt" class="num">0</em>c</span><button id="sellall" class="accent">Sell all</button></div>
+</div></div>
+<div id="m-shop" class="modal"><div class="modal-card modal-md">
+    <div class="modal-head"><b>Seed Shop</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
+    <div class="modal-body" id="invs"></div>
+</div></div>
+<div id="m-chest" class="modal"><div class="modal-card modal-sm">
+    <div class="modal-head"><b id="chest-title">Chest</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
+    <div class="modal-body" id="chest-body"></div>
+</div></div>
+<div id="m-goals" class="modal"><div class="modal-card modal-sm">
+    <div class="modal-head"><b>Goals</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
+    <div class="modal-body"><div class="card" id="goal"></div></div>
+</div></div>
+<div id="m-helpers" class="modal"><div class="modal-card modal-md">
+    <div class="modal-head"><b>Helpers</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
+    <div class="modal-body">
+        <div id="opts">
+            <label class="switch-row"><span>Auto-buy selected seed</span><input type="checkbox" id="optbuy"><i class="sw"></i></label>
+        </div>
+        <div id="hl"></div>
+        <h3 class="m-sub">Hire</h3>
+        <div id="hire"></div>
+    </div>
+</div></div>
+<div id="m-land" class="modal"><div class="modal-card modal-sm">
+    <div class="modal-head"><b>Land</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
+    <div class="modal-body"><div id="land"></div></div>
+</div></div>
+<div id="bask" style="display:none"></div>
+<div id="pause">Paused</div></div></div></div>
+<script src="js/assets.js?v=art24c"></script>
+<script src="js/game.js?v=art24c"></script>
+<script src="js/helpers.js?v=art24c"></script>
+<script src="js/save.js?v=art24c"></script>
+<script src="js/ui.js?v=art24c"></script>
+<script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body></html>
