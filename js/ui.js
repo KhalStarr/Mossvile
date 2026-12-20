@@ -144,7 +144,7 @@ function invToggle(v){const open=v===undefined?!$('inv').classList.contains('ope
 $('invx').onclick=()=>invToggle(false);$('sellall').onclick=sellAll;
 $('inv').addEventListener('pointerdown',e=>{if(e.target===$('inv'))invToggle(false)});
 addEventListener('keydown',e=>{if(e.key==='i'||e.key==='I'){seedToggle(false);invToggle()}if(e.key==='Escape'){if(toolMode!=='play')setTool('play');closeModals();seedToggle(false)}if(e.key==='q'||e.key==='e'){const l=ownedSeeds();if(!l.length)return;const i=l.indexOf(S.sel),n=(i+(e.key==='e'?1:l.length-1)+l.length)%l.length;S.sel=l[n];ui(true)}});
-function fit(){const st=$('stage'),w=st.clientWidth-(innerWidth<=820?16:24),h=st.clientHeight-(innerWidth<=820?16:24);setView();const ar=VW*T/512,W2=Math.max(100,Math.min(w,h*ar));$('wrap').style.width=W2+'px';$('wrap').style.height=W2/ar+'px'}
+function fit(){const st=$('stage'),mob=innerWidth<=820,w=st.clientWidth-(mob?0:24),h=st.clientHeight-(mob?0:24);setView();if(mob){cv.height=Math.max(320,Math.round(VW*T*(h/Math.max(1,w))));$('wrap').style.width='100%';$('wrap').style.height='100%';return}cv.height=512;const ar=VW*T/512,W2=Math.max(100,Math.min(w,h*ar));$('wrap').style.width=W2+'px';$('wrap').style.height=W2/ar+'px'}
 new ResizeObserver(fit).observe($('stage'));addEventListener('resize',fit);fit();
 function syncTitle() {
   const saved = hasSave();
