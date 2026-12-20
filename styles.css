@@ -822,3 +822,25 @@ body.ui-hidden #ver-badge{opacity:0!important;pointer-events:none!important}
 .shop-tab:hover{color:#fff6df}
 .shop-tab.on{background:rgba(232,197,107,.18);color:#ffe8a6;box-shadow:inset 0 0 0 1px rgba(232,197,107,.5)}
 .srow.tree-row img{width:42px;height:42px;object-fit:contain;image-rendering:pixelated}
+
+/* ---------- Dev Mode toggle pill ---------- */
+#dev-btn{
+  position:absolute;left:12px;top:12px;z-index:8;
+  display:flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:999px;
+  font-size:11px;font-weight:500;letter-spacing:.01em;
+  color:var(--dim);background:rgba(15,20,17,.62);
+  border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:.72;cursor:pointer;outline:none;
+  transition:opacity .18s,background .18s,border-color .18s,color .18s,box-shadow .18s;
+}
+#dev-btn:hover{opacity:1;color:var(--txt);border-color:var(--line-hi)}
+#dev-btn .ddot{width:6px;height:6px;border-radius:50%;background:var(--gold);opacity:.65;flex:0 0 6px}
+#dev-btn.on{
+  opacity:1;color:#1b1506;font-weight:700;
+  background:var(--gold);border-color:transparent;
+  box-shadow:0 0 16px rgba(232,197,107,.45);
+}
+#dev-btn.on .ddot{background:#1b1506;opacity:.9}
+body.ui-hidden #dev-btn{opacity:0!important;pointer-events:none!important}

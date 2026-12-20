@@ -7,7 +7,9 @@ function hasSave() {
 
 function saveGame() {
     const data = {
-        coins: S.coins,
+        coins: S.dev && S.devCoins !== null ? S.devCoins : S.coins,
+        dev: !!S.dev,
+        devCoins: S.dev && S.devCoins !== null ? S.devCoins : null,
         b: S.b,
         h: S.h,
         seeds: S.seeds,
@@ -49,7 +51,9 @@ function loadGame() {
     if (!raw) return false;
     const data = JSON.parse(raw);
 
-    S.coins = data.coins ?? 10;
+    S.dev = !!data.dev;
+    S.devCoins = S.dev ? (data.devCoins ?? data.coins ?? 10) : null;
+    S.coins = S.dev ? 99999999 : (data.coins ?? 10);
     const validCrop = k => Object.prototype.hasOwnProperty.call(CROPS, k);
     S.b = emptyCrops(); for (const [k, v] of Object.entries(data.b || {})) if (validCrop(k)) S.b[k] = v;
     S.h = emptyCrops(); for (const [k, v] of Object.entries(data.h || {})) if (validCrop(k)) S.h[k] = v;

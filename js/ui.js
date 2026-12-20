@@ -48,7 +48,7 @@ function seedToggle(v){
 }
 function ui(force){hint();invUpdate();
  const nb=Object.values(S.b).reduce((a,b)=>a+b,0),sellVal=Object.entries(S.b).reduce((t,[c,n])=>t+n*CROPS[c].sell,0);
- const ce=$('coins');if(ce&&ce.textContent!==String(S.coins)){ce.textContent=S.coins;const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}
+ const coinTxt=S.dev?'∞':String(S.coins);const ce=$('coins');if(ce&&ce.textContent!==coinTxt){ce.textContent=coinTxt;if(!S.dev){const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}}
  const sb=$('sell');if(sb){sb.disabled=nb===0;sb.textContent=sellVal>0?'Sell · '+sellVal+'c':'Sell'}
  $('bask').textContent=Object.entries(S.b).filter(e=>e[1]).map(e=>CROPS[e[0]].n+' '+e[1]).join(', ')||'Empty';
  S.helpers.forEach((h,i)=>{const el=document.getElementById('ha'+i);if(el){const v=!h.on?'Resting':(h.label||'Looking for work');if(el.textContent!==v)el.textContent=v}});
@@ -196,6 +196,7 @@ function enterGame() {
   paused = false;
   $('title').style.display = 'none';
   const ob = $('optbuy'); if (ob) ob.checked = S.autobuy;
+  if (typeof syncDevBtn === 'function') syncDevBtn();
   ui(true);
   frameFarm(true);
 }
@@ -242,7 +243,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v73';
+const APP_VER = 'mossvile-v74';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
@@ -292,3 +293,31 @@ if($('ver-badge')){
   setInterval(()=>checkLiveUpdate(false),15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLiveUpdate(false)});
 }
+
+/* ---------- Dev Mode toggle (unlimited coins, reversible) ---------- */
+function syncDevBtn(){
+  const b=$('dev-btn'),t=$('dev-txt');
+  if(!b||!t)return;
+  b.classList.toggle('on',!!S.dev);
+  t.textContent=S.dev?'Dev · ∞':'Dev';
+  b.title=S.dev?'Dev Mode ON (unlimited coins) · click to restore real coins':'Toggle Dev Mode (unlimited coins)';
+}
+function toggleDevMode(){
+  if(!S.dev){
+    S.devCoins=S.coins;
+    S.dev=true;
+    S.coins=99999999;
+    pop(CAM.x+cv.width/CAM.z/2,CAM.y+70/CAM.z,'Dev Mode ON · ∞ coins','#e8c56b');
+  }else{
+    S.coins=S.devCoins!==null?S.devCoins:10;
+    S.dev=false;
+    S.devCoins=null;
+    pop(CAM.x+cv.width/CAM.z/2,CAM.y+70/CAM.z,'Dev Mode OFF · real coins restored','#7dd38a');
+  }
+  if(typeof SND!=='undefined')SND.build();
+  syncDevBtn();
+  shopSig='';chestSig='';invSig='';
+  saveGame();
+  ui(true);
+}
+if($('dev-btn')){$('dev-btn').onclick=toggleDevMode;syncDevBtn();}

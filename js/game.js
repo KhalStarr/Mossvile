@@ -46,7 +46,7 @@ const GOALS=[
  {txt:'Harvest 30 beetroot',chk:s=>s.h.beetroot>=30,prog:s=>[Math.min(s.h.beetroot,30),30],un:'Master Farmer title',fx:()=>{}},
 ];
 const HELP={planter:{n:'Planter',base:60,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:85,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:120,img:'harvester',col:'#e8c56b'},orchard:{n:'Tree Mossling',base:150,img:'orchard',col:'#d47a96'},hauler:{n:'Hauler',base:95,img:'hauler',col:'#d98855'}};
-const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null};
+const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null};
 const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
@@ -887,6 +887,7 @@ function keyPan(dt){let dx=0,dy=0;if(KEYS.a||KEYS.arrowleft)dx--;if(KEYS.d||KEYS
 /* sim */
 let started=false,paused=true,prev=0,NOW=0,saveT=0;
 function update(dt){
+ if(S.dev)S.coins=99999999;
  stepWeather(dt);
  plots.forEach(p=>{if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt/CROPS[p.crop].t)}});
  S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y)&&tr.p<1){const prev=tr.p;tr.p=Math.min(1,tr.p+dt/CROPS[tr.type].t);if(prev<1&&tr.p>=1){tr._b=.42;burst(tr.x*T+T/2,tr.y*T+T-54,'#ffe27a',6,48,38);}}});
