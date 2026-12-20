@@ -66,7 +66,7 @@ names.push(['oak1','oak1.png'],['oak2','oak2.png'],['soil','soil_wang.png'],['fe
 addEventListener('load',()=>{Promise.all(names.map(([k,f])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=r;i.src=ASSETS[f]}))).then(start)});
 const MT={0:15,1:9,2:8,3:1,4:4,5:5,6:13,7:0,8:3,9:14,10:7,11:2,12:11,13:10,14:12,15:16};
 const PMT={1:12,2:10,3:11,4:2,5:7,6:14,7:3,8:0,9:13,10:5,11:4,12:1,13:8,14:9,15:6};
-function pathAllowed(x,y){if(unlocked(x,y))return true;const r=rectOf(S.land);if(y<r[1]||y>r[3])return false;return x===trackX()||(S.track2&&x===r[0]-1)}
+function pathAllowed(x,y){if(unlocked(x,y))return true;const r=rectOf(S.land);if(y<r[3]+1||y>r[3]+4)return false;return activeCarts().some(c=>x===trackXOf(c))}
 const pathAt=(x,y,k)=>pathAllowed(x,y)&&S.paths[x+','+y]===k?1:0;
 const soilAt=(x,y)=>{const p=PM.get(x+','+y);return p&&isOn(p)&&p.till?1:0};
 const wetAt=(x,y)=>{const p=PM.get(x+','+y);return !!(p&&isOn(p)&&p.till&&p.wet)};
@@ -97,19 +97,16 @@ function drawGround(){
    g.drawImage(wet?IM.wet:(IM.soilT||sw),sx+qx,sy+qy,32,32,x*T-32+qx-.75,y*T-32+qy-.75,33.5,33.5)}}
  // Deep forest border shading around the unlocked clearing (keep minecart track corridor(s) bright)
  const r=rectOf(S.land),rx=r[0]*T,ry=r[1]*T,rw=(r[2]-r[0]+1)*T,rh=(r[3]-r[1]+1)*T;
- const trX=trackX()*T,trW=T,leftTrX=(r[0]-1)*T;
  g.fillStyle='rgba(16,28,12,0.52)';
  if(ry>0)g.fillRect(0,0,W*T,ry);
  if(ry+rh<H*T){
-  const bands=S.track2?[[leftTrX,leftTrX+trW],[trX,trX+trW]]:[[trX,trX+trW]];
+  const bands=activeCarts().map(c=>{const tx=trackXOf(c)*T;return [tx,tx+T]}).sort((a,b)=>a[0]-b[0]);
   let bx=0;
   for(const [b0,b1] of bands){if(b0>bx)g.fillRect(bx,ry+rh,b0-bx,H*T-(ry+rh));bx=b1}
   if(bx<W*T)g.fillRect(bx,ry+rh,W*T-bx,H*T-(ry+rh));
  }
- if(rx>0)g.fillRect(0,ry,S.track2?leftTrX:rx,rh);
- if(rx+rw<W*T){
-  g.fillRect(trX+trW,ry,W*T-(trX+trW),rh);
- }
+ if(rx>0)g.fillRect(0,ry,rx,rh);
+ if(rx+rw<W*T)g.fillRect(rx+rw,ry,W*T-(rx+rw),rh);
  g.imageSmoothingEnabled=CAM.z<.99;
 }
 function drawYard(){}
@@ -492,7 +489,7 @@ function drawPops(dt){for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.a+=dt;
 const TREES=[];
 function viewBounds(){
  const r=rectOf(S.land);
- return [(r[0]-(S.track2?2.7:1.7))*T,(r[1]-1.65)*T,(r[2]+2.7)*T,(r[3]+2.55)*T];
+ return [(r[0]-1.7)*T,(r[1]-1.65)*T,(r[2]+1.7)*T,(r[3]+4.1)*T];
 }
 function fitZoom(){
  const [x0,y0,x1,y1]=viewBounds();
@@ -504,13 +501,12 @@ function minZoom(){
 function clearLand(){
  TREES.length=0;
  const r=rectOf(S.land);
- const mtx=trackX(),ltx=r[0]-1,msy=trackStopY();
+ const trCols=activeCarts().map(trackXOf),msy=trackStopY();
  // Build a lush 3-tile-deep oak forest ring around the unlocked clearing
  for(let ty=r[1]-3;ty<=r[3]+3;ty++){
   for(let tx=r[0]-3;tx<=r[2]+3;tx++){
    if(inR(tx,ty,r))continue;
-   if(tx===mtx&&ty>=msy-1)continue;
-   if(S.track2&&tx===ltx&&ty>=msy-1)continue;
+   if(trCols.includes(tx)&&ty>=msy-1)continue;
    const dx=tx<r[0]?r[0]-tx:tx>r[2]?tx-r[2]:0;
    const dy=ty<r[1]?r[1]-ty:ty>r[3]?ty-r[3]:0;
    const ring=Math.max(dx,dy);
@@ -556,13 +552,13 @@ function frameFarm(inst){
 function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),sx=(cx-r.left)/r.width*cv.width,sy=(cy-r.top)/r.height*cv.height;
  const wx=CAM.x+sx/CAM.z,wy=CAM.y+sy/CAM.z;CAM.follow=false;CAM.z=Math.max(minZoom(),Math.min(MAXZ,CAM.z*f));CAM.x=wx-sx/CAM.z;CAM.y=wy-sy/CAM.z;clampCam(CAM);CAM.tz=CAM.z;CAM.tx=CAM.x;CAM.ty=CAM.y}
 function zoomCenter(f){const r=cv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f)}
-/* minecart & vertical side tracks (Track 1 right edge, unlockable Track 2 left edge) */
-const trackX=()=>rectOf(S.land)[2]+1;
-const trackXOf=c=>c.side==='left'?rectOf(S.land)[0]-1:rectOf(S.land)[2]+1;
-const trackStopY=()=>rectOf(S.land)[1];
+/* minecart & vertical bottom exit tracks (centered below the farm so East/West expansions have room) */
+const trackX=()=>S.track2?CX+1:CX;
+const trackXOf=c=>c.side==='left'?CX-2:(S.track2?CX+1:CX);
+const trackStopY=()=>rectOf(S.land)[3]+1;
 const cartParkY=()=>(trackStopY()+1)*T+38;
-const cartOffY=()=>(rectOf(S.land)[3]+4)*T+48;
-const cartStandOf=c=>({x:c.side==='left'?rectOf(S.land)[0]*T+12:trackXOf(c)*T-12,y:cartParkY()-2});
+const cartOffY=()=>(rectOf(S.land)[3]+5)*T+48;
+const cartStandOf=c=>({x:trackXOf(c)*T+T/2,y:(rectOf(S.land)[3]+1)*T-8});
 const cartStand=()=>cartStandOf(CARTS[0]);
 const CARTS=[
  {side:'right',y:cartParkY(),state:'idle',items:[],cap:25,waitT:0,_b:0,full:false},
@@ -616,7 +612,7 @@ function stepCart(dt,c=CART){
    if(amt>0){
     S.coins+=amt;
     if(typeof SND!=='undefined')SND.coin(amt);
-    pop(cx,(rectOf(S.land)[3]+1)*T,'+'+amt+'c '+(wasFull?'(Full Bonus!)':'(+25%)'),wasFull?'#ffe27a':'#e8c56b');
+    pop(cx,(rectOf(S.land)[3]+2)*T,'+'+amt+'c '+(wasFull?'(Full Bonus!)':'(+25%)'),wasFull?'#ffe27a':'#e8c56b');
    }
    c.state='in';
    saveGame();
@@ -631,7 +627,7 @@ function stepCart(dt,c=CART){
 }
 function stepCarts(dt){activeCarts().forEach(c=>stepCart(dt,c))}
 function drawTrackAt(tx){
- const x=tx*T,sy=trackStopY(),ey=rectOf(S.land)[3]+4;
+ const x=tx*T,sy=trackStopY(),ey=rectOf(S.land)[3]+5;
  const startY=(sy+1)*T,endY=(ey+1)*T,tileH=51;
  if(IM.rail_v){
   for(let y=startY;y<endY;y+=tileH)g.drawImage(IM.rail_v,x+8,y,48,tileH);

@@ -80,7 +80,7 @@ function ui(force){hint();invUpdate();
  $('hl').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
  $('hl').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
- const t2Card=`<div class="lcard ${S.track2?'done':''}"><b>Left Minecart Track</b><small>2nd track &amp; cart (25 cap) · +25% bonus (+15% full)</small><button data-t2="1" ${S.track2||S.coins<CART2_COST?'disabled':''}>${S.track2?'Unlocked':'Buy · '+CART2_COST.toLocaleString()+'c'}</button></div>`;
+ const t2Card=`<div class="lcard ${S.track2?'done':''}"><b>2nd Minecart Track</b><small>2nd track &amp; cart (25 cap) · +25% bonus (+15% full)</small><button data-t2="1" ${S.track2||S.coins<CART2_COST?'disabled':''}>${S.track2?'Unlocked':'Buy · '+CART2_COST.toLocaleString()+'c'}</button></div>`;
  $('land').innerHTML=LAND.map((L,i)=>{const done=S.land>i,lock=S.land<i;return `<div class="lcard ${done?'done':''}"><b>${L.name}</b><small>+${L.more} tiles of buildable land</small><button data-l="${i}" ${done||lock||S.coins<L.cost?'disabled':''}>${done?'Unlocked':lock?'Buy previous first':'Buy · '+L.cost+'c'}</button></div>`}).join('')+t2Card+`<div class="dim" style="font-size:11px;padding:2px">Unlocked land: ${area} / ${maxArea} tiles · Soil: ${plots.length}</div>`;
  $('land').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>buyLand());
  $('land').querySelectorAll('button[data-t2]').forEach(b=>b.onclick=()=>buyTrack2());
@@ -227,7 +227,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v59';
+const APP_VER = 'mossvile-v60';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
