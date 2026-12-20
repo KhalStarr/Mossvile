@@ -589,12 +589,12 @@ function stepCart(dt){
 function drawTrack(){
  const tx=trackX(),x=tx*T,sy=trackStopY(),ey=rectOf(S.land)[3]+4;
  if(IM.rail_v){
-  for(let y=sy+1;y<=ey;y++)g.drawImage(IM.rail_v,x,y*T,T,T);
+  for(let y=sy+1;y<=ey;y++)g.drawImage(IM.rail_v,x+8,y*T,48,T);
  }
  if(IM.rail_stop){
-  g.drawImage(IM.rail_stop,x-4,(sy+1)*T-97,72,97);
+  g.drawImage(IM.rail_stop,x+3,(sy+1)*T-78,58,78);
  }else if(IM.rail_v){
-  g.drawImage(IM.rail_v,x,sy*T,T,T);
+  g.drawImage(IM.rail_v,x+8,sy*T,48,T);
  }
 }
 function drawCart(){
@@ -602,27 +602,27 @@ function drawCart(){
  const k=CART._b>0?Math.sin(CART._b/.28*Math.PI)*.08:0;
  const wob=CART.state==='out'||CART.state==='in'?Math.sin(NOW*22)*.8:0;
  g.save();g.translate(cx+wob,cy);g.scale(1+k*.5,1-k*.5);
- g.fillStyle='rgba(0,0,0,.26)';
- g.beginPath();g.ellipse(0,-4,23,9,0,0,7);g.fill();
+ g.fillStyle='rgba(0,0,0,.25)';
+ g.beginPath();g.ellipse(0,-4,18,7,0,0,7);g.fill();
  if(IM.minecart){
-  g.drawImage(IM.minecart,-31,-72,62,74);
+  g.drawImage(IM.minecart,-25,-56,50,58);
  }else{
-  g.fillStyle='#6b4426';g.fillRect(-20,-48,40,44);
+  g.fillStyle='#6b4426';g.fillRect(-17,-40,34,36);
  }
- const slots=[[-8,-44],[8,-42],[-7,-31],[8,-29],[0,-37],[-9,-37],[9,-36],[0,-47]];
+ const slots=[[-6,-34],[6,-33],[-6,-24],[6,-23],[0,-29],[-7,-28],[7,-28],[0,-37]];
  const flat=[];
  for(const it of CART.items){for(let i=0;i<it.n&&flat.length<slots.length;i++)flat.push(it.crop)}
  flat.forEach((c,i)=>{
   const im=IM[c+'_item']||IM[c+'_4'];
   if(!im)return;
   const [ox,oy]=slots[i];
-  g.drawImage(im,ox-9,oy-9,18,18);
+  g.drawImage(im,ox-7,oy-7,14,14);
  });
  const n=cartLoadCount();
  if(CART.state==='idle'&&n>0){
-  g.font='bold 11px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000b';
+  g.font='bold 10px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000b';
   const lbl=n+'/'+CART.cap;
-  g.strokeText(lbl,0,-62);g.fillStyle='#ffe27a';g.fillText(lbl,0,-62);
+  g.strokeText(lbl,0,-48);g.fillStyle='#ffe27a';g.fillText(lbl,0,-48);
   g.textAlign='left';
  }
  g.restore();
