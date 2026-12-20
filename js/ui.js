@@ -281,9 +281,9 @@ addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&document.body.classList.contains('ui-hidden'))setUiHidden(false);
 });
 
-/* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v84';
-let _liveVer = null;
+/* ---------- live update status pill (auto-refresh on deploy) ---------- */
+const APP_VER = 'mossvile-v85';
+let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
   const badge=$('ver-badge'),txt=$('ver-txt');
@@ -301,10 +301,27 @@ async function checkLiveUpdate(manual){
     if(!m)return;
     _liveVer=m[1];
     if(_liveVer!==APP_VER){
+      const sv=_shortVer(_liveVer);
       badge.classList.add('ready');
-      txt.textContent='Update ready · '+_shortVer(_liveVer);
-      badge.title='New version deployed! Click to refresh';
+      txt.textContent='Updating · '+sv+'…';
+      badge.title='New version detected — auto-refreshing…';
+      // Guard against infinite reload loops if a CDN/cache serves stale HTML briefly
+      let lastTry=null;
+      try{lastTry=JSON.parse(sessionStorage.getItem('mv_auto_upd')||'null')}catch(_){}
+      const recentSame=lastTry&&lastTry.ver===_liveVer&&(Date.now()-lastTry.t)<30000;
+      if(!recentSame&&!_autoUpdTimer){
+        if(typeof pop==='function'&&started)pop(CAM.x+cv.width/CAM.z/2,CAM.y+64/CAM.z,'Updating to '+sv+'…','#7dd38a');
+        _autoUpdTimer=setTimeout(()=>{
+          try{sessionStorage.setItem('mv_auto_upd',JSON.stringify({ver:_liveVer,t:Date.now()}))}catch(_){}
+          applyLiveUpdate();
+        },1500);
+      }else if(recentSame){
+        txt.textContent='Update ready · '+sv;
+        badge.title='New version deployed! Click to refresh';
+      }
     }else{
+      if(_autoUpdTimer){clearTimeout(_autoUpdTimer);_autoUpdTimer=null}
+      try{sessionStorage.removeItem('mv_auto_upd')}catch(_){}
       badge.classList.remove('ready');
       txt.textContent=_shortVer(APP_VER);
       badge.title='Up to date ('+_shortVer(APP_VER)+') · click to check again';
@@ -314,6 +331,7 @@ async function checkLiveUpdate(manual){
 }
 async function applyLiveUpdate(){
   try{
+    if(typeof saveGame==='function'&&started)saveGame();
     if('caches' in window){
       const ks=await caches.keys();
       await Promise.all(ks.map(k=>caches.delete(k)));
