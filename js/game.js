@@ -464,7 +464,7 @@ function drawFx(dt){
 }
 const pops=[];function pop(x,y,t,c){pops.push({x,y,t,c:c||'#fff',a:0})}
 function spawnDrop(crop,x,y,auto){
- const a=Math.random()*Math.PI*2,sp=28+Math.random()*36;
+ const a=Math.random()*Math.PI*2,sp=36+Math.random()*46;
  ITEM_DROPS.push({crop,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.65,z:12,vz:125+Math.random()*38,rot:(Math.random()-.5)*.4,vr:(Math.random()-.5)*4,age:0,bounces:0,auto:!!auto,claim:null});
 }
 function stepDrops(dt){
@@ -595,6 +595,12 @@ function rollSeeds() {
     if (r < 0.75) return 1;
     return 2;
 }
+function rollYield() {
+    const r = Math.random();
+    if (r < 0.40) return 1;
+    if (r < 0.80) return 2;
+    return 3;
+}
 function harvest(p) {
     if (!p.crop || p.p < 1) return;
     const c = p.crop;
@@ -603,12 +609,12 @@ function harvest(p) {
         pop(p.x * T + T / 2, p.y * T + 20, 'Need ' + CROPS[c].n + ' chest!', '#e8c56b');
         return;
     }
-    const s = rollSeeds();
-    spawnDrop(c, p.x * T + T / 2, p.y * T + T / 2 + 8, true);
+    const s = rollSeeds(), qty = rollYield();
+    for (let i = 0; i < qty; i++) spawnDrop(c, p.x * T + T / 2, p.y * T + T / 2 + 8, true);
     S.seeds[c] += s;
     if(typeof SND!=='undefined')SND.harvest();
     burst(p.x*T+T/2,p.y*T+34,'#7dd38a',5,55,48);burst(p.x*T+T/2,p.y*T+42,'#a57d4d',4,45,35);shock(p.x*T+T/2,p.y*T+T/2,56,1.3);
-    pop(p.x * T + T / 2, p.y * T + 20, '+1 ' + CROPS[c].n + (s ? ' (+' + s + (s === 1 ? ' seed)' : ' seeds)') : ''), '#7dd38a');
+    pop(p.x * T + T / 2, p.y * T + 20, '+' + qty + ' ' + CROPS[c].n + (s ? ' (+' + s + (s === 1 ? ' seed)' : ' seeds)') : ''), '#7dd38a');
     p.crop = null; p.p = 0; p.wet = false; p.claim = null;
 }
 function clearPlot(p){

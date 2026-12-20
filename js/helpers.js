@@ -80,7 +80,8 @@ function finishTask(h,tk){
   if(typeof SND!=='undefined')SND.harvest();
   if(s>0)pop(p.x*T+T/2,p.y*T+20,'+'+s+(s===1?' seed':' seeds'),'#e8c56b');
   shock(p.x*T+T/2,p.y*T+T/2,56,1.2);burst(p.x*T+T/2,p.y*T+32,'#7dd38a',6,60,55);burst(p.x*T+T/2,p.y*T+40,'#a57d4d',5,48,40);
-  spawnDrop(c,p.x*T+T/2,p.y*T+T/2+8,false);
+  const qty=rollYield();
+  for(let i=0;i<qty;i++)spawnDrop(c,p.x*T+T/2,p.y*T+T/2+8,false);
   p.crop=null;p.p=0;p.wet=false;p.v=null;
  }
  else if(tk.t==='pickup'&&tk.drop){
