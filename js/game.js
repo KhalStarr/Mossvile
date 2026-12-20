@@ -288,87 +288,15 @@ function drawMotes(dt){
   g.globalAlpha=.25+.35*Math.abs(Math.sin(NOW*1.3+m.ph));g.fillStyle='#fff6c4';g.fillRect(Math.round(m.x),Math.round(m.y),2,2)}
  g.globalAlpha=1;
 }
-/* ---------- day–night cycle, lanterns, fireflies & rain ---------- */
-const RAIN={on:false,timer:95+Math.random()*75,dur:0,amt:0,waterT:0};
-const DROPS=Array.from({length:64},(_,i)=>({x:hash(i,13,1),y:hash(i,17,2),sp:.75+hash(i,19,3)*.45,len:10+hash(i,23,4)*9}));
-const RIPPLES=[];
+/* ---------- atmosphere ---------- */
 function dayTint(){return {r:255,g:255,b:255,a:0,night:0}}
-function startRain(dur){
- RAIN.on=true;
- RAIN.dur=dur||(18+Math.random()*10);
- plots.forEach(p=>{if(isOn(p)&&p.till&&!p.wet){p.wet=true;if(p.crop)burst(p.x*T+T/2,p.y*T+28,'#8ecbff',3,24,18)}});
- pop(STORE.x,STORE.y-46,'Rain shower! +25% growth','#9ad4ff');
-}
-function stepWeather(dt){
- if(!RAIN.on){
-  RAIN.timer-=dt;
-  if(RAIN.timer<=0)startRain();
- }else{
-  RAIN.dur-=dt;
-  if(RAIN.dur<=0){RAIN.on=false;RAIN.timer=120+Math.random()*90}
- }
- const tgt=RAIN.on?1:0;
- RAIN.amt+=(tgt-RAIN.amt)*Math.min(1,dt*1.1);
- if(typeof SND!=='undefined')SND.rain(RAIN.amt,paused);
- // Keep all unlocked soil watered while it rains
- if(RAIN.on){
-  plots.forEach(p=>{if(isOn(p)&&p.till&&!p.wet)p.wet=true});
- }
- // Spawn tiny ground splash ripples during rain
- if(RAIN.amt>.12&&Math.random()<RAIN.amt*dt*28){
-  const r=rectOf(S.land);
-  RIPPLES.push({
-   x:(r[0]+Math.random()*(r[2]-r[0]+1))*T,
-   y:(r[1]+Math.random()*(r[3]-r[1]+1))*T,
-   a:0,life:.45+Math.random()*.2
-  });
- }
- for(let i=RIPPLES.length-1;i>=0;i--){
-  RIPPLES[i].a+=dt;
-  if(RIPPLES[i].a>=RIPPLES[i].life)RIPPLES.splice(i,1);
- }
-}
-function drawRipples(){
- if(!RIPPLES.length)return;
- g.save();
- g.lineWidth=1.2;
- for(const rp of RIPPLES){
-  const k=rp.a/rp.life;
-  g.strokeStyle=`rgba(195,232,255,${(1-k)*.55*RAIN.amt})`;
-  g.beginPath();
-  g.ellipse(rp.x,rp.y,2+k*9,1+k*4,0,0,7);
-  g.stroke();
- }
- g.restore();
-}
-function drawRainOverlay(dt){
- if(RAIN.amt<=.02)return;
- const cw=cv.width,ch=cv.height;
- // Soft overcast rain veil
- g.fillStyle=`rgba(36,58,88,${.15*RAIN.amt})`;
- g.fillRect(0,0,cw,ch);
- // Diagonal raindrops
- g.save();
- g.strokeStyle=`rgba(200,232,255,${.42*RAIN.amt})`;
- g.lineWidth=1.25;
- g.beginPath();
- for(const d of DROPS){
-  d.y=(d.y+dt*d.sp*1.55)%1.15;
-  d.x=(d.x-dt*d.sp*.28+1.15)%1.15;
-  const rx=(d.x-.07)*cw,ry=(d.y-.07)*ch;
-  g.moveTo(rx,ry);
-  g.lineTo(rx-d.len*.22,ry+d.len);
- }
- g.stroke();
- g.restore();
-}
+function stepWeather(){}
+function drawRipples(){}
 function drawAtmos(){
  const cw=cv.width,ch=cv.height;
  const cx=cw/2,vg=g.createRadialGradient(cx,ch/2,Math.min(cw,ch)*.35,cx,ch/2,Math.max(cw,ch)*.72);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,18,4,.34)');g.fillStyle=vg;g.fillRect(0,0,cw,ch);
  const lg=g.createLinearGradient(0,0,0,ch);lg.addColorStop(0,'rgba(255,240,190,.07)');lg.addColorStop(1,'rgba(40,60,90,.05)');g.fillStyle=lg;g.fillRect(0,0,cw,ch);
- // Rain streaks & overcast veil
- drawRainOverlay(FDT);
 }
 cv.addEventListener('pointermove',e=>{const pt=canvasPt(e);PTR.x=pt.x;PTR.y=pt.y});
 cv.addEventListener('pointerdown',e=>{const pt=canvasPt(e);PTR.x=pt.x;PTR.y=pt.y;PTR.on=true});
@@ -821,8 +749,7 @@ function keyPan(dt){let dx=0,dy=0;if(KEYS.a||KEYS.arrowleft)dx--;if(KEYS.d||KEYS
 let started=false,paused=true,prev=0,NOW=0,saveT=0;
 function update(dt){
  stepWeather(dt);
- const rainBoost=RAIN.on?1.25:1;
- plots.forEach(p=>{if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt*rainBoost/CROPS[p.crop].t)}});
+ plots.forEach(p=>{if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt/CROPS[p.crop].t)}});
  S.helpers.forEach(h=>stepHelper(h,dt));
  // safety net: broke bird
  const grow=plots.filter(isOn).some(p=>p.crop),bask=Object.values(S.b).reduce((a,b)=>a+b,0);
@@ -838,7 +765,7 @@ function update(dt){
  if(saveT>=5){saveT=0;saveGame()}
 }
 function loop(t){const dt=Math.min(.1,(t-prev)/1000)*S.speed;prev=t;if(!paused)update(dt);render();ui();requestAnimationFrame(loop)}
-function setPause(v){paused=v;document.getElementById('pause').style.display=v?'flex':'none';if(typeof SND!=='undefined')SND.rain(RAIN.amt,v)}
+function setPause(v){paused=v;document.getElementById('pause').style.display=v?'flex':'none'}
 document.addEventListener('visibilitychange',()=>{if(started)setPause(document.hidden)});
 
 function makeWet(){const c=document.createElement('canvas');c.width=320;c.height=256;const x=c.getContext('2d');x.drawImage(IM.soil,0,0);
