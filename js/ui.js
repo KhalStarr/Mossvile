@@ -68,7 +68,7 @@ function ui(force){hint();invUpdate();
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Cap · 10 items';
  const activeN=S.helpers.filter(h=>h.on).length,hsum=$('hsummary');
  if(hsum)hsum.textContent=S.helpers.length?`${activeN}/${S.helpers.length} working`:'None yet';
- const roleOrder=['planter','waterer','harvester','hauler'].filter(j=>S.helpers.some(h=>h.job===j));
+ const roleOrder=['planter','waterer','harvester','orchard','hauler'].filter(j=>S.helpers.some(h=>h.job===j));
  $('hl').innerHTML=roleOrder.length?roleOrder.map(j=>{
   const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
   const onN=list.filter(e=>e.h.on).length;
@@ -242,7 +242,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v72';
+const APP_VER = 'mossvile-v73';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

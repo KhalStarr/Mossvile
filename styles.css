@@ -116,6 +116,7 @@ button.danger-ghost:hover:not(:disabled){background:rgba(224,108,98,.12);color:v
 .rdot.planter{background:#7dd38a}
 .rdot.waterer{background:#63b3ed}
 .rdot.harvester{background:#e8c56b}
+.rdot.orchard{background:#d47a96}
 .rdot.hauler{background:#d98855}
 #seedbtn img{width:18px;height:18px;image-rendering:pixelated}
 #seedbtn img[src=""]{display:none}

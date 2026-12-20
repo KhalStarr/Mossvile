@@ -25,13 +25,33 @@ function pickSeed(requireChest){
 function farmerThink(h){
  const job=h.job,P=plots.filter(p=>isOn(p)&&!p.claim),cc=h.cc,cs=h.cs;
  const canHarvest=job==='harvester';
+ const canOrchard=job==='orchard';
  const canWater=job==='waterer';
  const canPlant=job==='planter';
 
  const chestStand=ch=>({x:ch.x*T+32,y:ch.y*T+70});
+ if(canOrchard){
+  const nearDrop=(list)=>{let b=null,bd=1e9;for(const d of list){const dd=dist(h.x,h.y,d);if(dd<bd){bd=dd;b=d}}return b};
+  const fruitDrops=ITEM_DROPS.filter(d=>!d.claim&&!d.auto&&CROPS[d.crop]?.isTree&&chestFor(d.crop));
+  if(cc){
+   const ch=chestFor(cc.crop);
+   if(!ch){S.missingChest=cc.crop;return null}
+   const matchDrops=fruitDrops.filter(d=>d.crop===cc.crop);
+   if(cc.n<hCap(h)&&matchDrops.length){const dr=nearDrop(matchDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
+   const moreTr=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.type===cc.crop&&tr.p>=1);
+   if(cc.n<hCap(h)&&moreTr.length){const tr=moreTr.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'harvest_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.8}}
+   return {t:'deliver',chest:ch,pt:chestStand(ch),d:.5};
+  }else{
+   if(fruitDrops.length){const dr=nearDrop(fruitDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
+   const readyTrees=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.p>=1);
+   const treesWithChest=readyTrees.filter(tr=>chestFor(tr.type));
+   if(treesWithChest.length){const tr=treesWithChest.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'harvest_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.8}}
+   if(readyTrees.length)S.missingChest=readyTrees[0].type;
+  }
+ }
  if(canHarvest){
   const nearDrop=(list)=>{let b=null,bd=1e9;for(const d of list){const dd=dist(h.x,h.y,d);if(dd<bd){bd=dd;b=d}}return b};
-  const freeDrops=ITEM_DROPS.filter(d=>!d.claim&&!d.auto&&chestFor(d.crop));
+  const freeDrops=ITEM_DROPS.filter(d=>!d.claim&&!d.auto&&!CROPS[d.crop]?.isTree&&chestFor(d.crop));
   if(cc){
    const ch=chestFor(cc.crop);
    if(!ch){S.missingChest=cc.crop;return null}
@@ -39,19 +59,13 @@ function farmerThink(h){
    if(cc.n<hCap(h)&&matchDrops.length){const dr=nearDrop(matchDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const more=P.filter(p=>p.till&&p.crop===cc.crop&&p.p>=1);
    if(cc.n<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.7}}
-   const moreTr=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.type===cc.crop&&tr.p>=1);
-   if(cc.n<hCap(h)&&moreTr.length){const tr=moreTr.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'harvest_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.8}}
    return {t:'deliver',chest:ch,pt:chestStand(ch),d:.5};
   }else{
    if(freeDrops.length){const dr=nearDrop(freeDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const allReady=P.filter(p=>p.till&&p.crop&&p.p>=1);
    const withChest=allReady.filter(p=>chestFor(p.crop));
    if(withChest.length){const p=nearestPlot(h,withChest);return {t:'harvest',p,pt:plotPt(p),d:.7}}
-   const readyTrees=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.p>=1);
-   const treesWithChest=readyTrees.filter(tr=>chestFor(tr.type));
-   if(treesWithChest.length){const tr=treesWithChest.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'harvest_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.8}}
    if(allReady.length)S.missingChest=allReady[0].crop;
-   else if(readyTrees.length)S.missingChest=readyTrees[0].type;
   }
  }
  if(canWater){
@@ -217,7 +231,7 @@ function idleLabel(h){
   if(!S.chests.some(ch=>ch.crop&&ch.autosell))return 'Set chest Auto-sell';
   return 'Waiting for crops';
  }
- if(h.job==='harvester'&&h.cc&&!chestFor(h.cc.crop))return 'Need '+CROPS[h.cc.crop].n+' chest!';
+ if((h.job==='harvester'||h.job==='orchard')&&h.cc&&!chestFor(h.cc.crop))return 'Need '+CROPS[h.cc.crop].n+' chest!';
  const emptyN=h.job==='planter'&&plots.some(p=>isOn(p)&&p.till&&!p.crop);
  if(emptyN&&!h.cs){
   const sWith=pickSeed(true),sAny=pickSeed(false);
