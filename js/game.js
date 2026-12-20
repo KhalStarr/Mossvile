@@ -5,30 +5,30 @@ const CAM={x:0,y:0,z:1,tx:0,ty:0,tz:1,follow:false},MINZ=.35,MAXZ=2.2;
 function setView(){const port=innerWidth<600||innerWidth<innerHeight*.9,vw=port?7:12;if(vw!==VW||!cv.dataset.set){VW=vw;VX=0;cv.width=VW*T;cv.dataset.set=1;if(GAME_READY)frameFarm(true)}g.imageSmoothingEnabled=false}
 setView();
 const CROPS={
- wheat:{n:'Wheat',t:12,seed:2,sell:4,u:0},
- carrot:{n:'Carrot',t:20,seed:4,sell:7,u:25},
- tomato:{n:'Tomato',t:32,seed:8,sell:14,u:75},
- potato:{n:'Potato',t:48,seed:14,sell:22,u:180},
- corn:{n:'Corn',t:68,seed:22,sell:36,u:400},
- onion:{n:'Onion',t:92,seed:32,sell:52,u:850},
- beetroot:{n:'Beetroot',t:120,seed:45,sell:72,u:1800},
- cucumber:{n:'Cucumber',t:155,seed:65,sell:102,u:3500},
- greenbean:{n:'Green Beans',t:195,seed:90,sell:142,u:6500},
- cabbage:{n:'Cabbage',t:245,seed:125,sell:198,u:11500},
- sweetpotato:{n:'Sweet Potato',t:300,seed:180,sell:285,u:19500},
- pumpkin:{n:'Pumpkin',t:360,seed:250,sell:400,u:32000},
- apple:{n:'Apple',t:40,seed:0,sell:20,u:0,treeCost:60,isTree:true},
- orange:{n:'Orange',t:55,seed:0,sell:32,u:0,treeCost:130,isTree:true},
- lemon:{n:'Lemon',t:72,seed:0,sell:48,u:0,treeCost:260,isTree:true},
- peach:{n:'Peach',t:95,seed:0,sell:72,u:0,treeCost:520,isTree:true},
- cherry:{n:'Cherry',t:125,seed:0,sell:105,u:0,treeCost:980,isTree:true}
+ wheat:{n:'Wheat',t:14,seed:2,sell:4,u:0},
+ carrot:{n:'Carrot',t:24,seed:6,sell:10,u:75},
+ tomato:{n:'Tomato',t:38,seed:12,sell:19,u:250},
+ potato:{n:'Potato',t:56,seed:22,sell:32,u:700},
+ corn:{n:'Corn',t:80,seed:36,sell:52,u:1800},
+ onion:{n:'Onion',t:108,seed:55,sell:76,u:4200},
+ beetroot:{n:'Beetroot',t:140,seed:80,sell:108,u:9000},
+ cucumber:{n:'Cucumber',t:180,seed:115,sell:152,u:18500},
+ greenbean:{n:'Green Beans',t:225,seed:160,sell:210,u:35000},
+ cabbage:{n:'Cabbage',t:275,seed:220,sell:285,u:65000},
+ sweetpotato:{n:'Sweet Potato',t:335,seed:300,sell:390,u:115000},
+ pumpkin:{n:'Pumpkin',t:400,seed:420,sell:540,u:200000},
+ apple:{n:'Apple',t:50,seed:0,sell:28,u:0,treeCost:2500,isTree:true},
+ orange:{n:'Orange',t:70,seed:0,sell:46,u:0,treeCost:6500,isTree:true},
+ lemon:{n:'Lemon',t:95,seed:0,sell:72,u:0,treeCost:15000,isTree:true},
+ peach:{n:'Peach',t:125,seed:0,sell:110,u:0,treeCost:35000,isTree:true},
+ cherry:{n:'Cherry',t:160,seed:0,sell:165,u:0,treeCost:75000,isTree:true}
 };
 const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
 // Locked chest sits at top center (16, 6); unlocked land grows left, right, and downward
 const CX=16,TOP_Y=6;
 const AREA_SIZES=[[8,7],[10,9],[12,11],[16,11],[20,11],[24,11],[28,11]];
-const LAND_COST=[120,400,1100,2800,6500,14000];
-const MAX_CARTS=5,CART_COSTS=[0,1500,4500,11000,24000],CART_BONUS=1.25,CART_FULL_BONUS=1.15;
+const LAND_COST=[350,1200,3500,9500,24000,55000];
+const MAX_CARTS=5,CART_COSTS=[0,4000,12000,32000,75000],CART_BONUS=1.25,CART_FULL_BONUS=1.15;
 const rectOf=i=>{const [w,h]=AREA_SIZES[Math.min(i,AREA_SIZES.length-1)],x0=CX-Math.floor(w/2);return [x0,TOP_Y,x0+w-1,TOP_Y+h-1]};
 const inR=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
 const unlocked=(x,y)=>inR(x,y,rectOf(S.land));
@@ -45,8 +45,8 @@ const GOALS=[
  {txt:'Harvest 25 onions',chk:s=>s.h.onion>=25,prog:s=>[Math.min(s.h.onion,25),25],un:'Beetroot seeds',fx:()=>{}},
  {txt:'Harvest 30 beetroot',chk:s=>s.h.beetroot>=30,prog:s=>[Math.min(s.h.beetroot,30),30],un:'Master Farmer title',fx:()=>{}},
 ];
-const HELP={planter:{n:'Planter',base:35,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:50,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:75,img:'harvester',col:'#e8c56b'},orchard:{n:'Tree Mossling',base:90,img:'orchard',col:'#d47a96'},hauler:{n:'Hauler',base:60,img:'hauler',col:'#d98855'}};
-const S={coins:40,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
+const HELP={planter:{n:'Planter',base:65,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:95,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:140,img:'harvester',col:'#e8c56b'},orchard:{n:'Tree Mossling',base:220,img:'orchard',col:'#d47a96'},hauler:{n:'Hauler',base:120,img:'hauler',col:'#d98855'}};
+const S={coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
 const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
@@ -173,8 +173,8 @@ function drawBench(b,preview){
  g.restore();
 }
 function chestAt(tx,ty){return S.chests.find(c=>c.x===tx&&c.y===ty)||null}
-const CHEST_BASE=15;
-const chestCost=()=>Math.round(CHEST_BASE*Math.pow(1.28,Math.max(0,S.chests.length-1)));
+const CHEST_BASE=40;
+const chestCost=()=>Math.round(CHEST_BASE*Math.pow(1.38,Math.max(0,S.chests.length-1)));
 function chestFor(crop){return S.chests.find(c=>c.crop===crop)||null}
 function canBuildAt(tx,ty){return unlocked(tx,ty)&&!chestAt(tx,ty)}
 function drawPlots(){

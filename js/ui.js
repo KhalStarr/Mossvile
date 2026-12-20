@@ -1,6 +1,6 @@
 /* ui */
 const $=id=>document.getElementById(id);let sig='';
-const hireCost=job=>Math.round(HELP[job].base*Math.pow(1.32,Math.max(0,S.hired-1)));
+const hireCost=job=>Math.round(HELP[job].base*Math.pow(1.48,Math.max(0,S.hired-1)));
 const ownedSeeds=()=>Object.keys(CROPS).filter(c=>!CROPS[c].isTree&&(S.seeds[c]||0)>0);
 function buildToggle(v){
   const el=$('build-pop');if(!el)return;
@@ -171,8 +171,8 @@ function renderChestModal(){
   `<div class="chest-cur">${k?`<img src="${ASSETS[cur+'_item.png']}">`:''}<div class="cinfo"><b>${k?k.n:'Pick a crop'}</b><small>${k?`${cnt} stored · sells ${k.sell}c each`:'Assign this chest so helpers know where to drop crops.'}</small></div>${k?`<button class="accent sm" id="chest-sell" ${cnt?'':'disabled'}>${cnt?'Sell '+cnt*k.sell+'c':'Empty'}</button>`:''}</div>`
   +(k?`<label class="switch-row" style="padding:6px 2px"><span>Auto-sell ${k.n} <small class="dim">${S.helpers.some(h=>h.job==='hauler'&&h.on)?'(+25% cart bonus)':'(needs Hauler)'}</small></span><input type="checkbox" id="chest-auto" ${ch.autosell?'checked':''}><i class="sw"></i></label>${k.isTree?'':`<label class="switch-row" style="padding:6px 2px"><span>Auto-buy ${k.n} seeds</span><input type="checkbox" id="chest-autobuy" ${ch.autobuy?'checked':''}><i class="sw"></i></label>`}`:'')
   +`<h3 class="m-sub">Item frame</h3>`
-  +`<div class="cpick">${unlockedList.map(c=>`<button class="${c===cur?'on':''}" data-cc="${c}"><img src="${ASSETS[c+'_item.png']}"><b>${CROPS[c].n}</b></button>`).join('')}</div>`
-  +`<div class="chest-foot"><span class="dim" style="font-size:11px">${S.chests.length>1?(pv.val>0?'Crops auto-sell on remove':'Only 1 crop per chest'):'Keep at least 1 chest'}</span><button class="danger-ghost sm" id="chest-del" ${S.chests.length>1?'':'disabled'}>${total>0?'Remove (+'+total+'c)':'Remove chest'}</button></div>`;
+  +`<div class="cpick">${unlockedList.map(c=>`<button class="${c===cur?'on':''}" data-cc="${c}" ${pv.val>0&&c!==cur?'disabled title="Sell or haul stored crops first"':''}><img src="${ASSETS[c+'_item.png']}"><b>${CROPS[c].n}</b></button>`).join('')}</div>`
+  +`<div class="chest-foot"><span class="dim" style="font-size:11px">${pv.val>0?'Empty chest first to switch crops':(S.chests.length>1?'Only 1 crop per chest':'Keep at least 1 chest')}</span><button class="danger-ghost sm" id="chest-del" ${S.chests.length>1?'':'disabled'}>${total>0?'Remove (+'+total+'c)':'Remove chest'}</button></div>`;
  const autoCb=$('chest-auto');if(autoCb)autoCb.onchange=()=>{ch.autosell=autoCb.checked;chestSig='';saveGame();renderChestModal();ui(true)};
  const autoBuyCb=$('chest-autobuy');if(autoBuyCb)autoBuyCb.onchange=()=>{ch.autobuy=autoBuyCb.checked;chestSig='';saveGame();renderChestModal();ui(true)};
  const sellBtn=$('chest-sell');if(sellBtn)sellBtn.onclick=()=>{if(cur)sellCrop(cur);chestSig='';renderChestModal()};
@@ -181,12 +181,7 @@ function renderChestModal(){
   const next=b.dataset.cc,prev=ch.crop;
   if(next===prev)return;
   const pv=chestSellPreview(ch);
-  if(pv.val>0){
-   S.b[prev]=0;S.coins+=pv.val;
-   if(typeof SND!=='undefined')SND.coin(pv.val);
-   pop(ch.x*T+T/2,ch.y*T+26,`Sold ${pv.n} ${CROPS[prev].n} (+${pv.val}c)`,'#e8c56b');
-   invSig='';
-  }
+  if(pv.val>0){pop(ch.x*T+T/2,ch.y*T+26,'Empty chest first to switch','#e8c56b');return;}
   ch.crop=next;ch._b=.35;
   if(S.missingChest===ch.crop)S.missingChest=null;
   chestSig='';saveGame();renderChestModal();ui(true);
@@ -273,7 +268,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v82';
+const APP_VER = 'mossvile-v83';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
