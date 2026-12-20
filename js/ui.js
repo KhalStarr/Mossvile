@@ -15,7 +15,7 @@ function setTool(t){
   document.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===toolMode));
   const bb=$('btn-build'),bp=$('build-pop');
   if(bb){
-    const lbl={soil:'Build · Soil',dirt:'Build · Dirt',cobble:'Build · Cobble',fence:'Build · Fence',bench:'Build · Bench',tree:'Build · '+CROPS[treeType].n+' Tree',chest:'Build · Chest',erase:'Build · Erase'};
+    const lbl={soil:'Build · Soil',dirt:'Build · Dirt',cobble:'Build · Cobble',fence:'Build · Fence',bench:'Build · Bench',tree:'Plant · '+CROPS[treeType].n+' Tree',chest:'Build · Chest',erase:'Build · Erase'};
     bb.textContent=lbl[toolMode]||'Build';
     bb.classList.toggle('open',toolMode!=='play'||(bp&&bp.classList.contains('open')));
   }
@@ -31,7 +31,7 @@ function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  else if(toolMode==='cobble')t='Click or drag to paint cobblestone paths';
  else if(toolMode==='fence')t='Click or drag to place auto-connecting wooden fences';
  else if(toolMode==='bench')t='Click to place bench (facing '+BENCH_NAMES[benchDir]+') · R or click bench to rotate';
- else if(toolMode==='tree')t='Click unlocked grass to plant '+CROPS[treeType].n+' tree ('+CROPS[treeType].treeCost+'c) · R to cycle fruit';
+ else if(toolMode==='tree')t='Click unlocked grass to plant '+CROPS[treeType].n+' tree ('+CROPS[treeType].treeCost+'c) · Esc to cancel';
  else if(toolMode==='chest')t='Click unlocked grass to place a chest ('+chestCost()+'c) — click it to assign a crop or fruit';
  else if(toolMode==='erase')t='Click or drag to remove chests, soil, paths, fences, or benches';
  else if(miss)t='Need a '+CROPS[miss].n+' chest! Place one & assign it';
@@ -58,7 +58,6 @@ function ui(force){hint();invUpdate();
  const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,cartCount(),plots.length,S.chests.length,Object.values(S.seeds).join(),S.helpers.map(h=>`${h.on?1:0}.${h.spd||0}.${h.cap||0}`).join('')].join('|');
  if(key===sig&&!force)return;sig=key;
  const cb=$('chest-btn');if(cb)cb.textContent='Chest · '+chestCost()+'c';
- const tb=$('tree-btn');if(tb)tb.textContent=CROPS[treeType].n+' Tree · '+CROPS[treeType].treeCost+'c';
  const si=$('seedico');if(si)si.src=ASSETS[S.sel+'_seed.png']||'';
  $('crops').innerHTML=stock.length
    ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${CROPS[c].sell}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
@@ -243,7 +242,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v70';
+const APP_VER = 'mossvile-v71';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
