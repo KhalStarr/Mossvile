@@ -17,11 +17,11 @@ const CROPS={
  cabbage:{n:'Cabbage',t:275,seed:220,sell:285,u:65000},
  sweetpotato:{n:'Sweet Potato',t:335,seed:300,sell:390,u:115000},
  pumpkin:{n:'Pumpkin',t:400,seed:420,sell:540,u:200000},
- apple:{n:'Apple',t:50,seed:0,sell:28,u:0,treeCost:2500,isTree:true},
- orange:{n:'Orange',t:70,seed:0,sell:46,u:0,treeCost:6500,isTree:true},
- lemon:{n:'Lemon',t:95,seed:0,sell:72,u:0,treeCost:15000,isTree:true},
- peach:{n:'Peach',t:125,seed:0,sell:110,u:0,treeCost:35000,isTree:true},
- cherry:{n:'Cherry',t:160,seed:0,sell:165,u:0,treeCost:75000,isTree:true}
+ apple:{n:'Apple',t:460,seed:0,sell:580,u:0,treeCost:275000,isTree:true},
+ orange:{n:'Orange',t:520,seed:0,sell:760,u:0,treeCost:425000,isTree:true},
+ lemon:{n:'Lemon',t:580,seed:0,sell:980,u:0,treeCost:650000,isTree:true},
+ peach:{n:'Peach',t:650,seed:0,sell:1260,u:0,treeCost:980000,isTree:true},
+ cherry:{n:'Cherry',t:720,seed:0,sell:1620,u:0,treeCost:1500000,isTree:true}
 };
 const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
 // Locked chest sits at top center (16, 6); unlocked land grows left, right, and downward
