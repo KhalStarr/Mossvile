@@ -120,10 +120,11 @@ function benchAt(tx,ty){return S.benches.find(b=>b.x===tx&&b.y===ty)||null}
 function releaseBench(b){for(const h of S.helpers){if(h.bench===b){h.bench=null;if(h.state==='sit'||h.state==='to_bench'){h.state='idle';h.t=.2;h.wt=1+Math.random()*1.5}}}}
 function drawBench(b,preview){
  const im=IM['bench_'+(b.dir||'S')]||IM.bench_S;if(!im)return;
- const cx=b.x*T+T/2,by=b.y*T+T-6,bw=58,bh=Math.round(bw*196/224);
+ const cx=b.x*T+T/2,cy=b.y*T+T/2,sz=106;
  g.save();if(preview)g.globalAlpha=.72;
- g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(cx,by-2,22,7,0,0,7);g.fill();
- g.drawImage(im,cx-bw/2,by-bh+4,bw,bh);
+ const sw=(b.dir==='E'||b.dir==='W')?16:26;
+ g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(cx,cy+18,sw,6,0,0,7);g.fill();
+ g.drawImage(im,cx-sz/2,cy-sz/2,sz,sz);
  g.restore();
 }
 function chestAt(tx,ty){return S.chests.find(c=>c.x===tx&&c.y===ty)||null}
@@ -167,37 +168,33 @@ function drawPlots(){
 const hasFence=(tx,ty)=>!!(S.fences[tx+','+ty]&&unlocked(tx,ty));
 function drawVertRail(x,y0,y1){
  const h=y1-y0,w=12;
- // Outer dark brown outline matching fence_h
- g.fillStyle='#4a2c17';
+ // Espresso outline matching new walnut picket fence
+ g.fillStyle='#351e10';
  g.fillRect(x,y0,w,h);
- // Warm wood body
- g.fillStyle='#c9935a';
+ // Warm walnut body
+ g.fillStyle='#9c5e2c';
  g.fillRect(x+2,y0,w-4,h);
- // Left highlight edge
- g.fillStyle='#dfad76';
+ // Honey-oak highlight edge
+ g.fillStyle='#c48040';
  g.fillRect(x+2,y0,3,h);
  // Right shadow edge
- g.fillStyle='#a8713e';
+ g.fillStyle='#74411b';
  g.fillRect(x+w-4,y0,2,h);
- // Subtle wood grain line
- g.fillStyle='#966031';
- g.fillRect(x+5,y0+4,1,Math.max(0,h-8));
 }
 function drawFenceTile(tx,ty,preview){
  if(!IM.fence_h)return;
  const cx=tx*T,cy=ty*T;
  const n=hasFence(tx,ty-1),s=hasFence(tx,ty+1),w=hasFence(tx-1,ty),e=hasFence(tx+1,ty);
- const py=cy+6,ph=50; // taller, chunkier fence matching chest & mosslings
+ const py=cy+8,ph=48;
  // Back vertical rail connecting upward to neighbor post
  if(n)drawVertRail(cx+26,cy-4,cy+22);
- // Horizontal rails connecting left & right (sliced clean between posts)
- if(w)g.drawImage(IM.fence_h,24,0,63,64,cx-2,py,36,ph);
- if(e)g.drawImage(IM.fence_h,105,0,63,64,cx+30,py,36,ph);
- // Sturdy center wooden post (clean cap for corners, T-junctions & standalone posts)
- g.drawImage(IM.fence_h,88,0,16,64,cx+23,py,18,ph);
+ // New 16-bit picket + rail spans sliced from Fences/Fence/rotations/south.png (x=19..49, y=16..48)
+ if(w)g.drawImage(IM.fence_h,19,16,30,32,cx-2,py,30,ph);
+ if(e)g.drawImage(IM.fence_h,19,16,30,32,cx+36,py,30,ph);
+ // Sturdy walnut post with copper nails sliced from left post (x=12..19, y=16..48)
+ g.drawImage(IM.fence_h,12,16,8,32,cx+25,py,14,ph);
  // Front vertical rail connecting downward to neighbor post
  if(s)drawVertRail(cx+26,cy+44,cy+68);
- // Subtle corner highlight for standalone preview
  if(preview&&!n&&!s&&!w&&!e){
   g.strokeStyle='rgba(232,197,107,.55)';g.lineWidth=1.5;g.strokeRect(cx+18,py-2,28,ph+4);
  }
