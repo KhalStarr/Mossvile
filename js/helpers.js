@@ -59,9 +59,22 @@ function farmerThink(h){
    if(sc){const fch=chestFor(sc);return {t:'fetch',crop:sc,chest:fch,pt:chestStand(fch),d:.6,need:empty.length}}
    const anyS=pickSeed(false);
    if(anyS&&!chestFor(anyS))S.missingChest=anyS;
+   else if(!anyS&&checkSafetyNet()){const rc=pickSeed(true);if(rc){const fch=chestFor(rc);return {t:'fetch',crop:rc,chest:fch,pt:chestStand(fch),d:.6,need:empty.length}}}
   }
  }
  return null;
+}
+function checkSafetyNet(){
+ if(S.coins>=CROPS.wheat.seed)return false;
+ if(Object.values(S.seeds).some(n=>n>0))return false;
+ if(Object.values(S.b).some(n=>n>0))return false;
+ if(ITEM_DROPS.length)return false;
+ if(plots.some(p=>isOn(p)&&p.crop))return false;
+ if(S.helpers.some(h=>(h.cc&&h.cc.n>0)||(h.cs&&h.cs.n>0)))return false;
+ S.seeds.wheat=(S.seeds.wheat||0)+2;
+ pop(STORE.x,STORE.y+40,'Gift: +2 Wheat seeds!','#7dd38a');
+ saveGame();
+ return true;
 }
 const LBL={plant:['Going to plant','Planting'],water:['Going to water','Watering'],harvest:['Going to harvest','Harvesting'],pickup:['Picking up crop','Grabbing crop'],deliver:['Heading to storage','Dropping off'],fetch:['Going for seeds','Taking seeds']};
 function validTask(tk){
