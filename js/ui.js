@@ -31,10 +31,6 @@ function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  else if(toolMode==='erase')t='Click to remove chests or soil';
  else if(miss)t='Need a '+CROPS[miss].n+' chest! Place one & assign it';
  else if(f)t=S.autobuy?'Out of coins — sell some crops':'Out of seeds — click Seeds to buy more';
- else if(P.some(p=>p.crop&&p.p>=1))t='Tap glowing crops to harvest';
- else if(P.some(p=>p.crop&&p.p<1&&!p.wet))t='Tap planted plot to water';
- else if(P.some(p=>p.till&&!p.crop))t='Tap soil to plant a seed';
- else t='Open Build to place more soil or chests';
  el.style.display=t?'block':'none';if(el.textContent!==t)el.textContent=t}
 function setInvTab(tab){
   if(tab==='seeds'){shopSig='';openModal('m-shop');shopUpdate();}else{invToggle(true);}
