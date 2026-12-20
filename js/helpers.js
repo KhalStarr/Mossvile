@@ -14,6 +14,7 @@ function spawnHelper(job,paid){
 }
 const dist=(x,y,q)=>Math.hypot(q.x-x,q.y-y);
 function nearestPlot(h,l){let b=null,bd=1e9;for(const p of l){const d=dist(h.x,h.y,plotPt(p));if(d<bd){bd=d;b=p}}return b}
+function nearestOpenCart(h){let b=null,bd=1e9;for(const c of activeCarts()){if(c.state==='idle'&&cartLoadCount(c)<c.cap){const d=dist(h.x,h.y,cartStandOf(c));if(d<bd){bd=d;b=c}}}return b}
 function pickSeed(requireChest){
  const st=Object.keys(CROPS).filter(c=>(S.seeds[c]||0)>0&&(!requireChest||chestFor(c)));
  if(st.length)return st[Math.floor(Math.random()*st.length)];
@@ -64,14 +65,16 @@ function farmerThink(h){
  }
  if(job==='hauler'){
   if(cc){
-   if(CART.state==='idle'&&cartLoadCount()<CART.cap)return {t:'to_cart_drop',pt:cartStand(),d:.35};
+   const c=nearestOpenCart(h);
+   if(c)return {t:'to_cart_drop',cart:c,pt:cartStandOf(c),d:.35};
    return null;
   }
-  if(CART.state==='idle'&&cartLoadCount()<CART.cap){
+  const c=nearestOpenCart(h);
+  if(c){
    const autos=S.chests.filter(ch=>ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
    if(autos.length){
     let b=null,bd=1e9;for(const ch of autos){const d=dist(h.x,h.y,chestStand(ch));if(d<bd){bd=d;b=ch}}
-    return {t:'to_cart_pick',chest:b,crop:b.crop,pt:chestStand(b),d:.35};
+    return {t:'to_cart_pick',chest:b,crop:b.crop,cart:c,pt:chestStand(b),d:.35};
    }
   }
   return null;
@@ -92,8 +95,8 @@ function checkSafetyNet(){
 }
 const LBL={plant:['Going to plant','Planting'],water:['Going to water','Watering'],harvest:['Going to harvest','Harvesting'],pickup:['Picking up crop','Grabbing crop'],deliver:['Heading to storage','Dropping off'],fetch:['Going for seeds','Taking seeds'],to_cart_pick:['Heading to chest','Loading bundle'],to_cart_drop:['Hauling to cart','Loading cart']};
 function validTask(tk){
- if(tk.t==='to_cart_pick')return !!(tk.chest&&S.chests.includes(tk.chest)&&tk.chest.crop===tk.crop&&tk.chest.autosell&&(S.b[tk.crop]||0)>0&&CART.state==='idle'&&cartLoadCount()<CART.cap);
- if(tk.t==='to_cart_drop')return !!(CART.state==='idle'&&cartLoadCount()<CART.cap);
+ if(tk.t==='to_cart_pick')return !!(tk.chest&&S.chests.includes(tk.chest)&&tk.chest.crop===tk.crop&&tk.chest.autosell&&(S.b[tk.crop]||0)>0&&tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
+ if(tk.t==='to_cart_drop')return !!(tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
  if(tk.t==='fetch')return !!(tk.chest&&S.chests.includes(tk.chest)&&(!tk.crop||tk.chest.crop===tk.crop));
  if(tk.t==='deliver')return !!(tk.chest&&S.chests.includes(tk.chest));
  if(tk.t==='pickup')return !!(tk.drop&&ITEM_DROPS.includes(tk.drop));
@@ -144,7 +147,8 @@ function finishTask(h,tk){
   }
  }
  else if(tk.t==='to_cart_pick'&&tk.chest&&tk.crop){
-  const avail=S.b[tk.crop]||0,room=Math.max(0,CART.cap-cartLoadCount());
+  const c=tk.cart||CART;
+  const avail=S.b[tk.crop]||0,room=Math.max(0,c.cap-cartLoadCount(c));
   const take=Math.min(hCap(h),avail,room);
   if(take>0){
    S.b[tk.crop]-=take;
@@ -154,12 +158,13 @@ function finishTask(h,tk){
   }
  }
  else if(tk.t==='to_cart_drop'&&h.cc){
-  const room=Math.max(0,CART.cap-cartLoadCount());
+  const c=tk.cart||CART;
+  const room=Math.max(0,c.cap-cartLoadCount(c));
   const load=Math.min(h.cc.n,room);
   if(load>0){
-   addToCart(h.cc.crop,load);
-   pop(trackX()*T+T/2,CART.y-58,'+'+load+' '+CROPS[h.cc.crop].n,'#ffe27a');
-   burst(trackX()*T+T/2,CART.y-42,'#ffe27a',6,45,35);
+   addToCart(c,h.cc.crop,load);
+   pop(trackXOf(c)*T+T/2,c.y-58,'+'+load+' '+CROPS[h.cc.crop].n,'#ffe27a');
+   burst(trackXOf(c)*T+T/2,c.y-42,'#ffe27a',6,45,35);
    if(typeof SND!=='undefined')SND.build();
    h.cc.n-=load;
    if(h.cc.n<=0)h.cc=null;
@@ -177,8 +182,10 @@ function pickWanderPt(h){
 }
 function idleLabel(h){
  if(h.job==='hauler'){
-  if(CART.state==='out')return 'Cart delivering…';
-  if(CART.state==='in')return 'Cart returning…';
+  const ac=activeCarts();
+  if(ac.every(c=>c.state==='out'))return 'Cart delivering…';
+  if(ac.every(c=>c.state==='in'))return 'Cart returning…';
+  if(ac.every(c=>c.state!=='idle'))return 'Carts busy…';
   if(h.cc)return 'Waiting for cart';
   if(!S.chests.some(ch=>ch.crop&&ch.autosell))return 'Set chest Auto-sell';
   return 'Waiting for crops';

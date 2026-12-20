@@ -50,7 +50,7 @@ function ui(force){hint();invUpdate();
  const stock=ownedSeeds();
  if((S.seeds[S.sel]||0)===0&&stock.length)S.sel=stock[0];
  const hd=$('hdot');if(hd)hd.style.display='none';
- const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,plots.length,S.chests.length,Object.values(S.seeds).join(),S.helpers.map(h=>`${h.on?1:0}.${h.spd||0}.${h.cap||0}`).join('')].join('|');
+ const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,S.track2?1:0,plots.length,S.chests.length,Object.values(S.seeds).join(),S.helpers.map(h=>`${h.on?1:0}.${h.spd||0}.${h.cap||0}`).join('')].join('|');
  if(key===sig&&!force)return;sig=key;
  const cb=$('chest-btn');if(cb)cb.textContent='Chest · '+chestCost()+'c';
  const si=$('seedico');if(si)si.src=ASSETS[S.sel+'_seed.png']||'';
@@ -76,8 +76,10 @@ function ui(force){hint();invUpdate();
  $('hl').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
  $('hl').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
- $('land').innerHTML=LAND.map((L,i)=>{const done=S.land>i,lock=S.land<i;return `<div class="lcard ${done?'done':''}"><b>${L.name}</b><small>+${L.more} tiles of buildable land</small><button data-l="${i}" ${done||lock||S.coins<L.cost?'disabled':''}>${done?'Unlocked':lock?'Buy previous first':'Buy · '+L.cost+'c'}</button></div>`}).join('')+`<div class="dim" style="font-size:11px;padding:2px">Unlocked land: ${area} / ${maxArea} tiles · Soil: ${plots.length}</div>`;
- $('land').querySelectorAll('button').forEach(b=>b.onclick=()=>buyLand());
+ const t2Card=`<div class="lcard ${S.track2?'done':''}"><b>Left Minecart Track</b><small>2nd track &amp; cart (25 cap) for faster auto-sell</small><button data-t2="1" ${S.track2||S.coins<CART2_COST?'disabled':''}>${S.track2?'Unlocked':'Buy · '+CART2_COST.toLocaleString()+'c'}</button></div>`;
+ $('land').innerHTML=LAND.map((L,i)=>{const done=S.land>i,lock=S.land<i;return `<div class="lcard ${done?'done':''}"><b>${L.name}</b><small>+${L.more} tiles of buildable land</small><button data-l="${i}" ${done||lock||S.coins<L.cost?'disabled':''}>${done?'Unlocked':lock?'Buy previous first':'Buy · '+L.cost+'c'}</button></div>`}).join('')+t2Card+`<div class="dim" style="font-size:11px;padding:2px">Unlocked land: ${area} / ${maxArea} tiles · Soil: ${plots.length}</div>`;
+ $('land').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>buyLand());
+ $('land').querySelectorAll('button[data-t2]').forEach(b=>b.onclick=()=>buyTrack2());
  $('hire').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=hireCost(b.dataset.j);if(S.coins>=c){S.coins-=c;spawnHelper(b.dataset.j,c);ui(true)}});
 }
 $('sell').onclick=()=>sellAll();
@@ -94,6 +96,7 @@ document.addEventListener('pointerdown',e=>{
 addEventListener('keydown',e=>{const i=+e.key-1;const l=ownedSeeds();if(l[i]){S.sel=l[i];ui(true)}});
 
 function buyLand(){const L=LAND[S.land];if(!L||S.coins<L.cost)return;S.coins-=L.cost;S.land++;S.groups.add(L.g);clearLand();frameFarm(false);pop(STORE.x,STORE.y+80,'Land expanded!','#7dd38a');saveGame();ui(true)}
+function buyTrack2(){if(S.track2||S.coins<CART2_COST)return;S.coins-=CART2_COST;S.track2=true;CARTS[1].y=cartParkY();CARTS[1].state='idle';CARTS[1].items=[];CARTS[1].waitT=0;clearLand();frameFarm(false);if(typeof SND!=='undefined')SND.unlock();pop(trackXOf(CARTS[1])*T+T/2,cartParkY()-54,'2nd Minecart Track!','#7dd38a');saveGame();ui(true)}
 const _ob=$('optbuy');if(_ob)_ob.onchange=e=>S.autobuy=e.target.checked;
 const ALLC=Object.keys(CROPS);let invSig='',shopSig='',chestSig='',activeChest=null;
 function sellHelper(i){

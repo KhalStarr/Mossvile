@@ -20,10 +20,11 @@ function saveGame() {
         sel: S.sel,
         hired: S.hired,
         land: S.land,
+        track2: !!S.track2,
         layout: 2,
         autobuy: S.autobuy,
         autosell: S.autosell,
-        cartItems: (typeof CART!=='undefined'&&Array.isArray(CART.items))?CART.items.map(it=>({crop:it.crop,n:it.n})):[],
+        cartsItems: (typeof CARTS!=='undefined'&&Array.isArray(CARTS))?CARTS.map(c=>c.items.map(it=>({crop:it.crop,n:it.n}))):[],
         // Save only plain helper data (no circular targets)
         helpers: S.helpers.map(h => ({
             name: h.name, on: h.on, job: h.job, paid: h.paid ?? 0, spd: h.spd ?? 0, cap: h.cap ?? 0,
@@ -59,6 +60,7 @@ function loadGame() {
     S.sel = validCrop(data.sel) ? data.sel : 'wheat';
     S.hired = data.hired ?? 0;
     S.land = Math.min(data.land ?? 0, AREA_SIZES.length - 1);
+    S.track2 = !!data.track2;
     S.autobuy = data.autobuy ?? false;
     S.autosell = data.autosell ?? false;
 
@@ -114,11 +116,15 @@ function loadGame() {
         });
     }
 
-    if (typeof CART !== 'undefined' && Array.isArray(data.cartItems)) {
-        CART.items = data.cartItems.filter(it => it && validCrop(it.crop) && it.n > 0).map(it => ({ crop: it.crop, n: it.n }));
-        CART.state = 'idle';
-        CART.waitT = 0;
-        CART.y = cartParkY();
+    if (typeof CARTS !== 'undefined' && Array.isArray(CARTS)) {
+        const srcList = Array.isArray(data.cartsItems) ? data.cartsItems : (Array.isArray(data.cartItems) ? [data.cartItems, []] : []);
+        CARTS.forEach((c, i) => {
+            const arr = Array.isArray(srcList[i]) ? srcList[i] : [];
+            c.items = arr.filter(it => it && validCrop(it.crop) && it.n > 0).map(it => ({ crop: it.crop, n: it.n }));
+            c.state = 'idle';
+            c.waitT = 0;
+            c.y = cartParkY();
+        });
     }
     if (S.land > 0) clearLand();
     return true;
