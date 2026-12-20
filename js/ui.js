@@ -54,7 +54,7 @@ function ui(force){hint();invUpdate();
  const stock=ownedSeeds();
  if((S.seeds[S.sel]||0)===0&&stock.length)S.sel=stock[0];
  const hd=$('hdot');if(hd)hd.style.display='none';
- const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,S.track2?1:0,plots.length,S.chests.length,Object.values(S.seeds).join(),S.helpers.map(h=>`${h.on?1:0}.${h.spd||0}.${h.cap||0}`).join('')].join('|');
+ const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,cartCount(),plots.length,S.chests.length,Object.values(S.seeds).join(),S.helpers.map(h=>`${h.on?1:0}.${h.spd||0}.${h.cap||0}`).join('')].join('|');
  if(key===sig&&!force)return;sig=key;
  const cb=$('chest-btn');if(cb)cb.textContent='Chest · '+chestCost()+'c';
  const si=$('seedico');if(si)si.src=ASSETS[S.sel+'_seed.png']||'';
@@ -80,12 +80,14 @@ function ui(force){hint();invUpdate();
  $('hl').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
  $('hl').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
- const t2Card=S.track2?'':`<div class="lcard"><b>2nd Minecart (Train)</b><small>Hitches a 2nd car (50 total cap) · +25% bonus (+15% full)</small><button data-t2="1" ${S.coins<CART2_COST?'disabled':''}>Buy · ${CART2_COST.toLocaleString()}c</button></div>`;
+ const nextCart=cartCount()+1,cartCost=CART_COSTS[cartCount()]||0;
+ const ord=['','1st','2nd','3rd','4th','5th'];
+ const cartCard=cartCount()>=MAX_CARTS?'':`<div class="lcard"><b>${ord[nextCart]||nextCart+'th'} Minecart (Train)</b><small>Hitches car #${nextCart} (${nextCart*25} total cap) · +25% bonus (+15% full)</small><button data-cart="1" ${S.coins<cartCost?'disabled':''}>Buy · ${cartCost.toLocaleString()}c</button></div>`;
  const availLand=LAND.map((L,i)=>({L,i})).filter(({i})=>S.land<=i);
  const landCards=availLand.length?availLand.map(({L,i})=>{const lock=S.land<i;return `<div class="lcard"><b>${L.name}</b><small>+${L.more} tiles · ${L.dir||'East &amp; West'}</small><button data-l="${i}" ${lock||S.coins<L.cost?'disabled':''}>${lock?'Buy previous first':'Buy · '+L.cost.toLocaleString()+'c'}</button></div>`}).join(''):'<div class="dim" style="font-size:12px;padding:8px 4px;text-align:center">All land expansions unlocked!</div>';
- $('land').innerHTML=landCards+t2Card+`<div class="dim" style="font-size:11px;padding:2px">Unlocked land: ${area} / ${maxArea} tiles · Soil: ${plots.length}</div>`;
+ $('land').innerHTML=landCards+cartCard+`<div class="dim" style="font-size:11px;padding:2px">Unlocked land: ${area} / ${maxArea} tiles · Soil: ${plots.length} · Carts: ${cartCount()}/${MAX_CARTS}</div>`;
  $('land').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>buyLand());
- $('land').querySelectorAll('button[data-t2]').forEach(b=>b.onclick=()=>buyTrack2());
+ $('land').querySelectorAll('button[data-cart]').forEach(b=>b.onclick=()=>buyCart());
  $('hire').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=hireCost(b.dataset.j);if(S.coins>=c){S.coins-=c;spawnHelper(b.dataset.j,c);ui(true)}});
 }
 $('sell').onclick=()=>sellAll();
@@ -102,7 +104,7 @@ document.addEventListener('pointerdown',e=>{
 addEventListener('keydown',e=>{const i=+e.key-1;const l=ownedSeeds();if(l[i]){S.sel=l[i];ui(true)}});
 
 function buyLand(){const L=LAND[S.land];if(!L||S.coins<L.cost)return;S.coins-=L.cost;S.land++;S.groups.add(L.g);activeCarts().forEach(c=>{if(c.state==='idle')c.x=cartParkX(c)});clearLand();frameFarm(false);pop(STORE.x,STORE.y+80,'Land expanded!','#7dd38a');saveGame();ui(true)}
-function buyTrack2(){if(S.track2||S.coins<CART2_COST)return;S.coins-=CART2_COST;S.track2=true;CARTS[0].x=cartParkX(CARTS[0]);CARTS[1].x=cartParkX(CARTS[1]);CARTS[1].state=CARTS[0].state;CARTS[1].items=[];CARTS[1].waitT=0;if(typeof SND!=='undefined')SND.unlock();pop(CARTS[1].x,trackYOf(CARTS[1])*T-24,'2nd Minecart hitched!','#7dd38a');saveGame();ui(true)}
+function buyCart(){const n=cartCount();if(n>=MAX_CARTS)return;const cost=CART_COSTS[n];if(S.coins<cost)return;S.coins-=cost;S.carts=n+1;S.track2=S.carts>=2;const ac=activeCarts(),lead=CARTS[0];ac.forEach((c,i)=>{c.x=cartParkX(c);if(i===ac.length-1){c.state=lead.state;c.items=[];c.waitT=0}});if(typeof SND!=='undefined')SND.unlock();const last=ac[ac.length-1];pop(last.x,trackYOf(last)*T-24,'Minecart #'+S.carts+' hitched!','#7dd38a');saveGame();ui(true)}
 const _ob=$('optbuy');if(_ob)_ob.onchange=e=>S.autobuy=e.target.checked;
 const ALLC=Object.keys(CROPS);let invSig='',shopSig='',chestSig='',activeChest=null;
 function sellHelper(i){
@@ -229,7 +231,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v67';
+const APP_VER = 'mossvile-v68';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

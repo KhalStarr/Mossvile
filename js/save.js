@@ -22,7 +22,8 @@ function saveGame() {
         sel: S.sel,
         hired: S.hired,
         land: S.land,
-        track2: !!S.track2,
+        carts: Math.max(1, Math.min(5, S.carts || 1)),
+        track2: (S.carts || 1) >= 2,
         layout: 2,
         autobuy: S.autobuy,
         autosell: S.autosell,
@@ -62,7 +63,8 @@ function loadGame() {
     S.sel = validCrop(data.sel) ? data.sel : 'wheat';
     S.hired = data.hired ?? 0;
     S.land = Math.min(data.land ?? 0, AREA_SIZES.length - 1);
-    S.track2 = !!data.track2;
+    S.carts = Math.max(1, Math.min(5, typeof data.carts === 'number' ? data.carts : (data.track2 ? 2 : 1)));
+    S.track2 = S.carts >= 2;
     S.autobuy = data.autobuy ?? false;
     S.autosell = data.autosell ?? false;
 

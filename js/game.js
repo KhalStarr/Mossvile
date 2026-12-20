@@ -23,7 +23,7 @@ const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
 const CX=16,TOP_Y=6;
 const AREA_SIZES=[[8,7],[10,9],[12,11],[16,11],[20,11],[24,11],[28,11]];
 const LAND_COST=[250,1200,4000,10000,25000,60000];
-const CART2_COST=15000,CART_BONUS=1.25,CART_FULL_BONUS=1.15;
+const MAX_CARTS=5,CART_COSTS=[0,15000,35000,75000,150000],CART_BONUS=1.25,CART_FULL_BONUS=1.15;
 const rectOf=i=>{const [w,h]=AREA_SIZES[Math.min(i,AREA_SIZES.length-1)],x0=CX-Math.floor(w/2);return [x0,TOP_Y,x0+w-1,TOP_Y+h-1]};
 const inR=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
 const unlocked=(x,y)=>inR(x,y,rectOf(S.land));
@@ -41,7 +41,7 @@ const GOALS=[
  {txt:'Harvest 30 beetroot',chk:s=>s.h.beetroot>=30,prog:s=>[Math.min(s.h.beetroot,30),30],un:'Master Farmer title',fx:()=>{}},
 ];
 const HELP={planter:{n:'Planter',base:60,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:85,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:120,img:'harvester',col:'#e8c56b'},hauler:{n:'Hauler',base:95,img:'hauler',col:'#d98855'}};
-const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,track2:false,groups:new Set(['base']),fences:{},paths:{},benches:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null};
+const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},benches:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null};
 const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
@@ -551,20 +551,18 @@ function zoomCenter(f){const r=cv.getBoundingClientRect();zoomAt(r.left+r.width/
 /* minecart train on a single horizontal bottom track (rolls left-to-right off screen) */
 const TRAIN_GAP=82;
 const trackYOf=()=>rectOf(S.land)[3]+1;
+const cartCount=()=>Math.max(1,Math.min(MAX_CARTS,S.carts||1));
 const cartParkX=c=>{
- const lead=rectOf(S.land)[0]*T+(S.track2?174:96);
- return c&&c.side==='bot'?lead-TRAIN_GAP:lead;
+ const n=cartCount(),lead=rectOf(S.land)[0]*T+96+(n-1)*TRAIN_GAP;
+ return lead-(c&&c.idx||0)*TRAIN_GAP;
 };
 const cartOffX=()=>(rectOf(S.land)[2]+6)*T+48;
 const cartStandOf=c=>({x:c.x,y:(rectOf(S.land)[3]+1)*T-6});
 const cartStand=()=>cartStandOf(CARTS[0]);
-const CARTS=[
- {side:'top',x:0,state:'idle',items:[],cap:25,waitT:0,_b:0,full:false},
- {side:'bot',x:0,state:'idle',items:[],cap:25,waitT:0,_b:0,full:false}
-];
+const CARTS=Array.from({length:MAX_CARTS},(_,i)=>({idx:i,x:0,state:'idle',items:[],cap:25,waitT:0,_b:0,full:false}));
 CARTS.forEach(c=>c.x=cartParkX(c));
 const CART=CARTS[0];
-const activeCarts=()=>S.track2?CARTS:[CARTS[0]];
+const activeCarts=()=>CARTS.slice(0,cartCount());
 const cartLoadCount=(c=CART)=>c.items.reduce((s,it)=>s+it.n,0);
 const trainLoadCount=()=>activeCarts().reduce((s,c)=>s+cartLoadCount(c),0);
 const trainCap=()=>activeCarts().reduce((s,c)=>s+c.cap,0);
@@ -592,12 +590,12 @@ function cartAt(pt){
  return null;
 }
 function stepCarts(dt){
- const lead=CART;
- activeCarts().forEach(c=>{if(c._b>0)c._b=Math.max(0,c._b-dt)});
+ const lead=CART,ac=activeCarts(),tail=ac[ac.length-1];
+ ac.forEach(c=>{if(c._b>0)c._b=Math.max(0,c._b-dt)});
  const park=cartParkX(lead),off=cartOffX(),cy=trackYOf(lead)*T+T/2;
  if(lead.state==='idle'){
   lead.x=park;
-  if(S.track2){CARTS[1].x=lead.x-TRAIN_GAP;CARTS[1].state='idle'}
+  for(let i=1;i<ac.length;i++){ac[i].x=lead.x-i*TRAIN_GAP;ac[i].state='idle'}
   const n=trainLoadCount();
   if(n>=trainCap()){sendCart();return}
   if(n>0){
@@ -610,15 +608,13 @@ function stepCarts(dt){
   }else{lead.waitT=0}
  }else if(lead.state==='out'){
   lead.x+=235*dt;
-  if(S.track2){CARTS[1].x=lead.x-TRAIN_GAP;CARTS[1].state='out'}
+  for(let i=1;i<ac.length;i++){ac[i].x=lead.x-i*TRAIN_GAP;ac[i].state='out'}
   if(Math.random()<dt*16){
-   const tail=S.track2?CARTS[1]:lead;
    fx.push({x:tail.x-26,y:cy+12+(Math.random()-.5)*6,vx:-14-Math.random()*14,vy:-10-Math.random()*14,c:'#d9c8a6',sz:2.4,a:0,life:.35,g:20});
   }
-  const checkX=S.track2?CARTS[1].x:lead.x;
-  if(checkX>=off){
+  if(tail.x>=off){
    const wasFull=!!lead.full,amt=trainValue(wasFull);
-   activeCarts().forEach(c=>{c.items=[];c.full=false;c.state='in'});
+   ac.forEach(c=>{c.items=[];c.full=false;c.state='in'});
    if(amt>0){
     S.coins+=amt;
     if(typeof SND!=='undefined')SND.coin(amt);
@@ -628,10 +624,10 @@ function stepCarts(dt){
   }
  }else if(lead.state==='in'){
   lead.x-=220*dt;
-  if(S.track2){CARTS[1].x=lead.x-TRAIN_GAP;CARTS[1].state='in'}
+  for(let i=1;i<ac.length;i++){ac[i].x=lead.x-i*TRAIN_GAP;ac[i].state='in'}
   if(lead.x<=park){
    lead.x=park;lead.state='idle';lead._b=.2;
-   if(S.track2){CARTS[1].x=park-TRAIN_GAP;CARTS[1].state='idle';CARTS[1]._b=.2}
+   for(let i=1;i<ac.length;i++){ac[i].x=park-i*TRAIN_GAP;ac[i].state='idle';ac[i]._b=.2}
    burst(park-30,cy,'#cbb896',4,28,18);
   }
  }
@@ -642,13 +638,16 @@ function drawTrack(){
  if(IM.rail_h){
   for(let x=x0;x<x1;x+=tileW)g.drawImage(IM.rail_h,x,y+8,tileW,48);
  }
- // Draw sturdy iron hitch bar linking the two minecart train cars
- if(S.track2){
+ // Draw sturdy iron hitch bars linking every adjacent minecart train car
+ const ac=activeCarts();
+ if(ac.length>1){
   const cy=y+T/2+6;
-  const xA=CARTS[1].x+26,xB=CARTS[0].x-26;
-  g.fillStyle='#2a1e1a';g.fillRect(xA,cy-4,xB-xA,8);
-  g.fillStyle='#786c66';g.fillRect(xA,cy-2,xB-xA,4);
-  g.fillStyle='#a89a90';g.fillRect(xA,cy-2,xB-xA,1);
+  for(let i=1;i<ac.length;i++){
+   const xA=ac[i].x+26,xB=ac[i-1].x-26;
+   g.fillStyle='#2a1e1a';g.fillRect(xA,cy-4,xB-xA,8);
+   g.fillStyle='#786c66';g.fillRect(xA,cy-2,xB-xA,4);
+   g.fillStyle='#a89a90';g.fillRect(xA,cy-2,xB-xA,1);
+  }
  }
 }
 function drawCart(c=CART){
