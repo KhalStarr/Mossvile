@@ -514,9 +514,9 @@ function pushDrops(L){
   L.push([d.y+4,()=>{
    const sc=Math.max(.55,1-d.z/85);
    g.fillStyle='rgba(0,0,0,.22)';
-   g.beginPath();g.ellipse(d.x,d.y+2,10*sc,4*sc,0,0,7);g.fill();
-   g.save();g.translate(d.x,d.y-10-d.z+bob);g.rotate(d.rot);
-   g.drawImage(im,-13,-13,26,26);
+   g.beginPath();g.ellipse(d.x,d.y+2,12.5*sc,4.8*sc,0,0,7);g.fill();
+   g.save();g.translate(d.x,d.y-14-d.z+bob);g.rotate(d.rot);
+   g.drawImage(im,-17,-17,34,34);
    g.restore();
   }]);
  }
