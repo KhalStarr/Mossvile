@@ -66,11 +66,12 @@ function validTask(tk){
 }
 function finishTask(h,tk){
  const p=tk.p;
- if(tk.t==='plant'){shock(p.x*T+T/2,p.y*T+T/2,44,.5);p.crop=h.cs.crop;p.p=0;p.wet=false;p.v=null;if(--h.cs.n<=0)h.cs=null}
- else if(tk.t==='water'){p.wet=true;shock(p.x*T+T/2,p.y*T+T/2,50,.6);burst(p.x*T+T/2,p.y*T+26,'#63b3ed',7,40,30)}
+ if(tk.t==='plant'){if(typeof SND!=='undefined')SND.plant();shock(p.x*T+T/2,p.y*T+T/2,44,.5);p.crop=h.cs.crop;p.p=0;p.wet=false;p.v=null;if(--h.cs.n<=0)h.cs=null}
+ else if(tk.t==='water'){p.wet=true;if(typeof SND!=='undefined')SND.water();shock(p.x*T+T/2,p.y*T+T/2,50,.6);burst(p.x*T+T/2,p.y*T+26,'#63b3ed',7,40,30)}
  else if(tk.t==='harvest'){
   const c=p.crop,s=rollSeeds();
   S.seeds[c]+=s;
+  if(typeof SND!=='undefined')SND.harvest();
   if(s>0)pop(p.x*T+T/2,p.y*T+20,'+'+s+(s===1?' seed':' seeds'),'#e8c56b');
   shock(p.x*T+T/2,p.y*T+T/2,56,1.2);burst(p.x*T+T/2,p.y*T+32,'#7dd38a',6,60,55);burst(p.x*T+T/2,p.y*T+40,'#a57d4d',5,48,40);
   p.crop=null;p.p=0;p.wet=false;p.v=null;

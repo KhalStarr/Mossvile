@@ -1,4 +1,4 @@
-const CACHE = 'mossvile-v5';
+const CACHE = 'mossvile-v6';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const FILES = [
   './icon-512.png',
   './apple-touch-icon.png',
   './js/assets.js',
+  './js/audio.js',
   './js/game.js',
   './js/helpers.js',
   './js/save.js',

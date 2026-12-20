@@ -307,6 +307,7 @@ function stepWeather(dt){
  }
  const tgt=RAIN.on?1:0;
  RAIN.amt+=(tgt-RAIN.amt)*Math.min(1,dt*1.1);
+ if(typeof SND!=='undefined')SND.rain(RAIN.amt,paused);
  // Keep all unlocked soil watered while it rains
  if(RAIN.on){
   plots.forEach(p=>{if(isOn(p)&&p.till&&!p.wet)p.wet=true});
@@ -547,6 +548,7 @@ function harvest(p) {
     S.b[c]++;
     S.h[c]++;
     S.seeds[c] += s;
+    if(typeof SND!=='undefined')SND.harvest();
     burst(p.x*T+T/2,p.y*T+34,'#7dd38a',5,55,48);burst(p.x*T+T/2,p.y*T+42,'#a57d4d',4,45,35);shock(p.x*T+T/2,p.y*T+T/2,56,1.3);
     pop(p.x * T + T / 2, p.y * T + 20, '+1 ' + CROPS[c].n + (s ? ' (+' + s + (s === 1 ? ' seed)' : ' seeds)') : ''), '#7dd38a');
     p.crop = null; p.p = 0; p.wet = false; p.claim = null;
@@ -585,9 +587,9 @@ function useToolAt(tx,ty){
  const k=tx+','+ty;
  if(toolMode==='soil'){
   if(S.fences[k])return;
-  if(!PM.has(k)){ensurePlot(tx,ty);pop(tx*T+T/2,ty*T+30,'Soil placed','#e0c08c')}
+  if(!PM.has(k)){ensurePlot(tx,ty);if(typeof SND!=='undefined')SND.build();pop(tx*T+T/2,ty*T+30,'Soil placed','#e0c08c')}
  }else if(toolMode==='fence'){
-  if(!S.fences[k]){S.fences[k]=1;burst(tx*T+T/2,ty*T+T/2,'#c99c62',4,35,28)}
+  if(!S.fences[k]){S.fences[k]=1;if(typeof SND!=='undefined')SND.build();burst(tx*T+T/2,ty*T+T/2,'#c99c62',4,35,28)}
  }else if(toolMode==='chest'){
   if(!PM.has(k)&&!S.fences[k]&&!chestAt(tx,ty)){
    const cost=chestCost();
@@ -595,6 +597,7 @@ function useToolAt(tx,ty){
    S.coins-=cost;
    const ch={x:tx,y:ty,crop:null,autosell:false,paid:cost,_b:.35};
    S.chests.push(ch);
+   if(typeof SND!=='undefined')SND.build();
    burst(tx*T+T/2,ty*T+T/2,'#ffe27a',6,45,35);
    pop(tx*T+T/2,ty*T+26,'Click chest to assign','#e8c56b');
    saveGame();
@@ -606,8 +609,8 @@ function useToolAt(tx,ty){
 function act(p){if(!p)return;
  if(!p.till){p.till=true;pop(p.x*T+T/2,p.y*T+30,'Soil placed','#e0c08c');return}
  if(!p.crop){const c=S.sel;if(S.seeds[c]>0)S.seeds[c]--;else{pop(p.x*T+T/2,p.y*T+30,'No seeds','#e8c56b');return}
-  p.crop=c;p.p=0;p.wet=false;p.v=null;return}
- if(p.p<1&&!p.wet){p.wet=true;return}
+  p.crop=c;p.p=0;p.wet=false;p.v=null;if(typeof SND!=='undefined')SND.plant();return}
+ if(p.p<1&&!p.wet){p.wet=true;if(typeof SND!=='undefined')SND.water();return}
  if(p.p>=1)harvest(p)}
 function plotAt(e){const pt=canvasPt(e);const p=PM.get(Math.floor(pt.x/T)+','+Math.floor(pt.y/T));return p&&isOn(p)?p:null}
 function tileAt(e){const pt=canvasPt(e);return{tx:Math.floor(pt.x/T),ty:Math.floor(pt.y/T)}}
@@ -655,12 +658,12 @@ function update(dt){
  if(S.coins<minSeed&&seedN===0&&!grow&&bask===0&&!S.helpers.some(h=>h.cs||h.cc)){S.hideBirdT+=dt;if(S.hideBirdT>3&&!S.bird){S.bird={x:-30,y:90,give:true}}}else S.hideBirdT=0;
  if(S.bird){S.bird.x+=220*dt;if(S.bird.give&&S.bird.x>300){S.bird.give=false;S.seeds.wheat+=3;pop(CAM.x+300/CAM.z,CAM.y+100/CAM.z,'Free seeds x3!','#f3c969')}if(S.bird.x>cv.width+40)S.bird=null}
  const gl=GOALS[S.goal];if(gl&&gl.chk(S)){gl.fx(S);S.goal++;ui(true);$('goal').classList.remove('done');void $('goal').offsetWidth;$('goal').classList.add('done')}
- for(const ch of S.chests){if(ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0){const n=S.b[ch.crop],amt=n*CROPS[ch.crop].sell;S.b[ch.crop]=0;S.coins+=amt;pop(ch.x*T+32,ch.y*T+18,'+'+amt+'c','#e8c56b')}}
+ for(const ch of S.chests){if(ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0){const n=S.b[ch.crop],amt=n*CROPS[ch.crop].sell;S.b[ch.crop]=0;S.coins+=amt;if(typeof SND!=='undefined')SND.coin(amt);pop(ch.x*T+32,ch.y*T+18,'+'+amt+'c','#e8c56b')}}
  saveT+=dt;
  if(saveT>=5){saveT=0;saveGame()}
 }
 function loop(t){const dt=Math.min(.1,(t-prev)/1000)*S.speed;prev=t;if(!paused)update(dt);render();ui();requestAnimationFrame(loop)}
-function setPause(v){paused=v;document.getElementById('pause').style.display=v?'flex':'none'}
+function setPause(v){paused=v;document.getElementById('pause').style.display=v?'flex':'none';if(typeof SND!=='undefined')SND.rain(RAIN.amt,v)}
 document.addEventListener('visibilitychange',()=>{if(started)setPause(document.hidden)});
 
 function makeWet(){const c=document.createElement('canvas');c.width=320;c.height=256;const x=c.getContext('2d');x.drawImage(IM.soil,0,0);

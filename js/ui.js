@@ -89,15 +89,15 @@ function sellHelper(i){
  if(ref>0){S.coins+=ref;pop(VX+110,70,'+'+ref+'c','#e8c56b')}
  saveGame();ui(true);
 }
-function sellCrop(c){const n=S.b[c];if(!n)return;const t=n*CROPS[c].sell;S.b[c]=0;S.coins+=t;pop(VX+110,70,'+'+t+'c','#e8c56b');ui(true)}
-function sellAll(){let t=0;for(const c in S.b){t+=S.b[c]*CROPS[c].sell;S.b[c]=0}if(t){S.coins+=t;pop(VX+110,70,'+'+t+'c','#e8c56b')}ui(true)}
+function sellCrop(c){const n=S.b[c];if(!n)return;const t=n*CROPS[c].sell;S.b[c]=0;S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+t+'c','#e8c56b');ui(true)}
+function sellAll(){let t=0;for(const c in S.b){t+=S.b[c]*CROPS[c].sell;S.b[c]=0}if(t){S.coins+=t;if(typeof SND!=='undefined')SND.coin(t);pop(VX+110,70,'+'+t+'c','#e8c56b')}ui(true)}
 function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
  const sg=ALLC.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+S.coins;if(sg===shopSig)return;shopSig=sg;
  $('invs').innerHTML=ALLC.map(c=>{const k=CROPS[c];
   if(S.crops.has(c))return `<div class="srow"><img src="${ASSETS[c+'_seed.png']}"><span><b>${k.n}</b> <span class="dim">· ${S.seeds[c]} seeds · sells ${k.sell}c</span></span><button data-b="${c}" data-n="1" ${S.coins<k.seed?'disabled':''}>+1 · ${k.seed}c</button><button data-b="${c}" data-n="5" ${S.coins<k.seed*5?'disabled':''}>+5 · ${k.seed*5}c</button></div>`;
   return `<div class="srow locked" style="opacity:.78"><img src="${ASSETS[c+'_seed.png']}" style="filter:grayscale(.7) brightness(.8)"><span><b>${k.n}</b> <span class="dim">· locked · sells ${k.sell}c</span></span><button data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock · ${k.u}c</button></div>`}).join('');
  $('invs').querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>{const c=b.dataset.b,n=+b.dataset.n,cost=CROPS[c].seed*n;if(S.coins>=cost){S.coins-=cost;S.seeds[c]+=n;shopSig='';ui(true)}});
- $('invs').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const c=b.dataset.u,k=CROPS[c];if(!S.crops.has(c)&&S.coins>=k.u){S.coins-=k.u;S.crops.add(c);pop(VX+110,70,k.n+' unlocked!','#7dd38a');invSig='';shopSig='';ui(true)}});
+ $('invs').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const c=b.dataset.u,k=CROPS[c];if(!S.crops.has(c)&&S.coins>=k.u){S.coins-=k.u;S.crops.add(c);if(typeof SND!=='undefined')SND.unlock();pop(VX+110,70,k.n+' unlocked!','#7dd38a');invSig='';shopSig='';ui(true)}});
 }
 function openChest(ch){
  activeChest=ch;chestSig='';
@@ -179,3 +179,8 @@ $('btn-delete').onclick = () => {
 syncTitle();
 window.__g={S,plots,GOALS,spawnHelper,act,saveGame,loadGame,deleteSave,CAM,frameFarm,zoomCenter,setTool};
 $('zin').onclick=()=>zoomCenter(1.25);$('zout').onclick=()=>zoomCenter(.8);$('zhome').onclick=()=>frameFarm(false);
+
+const _sndOn='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const _sndOff='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+function syncSndBtn(){const b=$('btn-snd');if(!b||typeof SND==='undefined')return;const m=SND.isMuted();b.innerHTML=m?_sndOff:_sndOn;b.title=m?'Unmute sound':'Mute sound';b.style.opacity=m?'.65':'1';}
+if($('btn-snd')){$('btn-snd').onclick=()=>{if(typeof SND!=='undefined')SND.toggle();syncSndBtn()};syncSndBtn();}
