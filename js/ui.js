@@ -243,10 +243,15 @@ $('btn-continue').onclick = () => {
 $('btn-new').onclick = () => {
   if (hasSave() && !confirm('Start a new game? This will replace your current save.')) return;
   deleteSave();
-  S.tutDone = false;
-  S.tutStep = 0;
-  resetStarterPlots();
-  spawnHelper('planter');
+  resetGameState();
+  activeChest = null;
+  if (toolMode !== 'play') setTool('play');
+  closeModals();
+  buildToggle(false);
+  seedToggle(false);
+  sig = ''; invSig = ''; shopSig = ''; chestSig = '';
+  if (typeof _tutLastKey !== 'undefined') _tutLastKey = '';
+  if (typeof _tutAdvT !== 'undefined' && _tutAdvT) { clearTimeout(_tutAdvT); _tutAdvT = null; }
   saveGame();
   enterGame();
 };
@@ -282,7 +287,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v86';
+const APP_VER = 'mossvile-v87';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

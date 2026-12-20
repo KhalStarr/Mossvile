@@ -154,3 +154,53 @@ function deleteSave() {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem(OLD_KEY);
 }
+
+function resetGameState() {
+    S.coins = 20;
+    S.b = emptyCrops();
+    S.h = emptyCrops();
+    S.crops = new Set(['wheat']);
+    S.jobs = new Set(['planter', 'waterer', 'harvester', 'orchard', 'hauler']);
+    S.plots = 9;
+    S.goal = 0;
+    S.sel = 'wheat';
+    S.helpers = [];
+    S.hired = 0;
+    S.seeds = { ...emptyCrops(), wheat: 6 };
+    S.autobuy = false;
+    S.autosell = false;
+    S.land = 0;
+    S.carts = 1;
+    S.track2 = false;
+    S.groups = new Set(['base']);
+    S.fences = {};
+    S.paths = {};
+    S.benches = [];
+    S.trees = [];
+    S.chests = [{ x: 16, y: 6, crop: 'wheat', autosell: false, autobuy: false, paid: 0, _b: 0 }];
+    S.speed = 1;
+    S.hideBirdT = 0;
+    S.bird = null;
+    S.missingChest = null;
+    S.dev = false;
+    S.devCoins = null;
+    S.tutDone = false;
+    S.tutStep = 0;
+
+    resetStarterPlots();
+    if (typeof PL !== 'undefined' && PL.clear) PL.clear();
+    if (typeof fx !== 'undefined') fx.length = 0;
+    if (typeof pops !== 'undefined') pops.length = 0;
+    if (typeof CARTS !== 'undefined' && Array.isArray(CARTS)) {
+        CARTS.forEach(c => {
+            c.items = [];
+            c.state = 'idle';
+            c.waitT = 0;
+            c.full = false;
+            c._b = 0;
+            c.x = cartParkX(c);
+        });
+    }
+    if (typeof clearLand === 'function') clearLand();
+    if (typeof spawnHelper === 'function') spawnHelper('planter');
+}
