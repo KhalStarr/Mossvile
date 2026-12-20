@@ -86,7 +86,7 @@ function drawGround(){
    g.drawImage(wet?IM.wet:sw,sx+qx,sy+qy,32,32,x*T-32+qx-.75,y*T-32+qy-.75,33.5,33.5)}}
  // Deep forest border shading around the unlocked clearing (keep minecart track corridor bright)
  const r=rectOf(S.land),rx=r[0]*T,ry=r[1]*T,rw=(r[2]-r[0]+1)*T,rh=(r[3]-r[1]+1)*T;
- const trX=trackX()*T,trW=T,trTop=trackStopY()*T;
+ const trX=trackX()*T,trW=T;
  g.fillStyle='rgba(16,28,12,0.52)';
  if(ry>0)g.fillRect(0,0,W*T,ry);
  if(ry+rh<H*T){
@@ -95,7 +95,6 @@ function drawGround(){
  }
  if(rx>0)g.fillRect(0,ry,rx,rh);
  if(rx+rw<W*T){
-  if(trTop>ry)g.fillRect(trX,ry,trW,trTop-ry);
   g.fillRect(trX+trW,ry,W*T-(trX+trW),rh);
  }
  g.imageSmoothingEnabled=CAM.z<.99;
@@ -590,10 +589,12 @@ function stepCart(dt){
 function drawTrack(){
  const tx=trackX(),x=tx*T,sy=trackStopY(),ey=rectOf(S.land)[3]+4;
  if(IM.rail_v){
-  for(let y=sy;y<=ey;y++)g.drawImage(IM.rail_v,x,y*T,T,T);
+  for(let y=sy+1;y<=ey;y++)g.drawImage(IM.rail_v,x,y*T,T,T);
  }
  if(IM.rail_stop){
-  g.drawImage(IM.rail_stop,x,sy*T-6,T,T);
+  g.drawImage(IM.rail_stop,x-4,(sy+1)*T-97,72,97);
+ }else if(IM.rail_v){
+  g.drawImage(IM.rail_v,x,sy*T,T,T);
  }
 }
 function drawCart(){
@@ -601,27 +602,27 @@ function drawCart(){
  const k=CART._b>0?Math.sin(CART._b/.28*Math.PI)*.08:0;
  const wob=CART.state==='out'||CART.state==='in'?Math.sin(NOW*22)*.8:0;
  g.save();g.translate(cx+wob,cy);g.scale(1+k*.5,1-k*.5);
- g.fillStyle='rgba(0,0,0,.28)';
- g.beginPath();g.ellipse(0,-4,28,11,0,0,7);g.fill();
+ g.fillStyle='rgba(0,0,0,.26)';
+ g.beginPath();g.ellipse(0,-4,23,9,0,0,7);g.fill();
  if(IM.minecart){
-  g.drawImage(IM.minecart,-38,-88,76,90);
+  g.drawImage(IM.minecart,-31,-72,62,74);
  }else{
-  g.fillStyle='#6b4426';g.fillRect(-24,-58,48,54);
+  g.fillStyle='#6b4426';g.fillRect(-20,-48,40,44);
  }
- const slots=[[-10,-52],[10,-50],[-8,-36],[10,-34],[0,-43],[-11,-43],[11,-42],[0,-55]];
+ const slots=[[-8,-44],[8,-42],[-7,-31],[8,-29],[0,-37],[-9,-37],[9,-36],[0,-47]];
  const flat=[];
  for(const it of CART.items){for(let i=0;i<it.n&&flat.length<slots.length;i++)flat.push(it.crop)}
  flat.forEach((c,i)=>{
   const im=IM[c+'_item']||IM[c+'_4'];
   if(!im)return;
   const [ox,oy]=slots[i];
-  g.drawImage(im,ox-11,oy-11,22,22);
+  g.drawImage(im,ox-9,oy-9,18,18);
  });
  const n=cartLoadCount();
  if(CART.state==='idle'&&n>0){
   g.font='bold 11px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#000b';
   const lbl=n+'/'+CART.cap;
-  g.strokeText(lbl,0,-74);g.fillStyle='#ffe27a';g.fillText(lbl,0,-74);
+  g.strokeText(lbl,0,-62);g.fillStyle='#ffe27a';g.fillText(lbl,0,-62);
   g.textAlign='left';
  }
  g.restore();
