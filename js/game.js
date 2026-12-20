@@ -624,20 +624,9 @@ function stepCart(dt,c=CART){
 function stepCarts(dt){activeCarts().forEach(c=>stepCart(dt,c))}
 function drawTrackAt(c){
  const r=rectOf(S.land),ty=trackYOf(c),y=ty*T;
- const x0=(r[0]-4)*T,x1=(r[2]+5)*T,tileW=51;
+ const x0=(r[0]-8)*T,x1=(r[2]+9)*T,tileW=51;
  if(IM.rail_h){
   for(let x=x0;x<x1;x+=tileW)g.drawImage(IM.rail_h,x,y+8,tileW,48);
- }
- if(IM.rail_stop_h){
-  if(c.side==='bot'){
-   g.save();
-   g.translate((r[2]+1)*T+38,y+3);
-   g.scale(-1,1);
-   g.drawImage(IM.rail_stop_h,0,0,78,58);
-   g.restore();
-  }else{
-   g.drawImage(IM.rail_stop_h,r[0]*T-38,y+3,78,58);
-  }
  }
 }
 function drawTrack(){activeCarts().forEach(drawTrackAt)}
@@ -647,28 +636,31 @@ function drawCart(c=CART){
  const wob=c.state==='out'||c.state==='in'?Math.sin(NOW*24)*.9:0;
  g.save();g.translate(cx,cy+wob);g.scale(1+k*.4,1-k*.4);
  g.fillStyle='rgba(0,0,0,.24)';
- g.beginPath();g.ellipse(0,18,30,7,0,0,7);g.fill();
- // Render loaded crops peeking snugly above the back rim inside the cart
- const slots=[[-18,-17],[-6,-19],[6,-18],[18,-16],[-12,-23],[0,-24],[12,-23],[0,-16]];
+ g.beginPath();g.ellipse(0,22,29,7,0,0,7);g.fill();
+ if(IM.minecart_h){
+  g.drawImage(IM.minecart_h,-38,-44,76,69);
+ }else{
+  g.fillStyle='#6b4426';g.fillRect(-26,-20,52,32);
+ }
+ // Render loaded crops nestled cleanly inside the open wooden basin of the real cart
+ const slots=[[-15,-22],[-5,-25],[5,-24],[15,-21],[-10,-16],[0,-18],[10,-16],[0,-28]];
  const flat=[];
  for(const it of c.items){for(let i=0;i<it.n&&flat.length<slots.length;i++)flat.push(it.crop)}
+ g.save();
+ g.beginPath();g.rect(-26,-38,52,27);g.clip();
  flat.forEach((cr,i)=>{
   const im=IM[cr+'_item']||IM[cr+'_4'];
   if(!im)return;
   const [ox,oy]=slots[i];
   g.drawImage(im,ox-9,oy-9,18,18);
  });
- if(IM.minecart_h){
-  g.drawImage(IM.minecart_h,-38,-32,76,54);
- }else{
-  g.fillStyle='#6b4426';g.fillRect(-26,-20,52,32);
- }
+ g.restore();
  const n=cartLoadCount(c);
  if(c.state==='idle'&&n>0){
   const lbl=n+'/'+c.cap;
   g.font='600 10px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif';
   g.textAlign='center';g.textBaseline='middle';
-  const tw=g.measureText(lbl).width,pw=Math.max(30,tw+10),ph=15,py=-40;
+  const tw=g.measureText(lbl).width,pw=Math.max(30,tw+10),ph=15,py=-52;
   g.fillStyle='rgba(22,18,14,0.88)';
   g.beginPath();g.roundRect(-pw/2,py-ph/2,pw,ph,7);g.fill();
   g.strokeStyle='rgba(232,197,107,0.72)';g.lineWidth=1;g.stroke();
