@@ -84,13 +84,20 @@ function drawGround(){
   const cells=[[x-1,y-1],[x,y-1],[x-1,y],[x,y]];
   for(let q=0;q<4;q++){const c=cells[q],wet=wetAt(c[0],c[1]),qx=(q&1)*32,qy=(q>>1)*32;
    g.drawImage(wet?IM.wet:sw,sx+qx,sy+qy,32,32,x*T-32+qx-.75,y*T-32+qy-.75,33.5,33.5)}}
- // Deep forest border shading around the unlocked clearing
+ // Deep forest border shading around the unlocked clearing (keep minecart track corridor bright)
  const r=rectOf(S.land),rx=r[0]*T,ry=r[1]*T,rw=(r[2]-r[0]+1)*T,rh=(r[3]-r[1]+1)*T;
+ const trX=trackX()*T,trW=T,trTop=trackStopY()*T;
  g.fillStyle='rgba(16,28,12,0.52)';
  if(ry>0)g.fillRect(0,0,W*T,ry);
- if(ry+rh<H*T)g.fillRect(0,ry+rh,W*T,H*T-(ry+rh));
+ if(ry+rh<H*T){
+  g.fillRect(0,ry+rh,trX,H*T-(ry+rh));
+  g.fillRect(trX+trW,ry+rh,W*T-(trX+trW),H*T-(ry+rh));
+ }
  if(rx>0)g.fillRect(0,ry,rx,rh);
- if(rx+rw<W*T)g.fillRect(rx+rw,ry,W*T-(rx+rw),rh);
+ if(rx+rw<W*T){
+  if(trTop>ry)g.fillRect(trX,ry,trW,trTop-ry);
+  g.fillRect(trX+trW,ry,W*T-(trX+trW),rh);
+ }
  g.imageSmoothingEnabled=CAM.z<.99;
 }
 function drawYard(){}
@@ -582,8 +589,6 @@ function stepCart(dt){
 }
 function drawTrack(){
  const tx=trackX(),x=tx*T,sy=trackStopY(),ey=rectOf(S.land)[3]+4;
- g.fillStyle='rgba(74,94,40,.58)';
- g.fillRect(x-6,(sy-0.4)*T,T+12,(ey-sy+1)*T);
  if(IM.rail_v){
   for(let y=sy;y<=ey;y++)g.drawImage(IM.rail_v,x,y*T,T,T);
  }
