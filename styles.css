@@ -116,6 +116,7 @@ button.danger-ghost:hover:not(:disabled){background:rgba(224,108,98,.12);color:v
 .rdot.planter{background:#7dd38a}
 .rdot.waterer{background:#63b3ed}
 .rdot.harvester{background:#e8c56b}
+.rdot.hauler{background:#d98855}
 #seedbtn img{width:18px;height:18px;image-rendering:pixelated}
 #seedbtn img[src=""]{display:none}
 #seedcnt{color:var(--gold);font-size:12px}
@@ -561,7 +562,7 @@ html,body,canvas,button,#stage,#wrap,#hud,#hud-r,#tools,#camctl,.pill,.tool-btn,
 .h-sec-head .m-sub{margin:0}
 .h-summary{font-size:11px;font-variant-numeric:tabular-nums}
 .hire-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:6px;
 }
 .hire-card{
   display:flex;flex-direction:column;gap:6px;
