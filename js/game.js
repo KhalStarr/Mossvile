@@ -21,8 +21,8 @@ const CROPS={
 const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
 // Locked chest sits at top center (16, 6); unlocked land grows left, right, and downward
 const CX=16,TOP_Y=6;
-const AREA_SIZES=[[8,7],[10,9],[12,11],[14,13],[16,15],[18,17],[22,19],[26,21],[30,22]];
-const LAND_COST=[60,150,350,800,1800,4000,9000,20000];
+const AREA_SIZES=[[8,7],[10,9],[12,11]];
+const LAND_COST=[60,150];
 const rectOf=i=>{const [w,h]=AREA_SIZES[Math.min(i,AREA_SIZES.length-1)],x0=CX-Math.floor(w/2);return [x0,TOP_Y,x0+w-1,TOP_Y+h-1]};
 const inR=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
 const unlocked=(x,y)=>inR(x,y,rectOf(S.land));
