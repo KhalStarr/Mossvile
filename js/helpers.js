@@ -171,6 +171,18 @@ function finishTask(h,tk){
   }
  }
 }
+function benchSeatOf(b){const cx=b.x*T+T/2,by=b.y*T+T-6;if(b.dir==='N')return{x:cx,y:by-14};if(b.dir==='E')return{x:cx+4,y:by-13};if(b.dir==='W')return{x:cx-4,y:by-13};return{x:cx,y:by-11}}
+function findOpenBench(h){
+ if(!S.benches||!S.benches.length)return null;
+ let best=null,bd=1e9;
+ for(const b of S.benches){
+  if(!unlocked(b.x,b.y))continue;
+  if(S.helpers.some(o=>o!==h&&o.bench===b))continue;
+  const d=dist(h.x,h.y,benchSeatOf(b));
+  if(d<bd){bd=d;best=b}
+ }
+ return best;
+}
 function pickWanderPt(h){
  const fr=rectOf(S.land);
  for(let i=0;i<8;i++){
@@ -202,8 +214,26 @@ function idleLabel(h){
 function stepHelper(h,dt){
  if(h.dropT>0)h.dropT=Math.max(0,h.dropT-dt);
  if(h.state==='held'){h.label='Wheee!';return}
+ if(h.state==='to_bench'){
+  if(!h.bench||!S.benches.includes(h.bench)){h.bench=null;h.state='idle';return}
+  if(h.on){h.t+=dt;if(h.t>=.35){h.t=0;const tk=farmerThink(h);if(tk){h.bench=null;h.task=tk;if(tk.p)tk.p.claim=h;h.state='move';h.label=LBL[tk.t][0];return}}}
+  const sp2=benchSeatOf(h.bench),dx=sp2.x-h.x,dy=sp2.y-h.y,d=Math.hypot(dx,dy);
+  if(d<4){h.x=sp2.x;h.y=sp2.y;h.dir=h.bench.dir||'S';h.state='sit';h.sitT=8+Math.random()*12;h.label='Resting on bench';return}
+  const sp=Math.round(hSpeed(h)*.6)*dt;h.x+=dx/d*Math.min(sp,d);h.y+=dy/d*Math.min(sp,d);h.anim+=dt*.8;
+  h.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'E':'W'):(dy>0?'S':'N');return;
+ }
+ if(h.state==='sit'){
+  if(!h.bench||!S.benches.includes(h.bench)){h.bench=null;h.state='idle';return}
+  const sp2=benchSeatOf(h.bench);h.x=sp2.x;h.y=sp2.y;h.dir=h.bench.dir||'S';
+  if(!h.on){h.label='Resting on bench';return}
+  h.t+=dt;
+  if(h.t>=.35){h.t=0;const tk=farmerThink(h);if(tk){h.bench=null;h.task=tk;if(tk.p)tk.p.claim=h;h.state='move';h.label=LBL[tk.t][0];return}}
+  h.sitT=(h.sitT??8)-dt;
+  if(h.sitT<=0){h.bench=null;h.state='idle';h.wt=2+Math.random()*3;h.wpt=pickWanderPt(h)}
+  return;
+ }
  if(h.state==='idle'){
-  if(!h.on){h.label='Resting';h.wpt=null;return}
+  if(!h.on){const b=findOpenBench(h);if(b){h.bench=b;h.wpt=null;h.state='to_bench';h.label='Going to rest';return}h.label='Resting';h.wpt=null;return}
   h.t+=dt;
   if(h.t>=.35){
    h.t=0;
@@ -218,7 +248,7 @@ function stepHelper(h,dt){
    h.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'E':'W'):(dy>0?'S':'N');
   }else{
    h.wt=(h.wt??(1+Math.random()*2))-dt;
-   if(h.wt<=0)h.wpt=pickWanderPt(h);
+   if(h.wt<=0){const b=findOpenBench(h);if(b&&Math.random()<.65){h.bench=b;h.state='to_bench';h.label='Going to rest';return}h.wpt=pickWanderPt(h);}
   }
   return;
  }

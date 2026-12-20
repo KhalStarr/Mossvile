@@ -16,6 +16,7 @@ function saveGame() {
         groups: [...S.groups],   // Set -> Array
         fences: S.fences,        // { 'x,y': 1 }
         paths: S.paths,          // { 'x,y': 'dirt' | 'cobble' }
+        benches: (S.benches || []).map(b => ({ x: b.x, y: b.y, dir: b.dir || 'S' })),
         chests: S.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop || null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0 })),
         goal: S.goal,
         sel: S.sel,
@@ -68,6 +69,9 @@ function loadGame() {
     const layoutV2 = data.layout === 2;
     S.fences = layoutV2 && data.fences && typeof data.fences === 'object' ? { ...data.fences } : {};
     S.paths = layoutV2 && data.paths && typeof data.paths === 'object' ? { ...data.paths } : {};
+    S.benches = layoutV2 && Array.isArray(data.benches)
+        ? data.benches.filter(b => b && typeof b.x === 'number' && typeof b.y === 'number').map(b => ({ x: b.x, y: b.y, dir: ['N','S','E','W'].includes(b.dir) ? b.dir : 'S' }))
+        : [];
     S.chests = Array.isArray(data.chests) && data.chests.length
         ? data.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop && validCrop(c.crop) ? c.crop : null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0, _b: 0 }))
         : [{ x: 16, y: 6, crop: 'wheat', autosell: false, autobuy: false, paid: 0, _b: 0 }];
