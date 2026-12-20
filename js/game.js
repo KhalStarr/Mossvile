@@ -294,7 +294,8 @@ function dayTint(){return {r:255,g:255,b:255,a:0,night:0}}
 function startRain(dur){
  RAIN.on=true;
  RAIN.dur=dur||(18+Math.random()*10);
- pop(STORE.x,STORE.y-46,'Rain shower','#9ad4ff');
+ plots.forEach(p=>{if(isOn(p)&&p.till&&!p.wet){p.wet=true;if(p.crop)burst(p.x*T+T/2,p.y*T+28,'#8ecbff',3,24,18)}});
+ pop(STORE.x,STORE.y-46,'Rain shower! +25% growth','#9ad4ff');
 }
 function stepWeather(dt){
  if(!RAIN.on){
@@ -306,18 +307,9 @@ function stepWeather(dt){
  }
  const tgt=RAIN.on?1:0;
  RAIN.amt+=(tgt-RAIN.amt)*Math.min(1,dt*1.1);
- // Gently water dry crops while it rains
- if(RAIN.on&&RAIN.amt>.35){
-  RAIN.waterT+=dt;
-  if(RAIN.waterT>=.55){
-   RAIN.waterT=0;
-   const dry=plots.filter(p=>isOn(p)&&p.till&&p.crop&&p.p<1&&!p.wet);
-   if(dry.length){
-    const pick=dry[Math.floor(Math.random()*dry.length)];
-    pick.wet=true;
-    burst(pick.x*T+T/2,pick.y*T+28,'#8ecbff',4,28,20);
-   }
-  }
+ // Keep all unlocked soil watered while it rains
+ if(RAIN.on){
+  plots.forEach(p=>{if(isOn(p)&&p.till&&!p.wet)p.wet=true});
  }
  // Spawn tiny ground splash ripples during rain
  if(RAIN.amt>.12&&Math.random()<RAIN.amt*dt*28){
@@ -649,7 +641,8 @@ function keyPan(dt){let dx=0,dy=0;if(KEYS.a||KEYS.arrowleft)dx--;if(KEYS.d||KEYS
 let started=false,paused=true,prev=0,NOW=0,saveT=0;
 function update(dt){
  stepWeather(dt);
- plots.forEach(p=>{if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt/CROPS[p.crop].t)}});
+ const rainBoost=RAIN.on?1.25:1;
+ plots.forEach(p=>{if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt*rainBoost/CROPS[p.crop].t)}});
  S.helpers.forEach(h=>stepHelper(h,dt));
  // safety net: broke bird
  const grow=plots.filter(isOn).some(p=>p.crop),bask=Object.values(S.b).reduce((a,b)=>a+b,0);
