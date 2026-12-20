@@ -148,20 +148,6 @@ const SND = (() => {
       tone(340 * p, 610 * p, 0.11, 0.1, 'sine');
       noiseBurst(1600 * p, 1.1, 0.12, 0.09, 'bandpass');
     },
-    rustle(soft) {
-      if (!ok(soft ? 'brush' : 'rustle', soft ? 0.2 : 0.22)) return;
-      const p = 0.88 + Math.random() * 0.24;
-      if (soft) {
-        noiseBurst(1200 * p, 1.0, 0.12, 0.11, 'bandpass');
-        noiseBurst(2600 * p, 0.8, 0.09, 0.07, 'highpass');
-      } else {
-        // Audible cozy double bush-shake (shk-shk)
-        noiseBurst(950 * p, 0.9, 0.13, 0.22, 'bandpass', 0);
-        noiseBurst(2200 * p, 0.7, 0.11, 0.14, 'highpass', 0);
-        noiseBurst(1300 * p, 1.0, 0.12, 0.18, 'bandpass', 0.095);
-        noiseBurst(2600 * p, 0.7, 0.10, 0.11, 'highpass', 0.095);
-      }
-    },
     harvest() {
       if (!ok('harvest', 0.085)) return;
       const p = 0.92 + Math.random() * 0.16;
