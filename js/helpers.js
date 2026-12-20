@@ -3,7 +3,7 @@ const plotPt=p=>({x:p.x*T+T/2,y:p.y*T+T-6});
 const NAMES=['Daisy','Fern','Basil','Poppy','Clover','Willow','Juniper','Ivy','Rowan','Sage','Hazel','Briar'];
 const hLvl=h=>1+(h.spd||0)+(h.cap||0);
 const hSpeed=h=>72+(h.spd||0)*18;
-const hCap=h=>7;
+const hCap=h=>h&&h.job==='planter'?5:7;
 const hWork=h=>1+(h.job==='waterer'?(h.cap||0)*.25:(h.spd||0)*.10);
 const hSpdCost=h=>Math.round(25*Math.pow(1.65,h.spd||0));
 const hCapCost=h=>Math.round(30*Math.pow(1.65,h.cap||0));
@@ -105,9 +105,7 @@ function finishTask(h,tk){
  else if(tk.t==='fetch'){
   const c=tk.crop&&chestFor(tk.crop)?tk.crop:pickSeed(true);
   if(c){
-   const types=Object.keys(CROPS).filter(k=>(S.seeds[k]||0)>0).length||1;
-   const share=types>1?Math.max(1,Math.ceil((tk.need||1)/types)):(tk.need||1);
-   const n=Math.min(hCap(h),share);
+   const n=Math.min(hCap(h),Math.max(1,tk.need||hCap(h)));
    let have=Math.min(n,S.seeds[c]);
    S.seeds[c]-=have;
    while(have<n&&S.autobuy&&S.coins>=CROPS[c].seed){S.coins-=CROPS[c].seed;have++}
