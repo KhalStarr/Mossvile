@@ -15,7 +15,7 @@ function setTool(t){
   document.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===toolMode));
   const bb=$('btn-build'),bp=$('build-pop');
   if(bb){
-    const lbl={soil:'Build · Soil',chest:'Build · Chest',erase:'Build · Erase'};
+    const lbl={soil:'Build · Soil',dirt:'Build · Dirt',cobble:'Build · Cobble',chest:'Build · Chest',erase:'Build · Erase'};
     bb.textContent=lbl[toolMode]||'Build';
     bb.classList.toggle('open',toolMode!=='play'||(bp&&bp.classList.contains('open')));
   }
@@ -27,8 +27,10 @@ function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  const ripeMiss=P.find(p=>p.crop&&p.p>=1&&!chestFor(p.crop));
  const miss=carryMiss?carryMiss.cc.crop:(S.missingChest&&!chestFor(S.missingChest)?S.missingChest:(ripeMiss?ripeMiss.crop:null));
  if(toolMode==='soil')t='Click or drag unlocked grass to place soil';
+ else if(toolMode==='dirt')t='Click or drag to paint dirt paths';
+ else if(toolMode==='cobble')t='Click or drag to paint cobblestone paths';
  else if(toolMode==='chest')t='Click unlocked grass to place a chest ('+chestCost()+'c) — click it to assign a crop';
- else if(toolMode==='erase')t='Click to remove chests or soil';
+ else if(toolMode==='erase')t='Click or drag to remove chests, soil, or paths';
  else if(miss)t='Need a '+CROPS[miss].n+' chest! Place one & assign it';
  else if(f)t=S.chests.some(ch=>ch.crop&&ch.autobuy)?'Out of coins — sell some crops':'Out of seeds — click Seeds to buy more';
  el.style.display=t?'block':'none';if(el.textContent!==t)el.textContent=t}

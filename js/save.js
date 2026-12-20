@@ -15,6 +15,7 @@ function saveGame() {
         jobs: [...S.jobs],       // Set -> Array
         groups: [...S.groups],   // Set -> Array
         fences: S.fences,        // { 'x,y': 1 }
+        paths: S.paths,          // { 'x,y': 'dirt' | 'cobble' }
         chests: S.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop || null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0 })),
         goal: S.goal,
         sel: S.sel,
@@ -66,6 +67,7 @@ function loadGame() {
 
     const layoutV2 = data.layout === 2;
     S.fences = layoutV2 && data.fences && typeof data.fences === 'object' ? { ...data.fences } : {};
+    S.paths = layoutV2 && data.paths && typeof data.paths === 'object' ? { ...data.paths } : {};
     S.chests = Array.isArray(data.chests) && data.chests.length
         ? data.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop && validCrop(c.crop) ? c.crop : null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0, _b: 0 }))
         : [{ x: 16, y: 6, crop: 'wheat', autosell: false, autobuy: false, paid: 0, _b: 0 }];

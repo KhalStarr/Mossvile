@@ -41,7 +41,7 @@ const GOALS=[
  {txt:'Harvest 30 beetroot',chk:s=>s.h.beetroot>=30,prog:s=>[Math.min(s.h.beetroot,30),30],un:'Master Farmer title',fx:()=>{}},
 ];
 const HELP={planter:{n:'Planter',base:60,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:85,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:120,img:'harvester',col:'#e8c56b'},hauler:{n:'Hauler',base:95,img:'hauler',col:'#d98855'}};
-const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,track2:false,groups:new Set(['base']),fences:{},chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null};
+const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,track2:false,groups:new Set(['base']),fences:{},paths:{},chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null};
 const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
@@ -62,9 +62,11 @@ function ensurePlot(tx,ty){
 }
 const IM={};const names=[];
 for(const c in CROPS){names.push([c+'_seed',c+'_seed.png'],[c+'_item',c+'_item.png']);for(let i=1;i<=4;i++)names.push([c+'_'+i,c+'_'+i+'.png']);}
-names.push(['oak1','oak1.png'],['oak2','oak2.png'],['soil','soil_wang.png'],['fence_h','fence_h.png'],['fence_v','fence_v.png'],['planter','mossling_planter.png'],['waterer','mossling_waterer.png'],['harvester','mossling_harvester.png'],['hauler','mossling_hauler.png'],['flower','flower_grass.png'],['chest','chest.png'],['rail_v','rail_v.png'],['rail_stop','rail_stop.png'],['minecart','minecart.png']);
+names.push(['oak1','oak1.png'],['oak2','oak2.png'],['soil','soil_wang.png'],['fence_h','fence_h.png'],['fence_v','fence_v.png'],['planter','mossling_planter.png'],['waterer','mossling_waterer.png'],['harvester','mossling_harvester.png'],['hauler','mossling_hauler.png'],['flower','flower_grass.png'],['chest','chest.png'],['rail_v','rail_v.png'],['rail_stop','rail_stop.png'],['minecart','minecart.png'],['dirt_path','dirt_path_overlay.png'],['cobble_path','cobble_path_overlay.png']);
 addEventListener('load',()=>{Promise.all(names.map(([k,f])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=r;i.src=ASSETS[f]}))).then(start)});
 const MT={0:15,1:9,2:8,3:1,4:4,5:5,6:13,7:0,8:3,9:14,10:7,11:2,12:11,13:10,14:12,15:16};
+const PMT={1:12,2:10,3:11,4:2,5:7,6:14,7:3,8:0,9:13,10:5,11:4,12:1,13:8,14:9,15:6};
+const pathAt=(x,y,k)=>unlocked(x,y)&&S.paths[x+','+y]===k?1:0;
 const soilAt=(x,y)=>{const p=PM.get(x+','+y);return p&&isOn(p)&&p.till?1:0};
 const wetAt=(x,y)=>{const p=PM.get(x+','+y);return !!(p&&isOn(p)&&p.till&&p.wet)};
 const deco=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=Math.sin(x*91.7+y*37.3)*1e4;if(r-Math.floor(r)<.07&&!(x>=CX-2&&x<=CX+2&&y>=TOP_Y&&y<=TOP_Y+4))deco.push([x,y])}
@@ -78,6 +80,13 @@ function drawGround(){
  for(const [x,y] of deco){if(x<x0||x>x1||y<y0||y>y1)continue;g.drawImage(IM.flower,x*T,y*T)}
  drawTufts(vr);drawYard();
  g.imageSmoothingEnabled=false;
+ // Auto-tiled paths (dirt under cobble, both under tilled soil)
+ for(const [pk,pim] of [['dirt',IM.dirt_path],['cobble',IM.cobble_path]]){
+  if(!pim)continue;
+  for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
+   const m=pathAt(x-1,y-1,pk)|pathAt(x,y-1,pk)<<1|pathAt(x-1,y,pk)<<2|pathAt(x,y,pk)<<3;
+   if(!m)continue;const [px,py]=tile(PMT[m]);
+   g.drawImage(pim,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);}}
  // Tilled soil
  for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
   const m=soilAt(x-1,y-1)|soilAt(x,y-1)<<1|soilAt(x-1,y)<<2|soilAt(x,y)<<3;
@@ -123,6 +132,10 @@ function drawPlots(){
   const blocked=!!S.fences[tx+','+ty];
   g.fillStyle=blocked?'rgba(224,108,98,.2)':'rgba(125,211,138,.22)';g.fillRect(cx+4,cy+4,T-8,T-8);
   g.strokeStyle=blocked?'rgba(224,108,98,.7)':'rgba(125,211,138,.75)';g.lineWidth=2;g.strokeRect(cx+4,cy+4,T-8,T-8);
+ }else if(toolMode==='dirt'||toolMode==='cobble'){
+  const col=toolMode==='dirt'?'196,154,102':'188,184,178';
+  g.fillStyle=`rgba(${col},.28)`;g.fillRect(cx+4,cy+4,T-8,T-8);
+  g.strokeStyle=`rgba(${col},.85)`;g.lineWidth=2;g.strokeRect(cx+4,cy+4,T-8,T-8);
  }else if(toolMode==='fence'){
   g.save();g.globalAlpha=.72;drawFenceTile(tx,ty,true);g.restore();
  }else if(toolMode==='chest'){
@@ -715,6 +728,7 @@ function eraseAt(tx,ty){
  if(S.fences[k]){delete S.fences[k];pop(tx*T+T/2,ty*T+30,'Fence removed','#e8c56b');return}
  const p=PM.get(k);
  if(p){clearPlot(p);return}
+ if(S.paths[k]){delete S.paths[k];pop(tx*T+T/2,ty*T+30,'Path removed','#e8c56b');saveGame();return}
 }
 function useToolAt(tx,ty){
  if(!canBuildAt(tx,ty))return;
@@ -722,6 +736,8 @@ function useToolAt(tx,ty){
  if(toolMode==='soil'){
   if(S.fences[k])return;
   if(!PM.has(k)){ensurePlot(tx,ty);if(typeof SND!=='undefined')SND.build();pop(tx*T+T/2,ty*T+30,'Soil placed','#e0c08c')}
+ }else if(toolMode==='dirt'||toolMode==='cobble'){
+  if(S.paths[k]!==toolMode){S.paths[k]=toolMode;if(typeof SND!=='undefined')SND.build();burst(tx*T+T/2,ty*T+T/2,toolMode==='dirt'?'#c49a66':'#b8b0a8',4,32,22);saveGame()}
  }else if(toolMode==='fence'){
   if(!S.fences[k]){S.fences[k]=1;if(typeof SND!=='undefined')SND.build();burst(tx*T+T/2,ty*T+T/2,'#c99c62',4,35,28)}
  }else if(toolMode==='chest'){
