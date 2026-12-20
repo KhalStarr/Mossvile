@@ -609,7 +609,8 @@ const TRAIN_GAP=82;
 const trackYOf=()=>rectOf(S.land)[3]+1;
 const cartCount=()=>Math.max(1,Math.min(MAX_CARTS,S.carts||1));
 const cartParkX=c=>{
- const n=cartCount(),lead=rectOf(S.land)[0]*T+96+(n-1)*TRAIN_GAP;
+ const r=rectOf(S.land),n=cartCount(),cx=(r[0]+r[2]+1)*T/2;
+ const lead=cx+(n-1)*TRAIN_GAP/2;
  return lead-(c&&c.idx||0)*TRAIN_GAP;
 };
 const cartOffX=()=>(rectOf(S.land)[2]+6)*T+48;
