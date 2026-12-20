@@ -5,18 +5,18 @@ const CAM={x:0,y:0,z:1,tx:0,ty:0,tz:1,follow:false},MINZ=.35,MAXZ=2.2;
 function setView(){const port=innerWidth<600||innerWidth<innerHeight*.9,vw=port?7:12;if(vw!==VW||!cv.dataset.set){VW=vw;VX=0;cv.width=VW*T;cv.dataset.set=1;if(GAME_READY)frameFarm(true)}g.imageSmoothingEnabled=false}
 setView();
 const CROPS={
- wheat:{n:'Wheat',t:25,seed:2,sell:4,u:0},
- carrot:{n:'Carrot',t:45,seed:5,sell:8,u:60},
- tomato:{n:'Tomato',t:75,seed:10,sell:16,u:200},
- potato:{n:'Potato',t:120,seed:18,sell:28,u:550},
- corn:{n:'Corn',t:180,seed:30,sell:46,u:1400},
- onion:{n:'Onion',t:240,seed:45,sell:70,u:3200},
- beetroot:{n:'Beetroot',t:330,seed:68,sell:105,u:7000},
- cucumber:{n:'Cucumber',t:420,seed:98,sell:152,u:14500},
- greenbean:{n:'Green Beans',t:540,seed:140,sell:220,u:28000},
- cabbage:{n:'Cabbage',t:720,seed:200,sell:320,u:52000},
- sweetpotato:{n:'Sweet Potato',t:960,seed:285,sell:465,u:95000},
- pumpkin:{n:'Pumpkin',t:1320,seed:400,sell:680,u:175000}
+ wheat:{n:'Wheat',t:12,seed:2,sell:4,u:0},
+ carrot:{n:'Carrot',t:22,seed:5,sell:8,u:60},
+ tomato:{n:'Tomato',t:35,seed:10,sell:16,u:200},
+ potato:{n:'Potato',t:55,seed:18,sell:28,u:550},
+ corn:{n:'Corn',t:80,seed:30,sell:46,u:1400},
+ onion:{n:'Onion',t:110,seed:45,sell:70,u:3200},
+ beetroot:{n:'Beetroot',t:145,seed:68,sell:105,u:7000},
+ cucumber:{n:'Cucumber',t:185,seed:98,sell:152,u:14500},
+ greenbean:{n:'Green Beans',t:235,seed:140,sell:220,u:28000},
+ cabbage:{n:'Cabbage',t:300,seed:200,sell:320,u:52000},
+ sweetpotato:{n:'Sweet Potato',t:380,seed:285,sell:465,u:95000},
+ pumpkin:{n:'Pumpkin',t:480,seed:400,sell:680,u:175000}
 };
 const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
 // Locked chest sits at top center (16, 6); unlocked land grows left, right, and downward
