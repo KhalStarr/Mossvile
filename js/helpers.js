@@ -163,8 +163,8 @@ function finishTask(h,tk){
   const load=Math.min(h.cc.n,room);
   if(load>0){
    addToCart(c,h.cc.crop,load);
-   pop(trackXOf(c)*T+T/2,c.y-58,'+'+load+' '+CROPS[h.cc.crop].n,'#ffe27a');
-   burst(trackXOf(c)*T+T/2,c.y-42,'#ffe27a',6,45,35);
+   pop(c.x,trackYOf(c)*T-24,'+'+load+' '+CROPS[h.cc.crop].n,'#ffe27a');
+   burst(c.x,trackYOf(c)*T-8,'#ffe27a',6,45,35);
    if(typeof SND!=='undefined')SND.build();
    h.cc.n-=load;
    if(h.cc.n<=0)h.cc=null;

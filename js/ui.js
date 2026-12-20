@@ -100,7 +100,7 @@ document.addEventListener('pointerdown',e=>{
 addEventListener('keydown',e=>{const i=+e.key-1;const l=ownedSeeds();if(l[i]){S.sel=l[i];ui(true)}});
 
 function buyLand(){const L=LAND[S.land];if(!L||S.coins<L.cost)return;S.coins-=L.cost;S.land++;S.groups.add(L.g);clearLand();frameFarm(false);pop(STORE.x,STORE.y+80,'Land expanded!','#7dd38a');saveGame();ui(true)}
-function buyTrack2(){if(S.track2||S.coins<CART2_COST)return;S.coins-=CART2_COST;S.track2=true;CARTS[1].y=cartParkY();CARTS[1].state='idle';CARTS[1].items=[];CARTS[1].waitT=0;clearLand();frameFarm(false);if(typeof SND!=='undefined')SND.unlock();pop(trackXOf(CARTS[1])*T+T/2,cartParkY()-54,'2nd Minecart Track!','#7dd38a');saveGame();ui(true)}
+function buyTrack2(){if(S.track2||S.coins<CART2_COST)return;S.coins-=CART2_COST;S.track2=true;CARTS[1].x=cartParkX(CARTS[1]);CARTS[1].state='idle';CARTS[1].items=[];CARTS[1].waitT=0;clearLand();frameFarm(false);if(typeof SND!=='undefined')SND.unlock();pop(CARTS[1].x,trackYOf(CARTS[1])*T-24,'2nd Minecart Track!','#7dd38a');saveGame();ui(true)}
 const _ob=$('optbuy');if(_ob)_ob.onchange=e=>S.autobuy=e.target.checked;
 const ALLC=Object.keys(CROPS);let invSig='',shopSig='',chestSig='',activeChest=null;
 function sellHelper(i){
@@ -227,7 +227,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v60';
+const APP_VER = 'mossvile-v61';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

@@ -129,7 +129,7 @@ function loadGame() {
             c.items = arr.filter(it => it && validCrop(it.crop) && it.n > 0).map(it => ({ crop: it.crop, n: it.n }));
             c.state = 'idle';
             c.waitT = 0;
-            c.y = cartParkY();
+            c.x = cartParkX(c);
         });
     }
     if (S.land > 0) clearLand();

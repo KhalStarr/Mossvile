@@ -32,12 +32,12 @@ const isOn=p=>unlocked(p.x,p.y);
 const cleared=()=>rectOf(S.land);
 const inRect=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
 const GOALS=[
- {txt:'Harvest 6 wheat',chk:s=>s.h.wheat>=6,prog:s=>[Math.min(s.h.wheat,6),6],un:'Carrot seeds',fx:s=>s.crops.add('carrot')},
- {txt:'Harvest 8 carrots',chk:s=>s.h.carrot>=8,prog:s=>[Math.min(s.h.carrot,8),8],un:'Tomato seeds',fx:s=>s.crops.add('tomato')},
- {txt:'Harvest 10 tomatoes',chk:s=>s.h.tomato>=10,prog:s=>[Math.min(s.h.tomato,10),10],un:'Potato seeds',fx:s=>s.crops.add('potato')},
- {txt:'Harvest 15 potatoes',chk:s=>s.h.potato>=15,prog:s=>[Math.min(s.h.potato,15),15],un:'Corn seeds',fx:s=>s.crops.add('corn')},
- {txt:'Harvest 20 corn',chk:s=>s.h.corn>=20,prog:s=>[Math.min(s.h.corn,20),20],un:'Onion seeds',fx:s=>s.crops.add('onion')},
- {txt:'Harvest 25 onions',chk:s=>s.h.onion>=25,prog:s=>[Math.min(s.h.onion,25),25],un:'Beetroot seeds',fx:s=>s.crops.add('beetroot')},
+ {txt:'Harvest 6 wheat',chk:s=>s.h.wheat>=6,prog:s=>[Math.min(s.h.wheat,6),6],un:'Carrot seeds',fx:()=>{}},
+ {txt:'Harvest 8 carrots',chk:s=>s.h.carrot>=8,prog:s=>[Math.min(s.h.carrot,8),8],un:'Tomato seeds',fx:()=>{}},
+ {txt:'Harvest 10 tomatoes',chk:s=>s.h.tomato>=10,prog:s=>[Math.min(s.h.tomato,10),10],un:'Potato seeds',fx:()=>{}},
+ {txt:'Harvest 15 potatoes',chk:s=>s.h.potato>=15,prog:s=>[Math.min(s.h.potato,15),15],un:'Corn seeds',fx:()=>{}},
+ {txt:'Harvest 20 corn',chk:s=>s.h.corn>=20,prog:s=>[Math.min(s.h.corn,20),20],un:'Onion seeds',fx:()=>{}},
+ {txt:'Harvest 25 onions',chk:s=>s.h.onion>=25,prog:s=>[Math.min(s.h.onion,25),25],un:'Beetroot seeds',fx:()=>{}},
  {txt:'Harvest 30 beetroot',chk:s=>s.h.beetroot>=30,prog:s=>[Math.min(s.h.beetroot,30),30],un:'Master Farmer title',fx:()=>{}},
 ];
 const HELP={planter:{n:'Planter',base:60,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:85,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:120,img:'harvester',col:'#e8c56b'},hauler:{n:'Hauler',base:95,img:'hauler',col:'#d98855'}};
@@ -62,11 +62,11 @@ function ensurePlot(tx,ty){
 }
 const IM={};const names=[];
 for(const c in CROPS){names.push([c+'_seed',c+'_seed.png'],[c+'_item',c+'_item.png']);for(let i=1;i<=4;i++)names.push([c+'_'+i,c+'_'+i+'.png']);}
-names.push(['oak1','oak1.png'],['oak2','oak2.png'],['soil','soil_wang.png'],['fence_h','fence_h.png'],['fence_v','fence_v.png'],['planter','mossling_planter.png'],['waterer','mossling_waterer.png'],['harvester','mossling_harvester.png'],['hauler','mossling_hauler.png'],['flower','flower_grass.png'],['chest','chest.png'],['rail_v','rail_v.png'],['rail_stop','rail_stop.png'],['minecart','minecart.png'],['dirt_path','dirt_path_overlay.png'],['cobble_path','cobble_path_overlay.png'],['bench_N','bench_north.webp'],['bench_S','bench_south.webp'],['bench_E','bench_east.webp'],['bench_W','bench_west.webp']);
+names.push(['oak1','oak1.png'],['oak2','oak2.png'],['soil','soil_wang.png'],['fence_h','fence_h.png'],['fence_v','fence_v.png'],['planter','mossling_planter.png'],['waterer','mossling_waterer.png'],['harvester','mossling_harvester.png'],['hauler','mossling_hauler.png'],['flower','flower_grass.png'],['chest','chest.png'],['rail_v','rail_v.png'],['rail_stop','rail_stop.png'],['minecart','minecart.png'],['rail_h','rail_h.png'],['rail_stop_h','rail_stop_h.png'],['minecart_h','minecart_h.png'],['dirt_path','dirt_path_overlay.png'],['cobble_path','cobble_path_overlay.png'],['bench_N','bench_north.webp'],['bench_S','bench_south.webp'],['bench_E','bench_east.webp'],['bench_W','bench_west.webp']);
 addEventListener('load',()=>{Promise.all(names.map(([k,f])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=r;i.src=ASSETS[f]}))).then(start)});
 const MT={0:15,1:9,2:8,3:1,4:4,5:5,6:13,7:0,8:3,9:14,10:7,11:2,12:11,13:10,14:12,15:16};
 const PMT={1:12,2:10,3:11,4:2,5:7,6:14,7:3,8:0,9:13,10:5,11:4,12:1,13:8,14:9,15:6};
-function pathAllowed(x,y){if(unlocked(x,y))return true;const r=rectOf(S.land);if(y<r[3]+1||y>r[3]+4)return false;return activeCarts().some(c=>x===trackXOf(c))}
+function pathAllowed(x,y){if(unlocked(x,y))return true;const r=rectOf(S.land);if(x<r[0]-1||x>r[2]+3)return false;return activeCarts().some(c=>y===trackYOf(c))}
 const pathAt=(x,y,k)=>pathAllowed(x,y)&&S.paths[x+','+y]===k?1:0;
 const soilAt=(x,y)=>{const p=PM.get(x+','+y);return p&&isOn(p)&&p.till?1:0};
 const wetAt=(x,y)=>{const p=PM.get(x+','+y);return !!(p&&isOn(p)&&p.till&&p.wet)};
@@ -97,14 +97,10 @@ function drawGround(){
    g.drawImage(wet?IM.wet:(IM.soilT||sw),sx+qx,sy+qy,32,32,x*T-32+qx-.75,y*T-32+qy-.75,33.5,33.5)}}
  // Deep forest border shading around the unlocked clearing (keep minecart track corridor(s) bright)
  const r=rectOf(S.land),rx=r[0]*T,ry=r[1]*T,rw=(r[2]-r[0]+1)*T,rh=(r[3]-r[1]+1)*T;
+ const trH=(S.track2?2:1)*T;
  g.fillStyle='rgba(16,28,12,0.52)';
  if(ry>0)g.fillRect(0,0,W*T,ry);
- if(ry+rh<H*T){
-  const bands=activeCarts().map(c=>{const tx=trackXOf(c)*T;return [tx,tx+T]}).sort((a,b)=>a[0]-b[0]);
-  let bx=0;
-  for(const [b0,b1] of bands){if(b0>bx)g.fillRect(bx,ry+rh,b0-bx,H*T-(ry+rh));bx=b1}
-  if(bx<W*T)g.fillRect(bx,ry+rh,W*T-bx,H*T-(ry+rh));
- }
+ if(ry+rh+trH<H*T)g.fillRect(0,ry+rh+trH,W*T,H*T-(ry+rh+trH));
  if(rx>0)g.fillRect(0,ry,rx,rh);
  if(rx+rw<W*T)g.fillRect(rx+rw,ry,W*T-(rx+rw),rh);
  g.imageSmoothingEnabled=CAM.z<.99;
@@ -489,7 +485,7 @@ function drawPops(dt){for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.a+=dt;
 const TREES=[];
 function viewBounds(){
  const r=rectOf(S.land);
- return [(r[0]-1.7)*T,(r[1]-1.65)*T,(r[2]+1.7)*T,(r[3]+4.1)*T];
+ return [(r[0]-1.85)*T,(r[1]-1.65)*T,(r[2]+1.85)*T,(r[3]+(S.track2?3.85:2.95))*T];
 }
 function fitZoom(){
  const [x0,y0,x1,y1]=viewBounds();
@@ -501,12 +497,12 @@ function minZoom(){
 function clearLand(){
  TREES.length=0;
  const r=rectOf(S.land);
- const trCols=activeCarts().map(trackXOf),msy=trackStopY();
+ const trRows=activeCarts().map(trackYOf);
  // Build a lush 3-tile-deep oak forest ring around the unlocked clearing
  for(let ty=r[1]-3;ty<=r[3]+3;ty++){
   for(let tx=r[0]-3;tx<=r[2]+3;tx++){
    if(inR(tx,ty,r))continue;
-   if(trCols.includes(tx)&&ty>=msy-1)continue;
+   if(trRows.includes(ty))continue;
    const dx=tx<r[0]?r[0]-tx:tx>r[2]?tx-r[2]:0;
    const dy=ty<r[1]?r[1]-ty:ty>r[3]?ty-r[3]:0;
    const ring=Math.max(dx,dy);
@@ -552,18 +548,17 @@ function frameFarm(inst){
 function zoomAt(cx,cy,f){const r=cv.getBoundingClientRect(),sx=(cx-r.left)/r.width*cv.width,sy=(cy-r.top)/r.height*cv.height;
  const wx=CAM.x+sx/CAM.z,wy=CAM.y+sy/CAM.z;CAM.follow=false;CAM.z=Math.max(minZoom(),Math.min(MAXZ,CAM.z*f));CAM.x=wx-sx/CAM.z;CAM.y=wy-sy/CAM.z;clampCam(CAM);CAM.tz=CAM.z;CAM.tx=CAM.x;CAM.ty=CAM.y}
 function zoomCenter(f){const r=cv.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f)}
-/* minecart & vertical bottom exit tracks (centered below the farm so East/West expansions have room) */
-const trackX=()=>S.track2?CX+1:CX;
-const trackXOf=c=>c.side==='left'?CX-2:(S.track2?CX+1:CX);
-const trackStopY=()=>rectOf(S.land)[3]+1;
-const cartParkY=()=>(trackStopY()+1)*T+38;
-const cartOffY=()=>(rectOf(S.land)[3]+5)*T+48;
-const cartStandOf=c=>({x:trackXOf(c)*T+T/2,y:(rectOf(S.land)[3]+1)*T-8});
+/* minecart & horizontal bottom tracks (Track 1 rolls left-to-right, Track 2 right-to-left) */
+const trackYOf=c=>c.side==='bot'?rectOf(S.land)[3]+2:rectOf(S.land)[3]+1;
+const cartParkX=c=>c.side==='bot'?(rectOf(S.land)[2]+1)*T-96:rectOf(S.land)[0]*T+96;
+const cartOffX=c=>c.side==='bot'?(rectOf(S.land)[0]-4)*T-48:(rectOf(S.land)[2]+5)*T+48;
+const cartStandOf=c=>({x:cartParkX(c),y:(rectOf(S.land)[3]+1)*T-6});
 const cartStand=()=>cartStandOf(CARTS[0]);
 const CARTS=[
- {side:'right',y:cartParkY(),state:'idle',items:[],cap:25,waitT:0,_b:0,full:false},
- {side:'left',y:cartParkY(),state:'idle',items:[],cap:25,waitT:0,_b:0,full:false}
+ {side:'top',x:0,state:'idle',items:[],cap:25,waitT:0,_b:0,full:false},
+ {side:'bot',x:0,state:'idle',items:[],cap:25,waitT:0,_b:0,full:false}
 ];
+CARTS.forEach(c=>c.x=cartParkX(c));
 const CART=CARTS[0];
 const activeCarts=()=>S.track2?CARTS:[CARTS[0]];
 const cartLoadCount=(c=CART)=>c.items.reduce((s,it)=>s+it.n,0);
@@ -583,16 +578,16 @@ function sendCart(c=CART){
 }
 function cartAt(pt){
  for(const c of activeCarts()){
-  const cx=trackXOf(c)*T+T/2,cy=c.y-24;
-  if(Math.abs(pt.x-cx)<=36&&pt.y>=cy-42&&pt.y<=cy+38)return c;
+  const cx=c.x,cy=trackYOf(c)*T+T/2;
+  if(Math.abs(pt.x-cx)<=40&&Math.abs(pt.y-cy)<=32)return c;
  }
  return null;
 }
 function stepCart(dt,c=CART){
  if(c._b>0)c._b=Math.max(0,c._b-dt);
- const park=cartParkY(),off=cartOffY(),cx=trackXOf(c)*T+T/2;
+ const park=cartParkX(c),off=cartOffX(c),cy=trackYOf(c)*T+T/2,dir=c.side==='bot'?-1:1;
  if(c.state==='idle'){
-  c.y=park;
+  c.x=park;
   const n=cartLoadCount(c);
   if(n>=c.cap){sendCart(c);return}
   if(n>0){
@@ -604,71 +599,76 @@ function stepCart(dt,c=CART){
    }else{c.waitT=0}
   }else{c.waitT=0}
  }else if(c.state==='out'){
-  c.y+=185*dt;
-  if(Math.random()<dt*16)fx.push({x:cx+(Math.random()-.5)*22,y:c.y-6,vx:(Math.random()-.5)*14,vy:-12-Math.random()*14,c:'#d9c8a6',sz:2.4,a:0,life:.35,g:20});
-  if(c.y>=off){
+  c.x+=dir*235*dt;
+  if(Math.random()<dt*16)fx.push({x:c.x-dir*26,y:cy+12+(Math.random()-.5)*6,vx:-dir*(12+Math.random()*16),vy:-10-Math.random()*14,c:'#d9c8a6',sz:2.4,a:0,life:.35,g:20});
+  if(dir>0?c.x>=off:c.x<=off){
    const wasFull=!!c.full,amt=cartValue(c);
    c.items=[];c.full=false;
    if(amt>0){
     S.coins+=amt;
     if(typeof SND!=='undefined')SND.coin(amt);
-    pop(cx,(rectOf(S.land)[3]+2)*T,'+'+amt+'c '+(wasFull?'(Full Bonus!)':'(+25%)'),wasFull?'#ffe27a':'#e8c56b');
+    const px=dir>0?(rectOf(S.land)[2]+1)*T-20:rectOf(S.land)[0]*T+20;
+    pop(px,cy-30,'+'+amt+'c '+(wasFull?'(Full Bonus!)':'(+25%)'),wasFull?'#ffe27a':'#e8c56b');
    }
    c.state='in';
    saveGame();
   }
  }else if(c.state==='in'){
-  c.y-=170*dt;
-  if(c.y<=park){
-   c.y=park;c.state='idle';c._b=.2;
-   burst(cx,park-46,'#cbb896',4,28,18);
+  c.x-=dir*220*dt;
+  if(dir>0?c.x<=park:c.x>=park){
+   c.x=park;c.state='idle';c._b=.2;
+   burst(park-dir*30,cy,'#cbb896',4,28,18);
   }
  }
 }
 function stepCarts(dt){activeCarts().forEach(c=>stepCart(dt,c))}
-function drawTrackAt(tx){
- const x=tx*T,sy=trackStopY(),ey=rectOf(S.land)[3]+5;
- const startY=(sy+1)*T,endY=(ey+1)*T,tileH=51;
- if(IM.rail_v){
-  for(let y=startY;y<endY;y+=tileH)g.drawImage(IM.rail_v,x+8,y,48,tileH);
+function drawTrackAt(c){
+ const r=rectOf(S.land),ty=trackYOf(c),y=ty*T;
+ const x0=(r[0]-4)*T,x1=(r[2]+5)*T,tileW=51;
+ if(IM.rail_h){
+  for(let x=x0;x<x1;x+=tileW)g.drawImage(IM.rail_h,x,y+8,tileW,48);
  }
- if(IM.rail_stop){
-  g.drawImage(IM.rail_stop,x+3,startY-78,58,78);
- }else if(IM.rail_v){
-  g.drawImage(IM.rail_v,x+8,startY-tileH,48,tileH);
+ if(IM.rail_stop_h){
+  if(c.side==='bot'){
+   g.save();
+   g.translate((r[2]+1)*T+38,y+3);
+   g.scale(-1,1);
+   g.drawImage(IM.rail_stop_h,0,0,78,58);
+   g.restore();
+  }else{
+   g.drawImage(IM.rail_stop_h,r[0]*T-38,y+3,78,58);
+  }
  }
 }
-function drawTrack(){activeCarts().forEach(c=>drawTrackAt(trackXOf(c)))}
+function drawTrack(){activeCarts().forEach(drawTrackAt)}
 function drawCart(c=CART){
- const cx=trackXOf(c)*T+T/2,cy=c.y;
+ const cx=c.x,cy=trackYOf(c)*T+T/2;
  const k=c._b>0?Math.sin(c._b/.28*Math.PI)*.08:0;
- const wob=c.state==='out'||c.state==='in'?Math.sin(NOW*22)*.8:0;
- g.save();g.translate(cx+wob,cy);g.scale(1+k*.5,1-k*.5);
- g.fillStyle='rgba(0,0,0,.26)';
- g.beginPath();g.ellipse(0,-4,23,9,0,0,7);g.fill();
- if(IM.minecart){
-  g.drawImage(IM.minecart,-31,-72,62,74);
- }else{
-  g.fillStyle='#6b4426';g.fillRect(-20,-48,40,44);
- }
- const slots=[[-9,-52],[9,-51],[-8,-42],[8,-41],[0,-47],[-10,-46],[10,-45],[0,-54]];
+ const wob=c.state==='out'||c.state==='in'?Math.sin(NOW*24)*.9:0;
+ g.save();g.translate(cx,cy+wob);g.scale(1+k*.4,1-k*.4);
+ g.fillStyle='rgba(0,0,0,.24)';
+ g.beginPath();g.ellipse(0,18,30,7,0,0,7);g.fill();
+ // Render loaded crops peeking snugly above the back rim inside the cart
+ const slots=[[-18,-17],[-6,-19],[6,-18],[18,-16],[-12,-23],[0,-24],[12,-23],[0,-16]];
  const flat=[];
  for(const it of c.items){for(let i=0;i<it.n&&flat.length<slots.length;i++)flat.push(it.crop)}
- g.save();
- g.beginPath();g.rect(-20,-61,40,27);g.clip();
  flat.forEach((cr,i)=>{
   const im=IM[cr+'_item']||IM[cr+'_4'];
   if(!im)return;
   const [ox,oy]=slots[i];
-  g.drawImage(im,ox-8,oy-8,16,16);
+  g.drawImage(im,ox-9,oy-9,18,18);
  });
- g.restore();
+ if(IM.minecart_h){
+  g.drawImage(IM.minecart_h,-38,-32,76,54);
+ }else{
+  g.fillStyle='#6b4426';g.fillRect(-26,-20,52,32);
+ }
  const n=cartLoadCount(c);
  if(c.state==='idle'&&n>0){
   const lbl=n+'/'+c.cap;
   g.font='600 10px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif';
   g.textAlign='center';g.textBaseline='middle';
-  const tw=g.measureText(lbl).width,pw=Math.max(30,tw+10),ph=15,py=-76;
+  const tw=g.measureText(lbl).width,pw=Math.max(30,tw+10),ph=15,py=-40;
   g.fillStyle='rgba(22,18,14,0.88)';
   g.beginPath();g.roundRect(-pw/2,py-ph/2,pw,ph,7);g.fill();
   g.strokeStyle='rgba(232,197,107,0.72)';g.lineWidth=1;g.stroke();
@@ -679,7 +679,7 @@ function drawCart(c=CART){
  g.restore();
 }
 function render(){{const now=performance.now()/1000;FDT=Math.min(.05,Math.max(.001,now-NOW));NOW=now}const MV=movers(FDT);trackPlots();camStep();g.setTransform(1,0,0,1,0,0);g.fillStyle='#1d2e17';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=CAM.z<.99;g.setTransform(CAM.z,0,0,CAM.z,-CAM.x*CAM.z,-CAM.y*CAM.z);drawGround();drawFloor(.016);drawTrack();drawPlots();
- {const r=cleared();const L=[];stepDrops(FDT);pushCrops(L,MV);pushDrops(L);pushFences(L);S.benches.forEach(b=>{if(unlocked(b.x,b.y))L.push([b.y*T+54,()=>drawBench(b,false)])});activeCarts().forEach(c=>L.push([c.y+4,()=>drawCart(c)]));S.helpers.forEach(h=>{const sy=(h.state==='sit'&&h.bench)?(h.bench.dir==='N'?h.bench.y*T+50:h.bench.y*T+57):h.y;L.push([sy,()=>drawHelper(h)])});S.chests.forEach(ch=>{if(unlocked(ch.x,ch.y))L.push([ch.y*T+50,()=>drawChest(ch)])});for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.fall>=0&&t.fall>.8){TREES.splice(i,1);continue}if(t.fall<0&&inRect(t.tx,t.ty,r))continue;L.push([t.y,()=>treeDraw(t,.016)])}L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}drawPlotIcons();drawRipples();drawFx(FDT);drawFlies(FDT);drawPops(FDT);g.setTransform(1,0,0,1,0,0);drawMotes(FDT);drawAtmos();
+ {const r=cleared();const L=[];stepDrops(FDT);pushCrops(L,MV);pushDrops(L);pushFences(L);S.benches.forEach(b=>{if(unlocked(b.x,b.y))L.push([b.y*T+54,()=>drawBench(b,false)])});activeCarts().forEach(c=>L.push([trackYOf(c)*T+T+4,()=>drawCart(c)]));S.helpers.forEach(h=>{const sy=(h.state==='sit'&&h.bench)?(h.bench.dir==='N'?h.bench.y*T+50:h.bench.y*T+57):h.y;L.push([sy,()=>drawHelper(h)])});S.chests.forEach(ch=>{if(unlocked(ch.x,ch.y))L.push([ch.y*T+50,()=>drawChest(ch)])});for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.fall>=0&&t.fall>.8){TREES.splice(i,1);continue}if(t.fall<0&&inRect(t.tx,t.ty,r))continue;L.push([t.y,()=>treeDraw(t,.016)])}L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}drawPlotIcons();drawRipples();drawFx(FDT);drawFlies(FDT);drawPops(FDT);g.setTransform(1,0,0,1,0,0);drawMotes(FDT);drawAtmos();
  if(S.bird){g.fillStyle='#fff';g.font='22px system-ui';g.fillText('🐦',S.bird.x,S.bird.y)}}
 
 /* player actions */
