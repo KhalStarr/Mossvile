@@ -2,9 +2,23 @@
 const $=id=>document.getElementById(id);let sig='';
 const hireCost=job=>Math.round(HELP[job].base*Math.pow(1.6,Math.max(0,S.hired-1)));
 const ownedSeeds=()=>Object.keys(CROPS).filter(c=>(S.seeds[c]||0)>0);
+function buildToggle(v){
+  const el=$('build-pop');if(!el)return;
+  const open=v===undefined?!el.classList.contains('open'):v;
+  el.classList.toggle('open',open);
+  const bb=$('btn-build');if(bb)bb.classList.toggle('open',open||toolMode!=='play');
+  const h=$('hint');if(h)h.classList.toggle('lift',open);
+  if(!open&&toolMode!=='play')setTool('play');
+}
 function setTool(t){
   toolMode=toolMode===t?'play':t;
   document.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===toolMode));
+  const bb=$('btn-build'),bp=$('build-pop');
+  if(bb){
+    const lbl={soil:'Build · Soil',chest:'Build · Chest',erase:'Build · Erase'};
+    bb.textContent=lbl[toolMode]||'Build';
+    bb.classList.toggle('open',toolMode!=='play'||(bp&&bp.classList.contains('open')));
+  }
   hint();
 }
 function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
@@ -13,15 +27,14 @@ function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  const ripeMiss=P.find(p=>p.crop&&p.p>=1&&!chestFor(p.crop));
  const miss=carryMiss?carryMiss.cc.crop:(S.missingChest&&!chestFor(S.missingChest)?S.missingChest:(ripeMiss?ripeMiss.crop:null));
  if(toolMode==='soil')t='Click or drag unlocked grass to place soil';
- else if(toolMode==='fence')t='Click or drag to place fences — they link together automatically';
  else if(toolMode==='chest')t='Click unlocked grass to place a chest ('+chestCost()+'c) — click it to assign a crop';
- else if(toolMode==='erase')t='Click to remove fences, chests, or soil';
+ else if(toolMode==='erase')t='Click to remove chests or soil';
  else if(miss)t='Need a '+CROPS[miss].n+' chest! Place one & assign it';
  else if(f)t=S.autobuy?'Out of coins — sell some crops':'Out of seeds — click Seeds to buy more';
  else if(P.some(p=>p.crop&&p.p>=1))t='Tap glowing crops to harvest';
  else if(P.some(p=>p.crop&&p.p<1&&!p.wet))t='Tap planted plot to water';
  else if(P.some(p=>p.till&&!p.crop))t='Tap soil to plant a seed';
- else t='Click Soil to place more plots anywhere inside your unlocked land';
+ else t='Open Build to place more soil or chests';
  el.style.display=t?'block':'none';if(el.textContent!==t)el.textContent=t}
 function setInvTab(tab){
   if(tab==='seeds'){shopSig='';openModal('m-shop');shopUpdate();}else{invToggle(true);}
@@ -33,8 +46,9 @@ function seedToggle(v){
   const sb=$('seedbtn');if(sb)sb.classList.toggle('open',open);
 }
 function ui(force){hint();invUpdate();
- const nb=Object.values(S.b).reduce((a,b)=>a+b,0);const ce=$('coins');if(ce&&ce.textContent!==String(S.coins)){ce.textContent=S.coins;const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}
- $('sell').disabled=nb===0;
+ const nb=Object.values(S.b).reduce((a,b)=>a+b,0),sellVal=Object.entries(S.b).reduce((t,[c,n])=>t+n*CROPS[c].sell,0);
+ const ce=$('coins');if(ce&&ce.textContent!==String(S.coins)){ce.textContent=S.coins;const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}
+ const sb=$('sell');if(sb){sb.disabled=nb===0;sb.textContent=sellVal>0?'Sell · '+sellVal+'c':'Sell'}
  const gl=GOALS[S.goal];
  $('goal').innerHTML=gl?`<div>${gl.txt}</div><div class="bar"><i style="width:${Math.min(100,gl.prog(S)[0]/gl.prog(S)[1]*100)}%"></i></div><div class="unl">Unlocks: ${gl.un}</div>`:'<div>All goals complete</div><div class="dim">More goals coming soon.</div>';
  $('bask').textContent=Object.entries(S.b).filter(e=>e[1]).map(e=>CROPS[e[0]].n+' '+e[1]).join(', ')||'Empty';
@@ -73,6 +87,8 @@ function ui(force){hint();invUpdate();
  $('hire').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=hireCost(b.dataset.j);if(S.coins>=c){S.coins-=c;spawnHelper(b.dataset.j,c);ui(true)}});
 }
 $('sell').onclick=()=>sellAll();
+const _bb=$('btn-build');if(_bb)_bb.onclick=()=>buildToggle();
+const _bx=$('build-x');if(_bx)_bx.onclick=()=>buildToggle(false);
 document.querySelectorAll('.tool-btn').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 const _sb=$('seedbtn');if(_sb)_sb.onclick=e=>{e.stopPropagation();seedToggle()};
 $('buyseeds').onclick=()=>{seedToggle(false);shopSig='';openModal('m-shop');shopUpdate()};
@@ -141,17 +157,17 @@ function invUpdate(){shopUpdate();renderChestModal();if(!$('inv').classList.cont
  $('invg').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>sellCrop(b.dataset.s))}
 
 function closeModals(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-function openModal(id){const was=$(id).classList.contains('open');closeModals();seedToggle(false);if(!was)$(id).classList.add('open');if(id==='inv'){invSig='';invUpdate()}else if(id==='m-shop'){shopSig='';shopUpdate()}else if(id==='m-chest'){chestSig='';renderChestModal()}else ui(true)}
+function openModal(id){const was=$(id).classList.contains('open');closeModals();seedToggle(false);buildToggle(false);if(!was)$(id).classList.add('open');if(id==='inv'){invSig='';invUpdate()}else if(id==='m-shop'){shopSig='';shopUpdate()}else if(id==='m-chest'){chestSig='';renderChestModal()}else ui(true)}
 $('btn-shop').onclick=()=>{shopSig='';openModal('m-shop');shopUpdate()};
 $('btn-goals').onclick=()=>openModal('m-goals');
 $('btn-helpers').onclick=()=>openModal('m-helpers');
 $('btn-land').onclick=()=>openModal('m-land');
 document.querySelectorAll('.mclose').forEach(b=>b.onclick=closeModals);
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m)closeModals()}));
-function invToggle(v){const open=v===undefined?!$('inv').classList.contains('open'):v;if(open)closeModals();$('inv').classList.toggle('open',open);invSig='';invUpdate()}
+function invToggle(v){const open=v===undefined?!$('inv').classList.contains('open'):v;if(open){closeModals();buildToggle(false)}$('inv').classList.toggle('open',open);invSig='';invUpdate()}
 $('invx').onclick=()=>invToggle(false);$('sellall').onclick=sellAll;
 $('inv').addEventListener('pointerdown',e=>{if(e.target===$('inv'))invToggle(false)});
-addEventListener('keydown',e=>{if(e.key==='i'||e.key==='I'){seedToggle(false);invToggle()}if(e.key==='Escape'){if(toolMode!=='play')setTool('play');closeModals();seedToggle(false)}if(e.key==='q'||e.key==='e'){const l=ownedSeeds();if(!l.length)return;const i=l.indexOf(S.sel),n=(i+(e.key==='e'?1:l.length-1)+l.length)%l.length;S.sel=l[n];ui(true)}});
+addEventListener('keydown',e=>{if(e.key==='i'||e.key==='I'){seedToggle(false);invToggle()}if(e.key==='Escape'){buildToggle(false);if(toolMode!=='play')setTool('play');closeModals();seedToggle(false)}if(e.key==='q'||e.key==='e'){const l=ownedSeeds();if(!l.length)return;const i=l.indexOf(S.sel),n=(i+(e.key==='e'?1:l.length-1)+l.length)%l.length;S.sel=l[n];ui(true)}});
 function fit(){const st=$('stage'),mob=innerWidth<=820,w=st.clientWidth-(mob?0:24),h=st.clientHeight-(mob?0:24);setView();if(mob){cv.height=Math.max(320,Math.round(VW*T*(h/Math.max(1,w))));$('wrap').style.width='100%';$('wrap').style.height='100%';return}cv.height=512;const ar=VW*T/512,W2=Math.max(100,Math.min(w,h*ar));$('wrap').style.width=W2+'px';$('wrap').style.height=W2/ar+'px'}
 new ResizeObserver(fit).observe($('stage'));addEventListener('resize',fit);fit();
 function syncTitle() {

@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mossvile</title>
-<link rel="stylesheet" href="styles.css?v=art45">
+<link rel="stylesheet" href="styles.css?v=art46">
 </head><body>
 <div id="title">
     <div id="title-box">
@@ -26,13 +26,15 @@
 <div id="main"><div id="stage"><div id="wrap"><canvas id="c" width="768" height="512"></canvas>
 <div id="hud">
     <div class="pill"><span class="coin"></span><span id="coins" class="num">0</span></div>
-    <div id="tools" role="group" aria-label="Farm tools">
-        <button class="ghost tool-btn" data-tool="soil" title="Place plowed soil anywhere in your unlocked land">Soil</button>
-        <button class="ghost tool-btn" data-tool="fence" title="Place fences (auto-links with neighbors)">Fence</button>
-        <button id="chest-btn" class="ghost tool-btn" data-tool="chest" title="Place crop chests anywhere in your unlocked land">Chest · 25c</button>
-        <button class="ghost tool-btn" data-tool="erase" title="Remove fences, chests, or soil (or right-click)">Erase</button>
-    </div>
+    <button id="btn-build" class="ghost build-btn" title="Open build &amp; sell menu">Build</button>
+</div>
+<div id="build-pop" role="group" aria-label="Build tools">
+    <button class="ghost tool-btn" data-tool="soil" title="Place plowed soil anywhere in your unlocked land">Soil</button>
+    <button id="chest-btn" class="ghost tool-btn" data-tool="chest" title="Place crop chests anywhere in your unlocked land">Chest · 25c</button>
+    <button class="ghost tool-btn" data-tool="erase" title="Remove chests or soil (or right-click)">Erase</button>
+    <span class="build-sep" aria-hidden="true"></span>
     <button id="sell" class="accent">Sell</button>
+    <button id="build-x" class="ghost icon-btn build-x" aria-label="Close build menu">&times;</button>
 </div>
 <div id="seedpop">
     <div class="pop-head"><span>Your Seeds</span><button id="buyseeds" class="ghost sm">+ Buy seeds</button></div>
@@ -88,11 +90,11 @@
 </div></div>
 <div id="bask" style="display:none"></div>
 <div id="pause">Paused</div></div></div></div>
-<script src="js/assets.js?v=art45"></script>
-<script src="js/audio.js?v=art45"></script>
-<script src="js/game.js?v=art45"></script>
-<script src="js/helpers.js?v=art45"></script>
-<script src="js/save.js?v=art45"></script>
-<script src="js/ui.js?v=art45"></script>
+<script src="js/assets.js?v=art46"></script>
+<script src="js/audio.js?v=art46"></script>
+<script src="js/game.js?v=art46"></script>
+<script src="js/helpers.js?v=art46"></script>
+<script src="js/save.js?v=art46"></script>
+<script src="js/ui.js?v=art46"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>

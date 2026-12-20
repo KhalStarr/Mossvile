@@ -591,3 +591,48 @@ html,body,canvas,button,#stage,#wrap,#hud,#hud-r,#tools,#camctl,.pill,.tool-btn,
 @media(max-width:380px){
   .hire-grid{grid-template-columns:1fr}
 }
+
+/* ---------- single Build button & lower modal dock ---------- */
+.build-btn{
+  border-radius:999px;padding:5px 12px;
+  color:var(--txt)!important;background:var(--glass);
+  border-color:var(--line);font-size:12px;
+}
+.build-btn:hover:not(:disabled){background:rgba(30,36,33,.92);border-color:var(--line-hi)}
+.build-btn.open{
+  background:rgba(125,211,138,.2);border-color:rgba(125,211,138,.65);color:var(--txt)!important;
+}
+#build-pop{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  z-index:7;display:none;align-items:center;gap:6px;
+  background:rgba(16,20,18,.9);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line-hi);border-radius:999px;
+  padding:6px 8px;
+  box-shadow:0 12px 34px rgba(0,0,0,.5);
+  max-width:calc(100% - 24px);
+}
+#build-pop.open{display:flex}
+#build-pop .tool-btn{
+  padding:6px 12px;font-size:12px;border-radius:999px;
+  color:var(--txt);background:rgba(255,255,255,.06);border-color:var(--line);
+}
+#build-pop .tool-btn:hover:not(:disabled){background:rgba(255,255,255,.12);border-color:var(--line-hi)}
+#build-pop .tool-btn.on{background:rgba(125,211,138,.22);border-color:rgba(125,211,138,.7)}
+#build-pop .tool-btn[data-tool="erase"].on{background:rgba(224,108,98,.22);border-color:rgba(224,108,98,.7);color:#f3a39b}
+.build-sep{width:1px;height:20px;background:var(--line-hi);margin:0 2px;flex:0 0 1px}
+#build-pop #sell{border-radius:999px;padding:6px 13px;font-size:12px;white-space:nowrap}
+.build-x{width:26px;height:26px;font-size:16px;border-radius:999px!important;flex:0 0 26px}
+#hint.lift{bottom:64px!important}
+@media(max-width:820px){
+  #build-pop{
+    position:fixed;
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    padding:6px 8px;gap:5px;
+    max-width:calc(100vw - 16px);
+    overflow-x:auto;
+  }
+  #build-pop .tool-btn{padding:7px 11px;font-size:12px;min-height:34px}
+  #build-pop #sell{padding:7px 12px;font-size:12px;min-height:34px;display:inline-flex!important;align-items:center}
+  #hint.lift{bottom:calc(68px + env(safe-area-inset-bottom))!important}
+}
