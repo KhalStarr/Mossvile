@@ -43,8 +43,9 @@ const HELP={planter:{n:'Planter',base:45,img:'planter',col:'#7dd38a'},waterer:{n
 const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,groups:new Set(['base']),fences:{},chests:[{x:16,y:6,crop:'wheat',autosell:false,paid:0}],speed:1,hideBirdT:0,missingChest:null};
 const plots=[];
 const PM=new Map();
+const ITEM_DROPS=[];
 function resetStarterPlots(){
- plots.length=0;PM.clear();if(typeof ITEM_DROPS!=='undefined')ITEM_DROPS.length=0;
+ plots.length=0;PM.clear();ITEM_DROPS.length=0;
  for(let y=TOP_Y+1;y<=TOP_Y+3;y++)for(let x=CX-1;x<=CX+1;x++){
   const pl={x,y,g:'base',till:true,crop:null,p:0,wet:false,claim:null};
   plots.push(pl);PM.set(x+','+y,pl);
@@ -462,7 +463,6 @@ function drawFx(dt){
  g.globalAlpha=1;
 }
 const pops=[];function pop(x,y,t,c){pops.push({x,y,t,c:c||'#fff',a:0})}
-const ITEM_DROPS=[];
 function spawnDrop(crop,x,y,auto){
  const a=Math.random()*Math.PI*2,sp=28+Math.random()*36;
  ITEM_DROPS.push({crop,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.65,z:12,vz:125+Math.random()*38,rot:(Math.random()-.5)*.4,vr:(Math.random()-.5)*4,age:0,bounces:0,auto:!!auto,claim:null});
