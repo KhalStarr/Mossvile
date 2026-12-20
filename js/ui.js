@@ -1,6 +1,6 @@
 /* ui */
 const $=id=>document.getElementById(id);let sig='';
-const hireCost=job=>Math.round(HELP[job].base*Math.pow(1.6,Math.max(0,S.hired-1)));
+const hireCost=job=>Math.round(HELP[job].base*Math.pow(1.72,Math.max(0,S.hired-1)));
 const ownedSeeds=()=>Object.keys(CROPS).filter(c=>(S.seeds[c]||0)>0);
 function buildToggle(v){
   const el=$('build-pop');if(!el)return;

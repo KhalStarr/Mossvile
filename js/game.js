@@ -5,24 +5,24 @@ const CAM={x:0,y:0,z:1,tx:0,ty:0,tz:1,follow:false},MINZ=.35,MAXZ=2.2;
 function setView(){const port=innerWidth<600||innerWidth<innerHeight*.9,vw=port?7:12;if(vw!==VW||!cv.dataset.set){VW=vw;VX=0;cv.width=VW*T;cv.dataset.set=1;if(GAME_READY)frameFarm(true)}g.imageSmoothingEnabled=false}
 setView();
 const CROPS={
- wheat:{n:'Wheat',t:18,seed:2,sell:5,u:0},
- carrot:{n:'Carrot',t:26,seed:4,sell:10,u:40},
- tomato:{n:'Tomato',t:38,seed:8,sell:20,u:120},
- potato:{n:'Potato',t:50,seed:14,sell:36,u:300},
- corn:{n:'Corn',t:64,seed:20,sell:56,u:600},
- onion:{n:'Onion',t:72,seed:26,sell:74,u:1000},
- beetroot:{n:'Beetroot',t:80,seed:34,sell:98,u:1600},
- cucumber:{n:'Cucumber',t:90,seed:42,sell:124,u:2400},
- greenbean:{n:'Green Beans',t:100,seed:52,sell:156,u:3500},
- cabbage:{n:'Cabbage',t:112,seed:64,sell:196,u:5000},
- sweetpotato:{n:'Sweet Potato',t:126,seed:80,sell:248,u:8000},
- pumpkin:{n:'Pumpkin',t:150,seed:100,sell:330,u:12000}
+ wheat:{n:'Wheat',t:25,seed:2,sell:4,u:0},
+ carrot:{n:'Carrot',t:45,seed:5,sell:8,u:60},
+ tomato:{n:'Tomato',t:75,seed:10,sell:16,u:200},
+ potato:{n:'Potato',t:120,seed:18,sell:28,u:550},
+ corn:{n:'Corn',t:180,seed:30,sell:46,u:1400},
+ onion:{n:'Onion',t:240,seed:45,sell:70,u:3200},
+ beetroot:{n:'Beetroot',t:330,seed:68,sell:105,u:7000},
+ cucumber:{n:'Cucumber',t:420,seed:98,sell:152,u:14500},
+ greenbean:{n:'Green Beans',t:540,seed:140,sell:220,u:28000},
+ cabbage:{n:'Cabbage',t:720,seed:200,sell:320,u:52000},
+ sweetpotato:{n:'Sweet Potato',t:960,seed:285,sell:465,u:95000},
+ pumpkin:{n:'Pumpkin',t:1320,seed:400,sell:680,u:175000}
 };
 const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
 // Locked chest sits at top center (16, 6); unlocked land grows left, right, and downward
 const CX=16,TOP_Y=6;
 const AREA_SIZES=[[8,7],[10,9],[12,11]];
-const LAND_COST=[60,150];
+const LAND_COST=[250,1200];
 const rectOf=i=>{const [w,h]=AREA_SIZES[Math.min(i,AREA_SIZES.length-1)],x0=CX-Math.floor(w/2);return [x0,TOP_Y,x0+w-1,TOP_Y+h-1]};
 const inR=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
 const unlocked=(x,y)=>inR(x,y,rectOf(S.land));
@@ -39,7 +39,7 @@ const GOALS=[
  {txt:'Harvest 25 onions',chk:s=>s.h.onion>=25,prog:s=>[Math.min(s.h.onion,25),25],un:'Beetroot seeds',fx:s=>s.crops.add('beetroot')},
  {txt:'Harvest 30 beetroot',chk:s=>s.h.beetroot>=30,prog:s=>[Math.min(s.h.beetroot,30),30],un:'Master Farmer title',fx:()=>{}},
 ];
-const HELP={planter:{n:'Planter',base:45,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:60,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:90,img:'harvester',col:'#e8c56b'}};
+const HELP={planter:{n:'Planter',base:60,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:85,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:120,img:'harvester',col:'#e8c56b'}};
 const S={coins:10,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:4},autobuy:false,autosell:false,land:0,groups:new Set(['base']),fences:{},chests:[{x:16,y:6,crop:'wheat',autosell:false,paid:0}],speed:1,hideBirdT:0,missingChest:null};
 const plots=[];
 const PM=new Map();
@@ -98,7 +98,7 @@ function stage(p){return p.p>=1?4:p.p<.34?1:p.p<.67?2:3}
 let toolMode='play',hoverTile=null;
 function chestAt(tx,ty){return S.chests.find(c=>c.x===tx&&c.y===ty)||null}
 const CHEST_BASE=25;
-const chestCost=()=>Math.round(CHEST_BASE*Math.pow(1.6,Math.max(0,S.chests.length-1)));
+const chestCost=()=>Math.round(CHEST_BASE*Math.pow(1.75,Math.max(0,S.chests.length-1)));
 function chestFor(crop){return S.chests.find(c=>c.crop===crop)||null}
 function canBuildAt(tx,ty){return unlocked(tx,ty)&&!chestAt(tx,ty)}
 function drawPlots(){
@@ -592,8 +592,8 @@ function render(){{const now=performance.now()/1000;FDT=Math.min(.05,Math.max(.0
 /* player actions */
 function rollSeeds() {
     const r = Math.random();
-    if (r < 0.25) return 0;
-    if (r < 0.75) return 1;
+    if (r < 0.50) return 0;
+    if (r < 0.85) return 1;
     return 2;
 }
 function rollYield() {
