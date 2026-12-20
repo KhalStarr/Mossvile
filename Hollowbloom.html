@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mossvile</title>
-<link rel="stylesheet" href="styles.css?v=art105">
+<link rel="stylesheet" href="styles.css?v=art106">
 </head><body>
 <div id="title">
     <div id="title-box">
@@ -89,10 +89,36 @@
     <div class="modal-head"><b>Land</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
     <div class="modal-body"><div id="land"></div></div>
 </div></div>
+<div id="m-settings" class="modal"><div class="modal-card modal-sm">
+    <div class="modal-head"><b>Settings</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
+    <div class="modal-body">
+        <h3 class="m-sub" style="margin-top:0">Sound</h3>
+        <div class="set-card">
+            <div class="set-snd-row">
+                <button id="btn-snd" class="ghost" type="button" aria-label="Toggle sound" title="Sound on/off"></button>
+                <input id="vol" type="range" min="0" max="100" value="78" aria-label="Volume">
+                <span id="vol-pct" class="set-vol-pct">78%</span>
+            </div>
+        </div>
+        <h3 class="m-sub">Gameplay</h3>
+        <div class="set-card">
+            <label class="switch-row" title="Unlimited coins (reversible)">
+                <span><b>Dev Mode</b><small class="dim">Unlimited coins · turn off to restore real coins</small></span>
+                <input type="checkbox" id="set-dev">
+                <i class="sw"></i>
+            </label>
+        </div>
+        <h3 class="m-sub">Game</h3>
+        <div class="set-card">
+            <button id="btn-main-menu" class="ghost set-menu-btn" type="button">Return to Main Menu</button>
+            <p class="set-note">Saves your farm so you can continue, load, or start a new game.</p>
+        </div>
+    </div>
+</div></div>
 <div id="bask" style="display:none"></div>
 <div id="pause">Paused</div></div></div>
 <footer id="footer" role="contentinfo">
-    <div class="foot-left"><button id="dev-btn" class="ghost" type="button" title="Toggle Dev Mode (unlimited coins)"><span class="ddot"></span><span id="dev-txt">Dev</span></button></div>
+    <div class="foot-left"></div>
     <div id="dock" role="toolbar" aria-label="Game controls">
         <div id="hud">
             <div class="pill"><span class="coin"></span><span id="coins" class="num">0</span></div>
@@ -104,21 +130,18 @@
             <button id="btn-helpers" class="ghost">Helpers<span id="hdot" class="badge-dot" style="display:none"></span></button>
             <button id="btn-land" class="ghost">Land</button>
         </div>
-        <span class="dock-sep snd-sep" aria-hidden="true"></span>
-        <div id="snd-ctl" title="Sound volume">
-            <button id="btn-snd" class="ghost" aria-label="Toggle sound" title="Sound on/off"></button>
-            <input id="vol" type="range" min="0" max="100" value="78" aria-label="Volume">
-        </div>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button id="btn-settings" class="ghost dock-set" type="button" title="Settings (volume, dev mode, main menu)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span><span id="set-dev-dot" class="badge-dot" style="display:none"></span></button>
         <button id="btn-hideui" class="ghost icon-btn dock-eye" aria-label="Hide UI" title="Hide UI (U)"></button>
     </div>
-    <div class="foot-right"><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v83</span></button></div>
+    <div class="foot-right"><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v84</span></button></div>
 </footer>
 </div>
-<script src="js/assets.js?v=art105"></script>
-<script src="js/audio.js?v=art105"></script>
-<script src="js/game.js?v=art105"></script>
-<script src="js/helpers.js?v=art105"></script>
-<script src="js/save.js?v=art105"></script>
-<script src="js/ui.js?v=art105"></script>
+<script src="js/assets.js?v=art106"></script>
+<script src="js/audio.js?v=art106"></script>
+<script src="js/game.js?v=art106"></script>
+<script src="js/helpers.js?v=art106"></script>
+<script src="js/save.js?v=art106"></script>
+<script src="js/ui.js?v=art106"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>

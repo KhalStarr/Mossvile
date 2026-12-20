@@ -200,6 +200,7 @@ function openModal(id){const was=$(id).classList.contains('open');closeModals();
 $('btn-shop').onclick=()=>{shopSig='';openModal('m-shop');shopUpdate()};
 $('btn-helpers').onclick=()=>openModal('m-helpers');
 $('btn-land').onclick=()=>openModal('m-land');
+if($('btn-settings'))$('btn-settings').onclick=()=>{syncSndBtn();syncDevBtn();openModal('m-settings')};
 document.querySelectorAll('.mclose').forEach(b=>b.onclick=closeModals);
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m)closeModals()}));
 function invToggle(v){const open=v===undefined?!$('inv').classList.contains('open'):v;if(open){closeModals();buildToggle(false)}$('inv').classList.toggle('open',open);invSig='';invUpdate()}
@@ -223,6 +224,19 @@ function enterGame() {
   ui(true);
   frameFarm(true);
 }
+function returnToTitle() {
+  saveGame();
+  closeModals();
+  buildToggle(false);
+  seedToggle(false);
+  if (toolMode !== 'play') setTool('play');
+  paused = true;
+  started = false;
+  syncTitle();
+  $('title').style.display = 'flex';
+  if (typeof tutUpdate === 'function') tutUpdate(true);
+}
+if ($('btn-main-menu')) $('btn-main-menu').onclick = returnToTitle;
 $('btn-continue').onclick = () => {
   if (loadGame()) enterGame();
 };
@@ -248,7 +262,7 @@ $('zin').onclick=()=>zoomCenter(1.25);$('zout').onclick=()=>zoomCenter(.8);$('zh
 
 const _sndOn='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
 const _sndOff='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
-function syncSndBtn(){const b=$('btn-snd'),v=$('vol');if(!b||typeof SND==='undefined')return;const m=SND.isMuted();b.innerHTML=m?_sndOff:_sndOn;b.title=m?'Unmute sound':'Mute sound';b.style.opacity=m?'.65':'1';if(v)v.value=m?0:Math.round(SND.getVol()*100);}
+function syncSndBtn(){const b=$('btn-snd'),v=$('vol'),p=$('vol-pct');if(!b||typeof SND==='undefined')return;const m=SND.isMuted(),pct=m?0:Math.round(SND.getVol()*100);b.innerHTML=m?_sndOff:_sndOn;b.title=m?'Unmute sound':'Mute sound';b.style.opacity=m?'.65':'1';if(v)v.value=pct;if(p)p.textContent=m?'Muted':pct+'%';}
 if($('btn-snd')){$('btn-snd').onclick=()=>{if(typeof SND!=='undefined')SND.toggle();syncSndBtn()};}
 if($('vol')){$('vol').oninput=e=>{if(typeof SND!=='undefined')SND.setVol(+e.target.value/100);syncSndBtn()};}
 syncSndBtn();
@@ -268,7 +282,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill ---------- */
-const APP_VER = 'mossvile-v83';
+const APP_VER = 'mossvile-v84';
 let _liveVer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
@@ -321,11 +335,14 @@ if($('ver-badge')){
 
 /* ---------- Dev Mode toggle (unlimited coins, reversible) ---------- */
 function syncDevBtn(){
-  const b=$('dev-btn'),t=$('dev-txt');
-  if(!b||!t)return;
-  b.classList.toggle('on',!!S.dev);
-  t.textContent=S.dev?'Dev · ∞':'Dev';
-  b.title=S.dev?'Dev Mode ON (unlimited coins) · click to restore real coins':'Toggle Dev Mode (unlimited coins)';
+  const b=$('dev-btn'),t=$('dev-txt'),cb=$('set-dev'),dot=$('set-dev-dot');
+  if(b&&t){
+    b.classList.toggle('on',!!S.dev);
+    t.textContent=S.dev?'Dev · ∞':'Dev';
+    b.title=S.dev?'Dev Mode ON (unlimited coins) · click to restore real coins':'Toggle Dev Mode (unlimited coins)';
+  }
+  if(cb)cb.checked=!!S.dev;
+  if(dot)dot.style.display=S.dev?'':'none';
 }
 function toggleDevMode(){
   if(!S.dev){
@@ -334,7 +351,7 @@ function toggleDevMode(){
     S.coins=99999999;
     pop(CAM.x+cv.width/CAM.z/2,CAM.y+70/CAM.z,'Dev Mode ON · ∞ coins','#e8c56b');
   }else{
-    S.coins=S.devCoins!==null?S.devCoins:10;
+    S.coins=S.devCoins!==null?S.devCoins:20;
     S.dev=false;
     S.devCoins=null;
     pop(CAM.x+cv.width/CAM.z/2,CAM.y+70/CAM.z,'Dev Mode OFF · real coins restored','#7dd38a');
@@ -345,7 +362,9 @@ function toggleDevMode(){
   saveGame();
   ui(true);
 }
-if($('dev-btn')){$('dev-btn').onclick=toggleDevMode;syncDevBtn();}
+if($('dev-btn')){$('dev-btn').onclick=toggleDevMode;}
+if($('set-dev')){$('set-dev').onchange=()=>{if($('set-dev').checked!==!!S.dev)toggleDevMode()};}
+syncDevBtn();
 
 /* ---------- Cozy 6-step interactive tutorial ---------- */
 const TUT_STEPS=[

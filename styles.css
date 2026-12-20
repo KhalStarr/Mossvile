@@ -991,3 +991,36 @@ body.ui-hidden #footer{
     bottom:calc(60px + env(safe-area-inset-bottom))!important;
   }
 }
+
+/* ---------- settings button & modal ---------- */
+.dock-set{
+  position:relative;
+  display:inline-flex!important;align-items:center;gap:5px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  color:var(--txt);border-radius:999px;padding:5px 11px;font-size:12px;
+  outline:none;white-space:nowrap;
+}
+.dock-set:hover:not(:disabled){background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
+.dock-set svg{flex:0 0 14px;opacity:.88}
+.set-card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:10px 12px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.set-snd-row{display:flex;align-items:center;gap:10px}
+.set-snd-row #btn-snd{
+  background:rgba(255,255,255,.06);border:1px solid var(--line);
+  color:var(--txt);flex:0 0 30px;width:30px;height:30px;padding:0;
+  border-radius:8px;display:grid;place-items:center;
+}
+.set-snd-row #btn-snd:hover{background:rgba(255,255,255,.12);border-color:var(--line-hi)}
+.set-snd-row #vol{flex:1;width:auto;display:block!important}
+.set-vol-pct{
+  min-width:42px;text-align:right;font-size:12px;font-weight:600;
+  color:var(--dim);font-variant-numeric:tabular-nums;
+}
+.set-card .switch-row{padding:2px 0;color:var(--txt)}
+.set-card .switch-row span{display:flex;flex-direction:column;gap:1px}
+.set-card .switch-row small{font-size:11px}
+.set-menu-btn{width:100%;padding:8px 12px;font-size:12px;border-radius:8px;font-weight:500}
+.set-note{font-size:11px;color:var(--dim);margin:0}
