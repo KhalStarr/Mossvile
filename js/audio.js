@@ -140,13 +140,11 @@ const SND = (() => {
       if (!ok('plant', 0.075)) return;
       const p = 0.92 + Math.random() * 0.18;
       tone(210 * p, 340 * p, 0.08, 0.16, 'triangle');
-      noiseBurst(680 * p, 1.4, 0.06, 0.08, 'bandpass');
     },
     water() {
       if (!ok('water', 0.09)) return;
       const p = 0.9 + Math.random() * 0.22;
       tone(340 * p, 610 * p, 0.11, 0.1, 'sine');
-      noiseBurst(1100 * p, 1.4, 0.09, 0.045, 'bandpass');
     },
     harvest() {
       if (!ok('harvest', 0.085)) return;
@@ -164,7 +162,6 @@ const SND = (() => {
       if (!ok('build', 0.07)) return;
       const p = 0.92 + Math.random() * 0.16;
       tone(160 * p, 95 * p, 0.09, 0.18, 'triangle');
-      noiseBurst(520 * p, 1.2, 0.07, 0.08, 'bandpass');
     },
     unlock() {
       if (!ok('unlock', 0.2)) return;
