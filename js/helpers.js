@@ -150,6 +150,7 @@ function stepHelper(h,dt){
  }
  if(h.state==='work'){
   h.wp+=dt*hWork(h)/tk.d;
+  if(tk.t==='harvest'&&h.wp<0.92&&typeof SND!=='undefined')SND.rustle(false);
   if(h.wp>=1){if(validTask(tk))finishTask(h,tk);if(tk.p)tk.p.claim=null;h.task=null;h.state='idle';h.dir='S';h.t=.25;h.wt=1.2+Math.random()*1.8}
  }
 }

@@ -148,6 +148,14 @@ const SND = (() => {
       tone(340 * p, 610 * p, 0.11, 0.1, 'sine');
       noiseBurst(1600 * p, 1.1, 0.12, 0.09, 'bandpass');
     },
+    rustle(soft) {
+      if (!ok(soft ? 'brush' : 'rustle', soft ? 0.24 : 0.18)) return;
+      const p = 0.85 + Math.random() * 0.3;
+      const v = soft ? 0.045 : 0.085;
+      // Gentle leafy bush-shake swoosh
+      noiseBurst(1100 * p, 1.2, soft ? 0.11 : 0.15, v, 'bandpass');
+      noiseBurst(2400 * p, 0.8, soft ? 0.09 : 0.12, v * 0.65, 'highpass');
+    },
     harvest() {
       if (!ok('harvest', 0.085)) return;
       const p = 0.92 + Math.random() * 0.16;

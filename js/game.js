@@ -238,7 +238,7 @@ function pushCrops(L,MV){
    }
    pl.v+=(F-58*pl.a-5.2*pl.v)*dt;pl.a+=pl.v*dt;
    if(pl.a>.9){pl.a=.9;pl.v*=-.3}else if(pl.a<-.9){pl.a=-.9;pl.v*=-.3}
-   if(Math.abs(pl.v)>3.4&&Math.random()<.35){
+   if(Math.abs(pl.v)>3.4&&Math.random()<.35){if(typeof SND!=='undefined')SND.rustle(true);
     fx.push({x:gx+(Math.random()-.5)*10,y:gy-w0*hr*.5*Math.random(),vx:(pl.v>0?1:-1)*(14+Math.random()*26),vy:-14-Math.random()*20,c:LEAFC[p.crop]||'#7dd38a',sz:1.6+Math.random()*1.4,a:0,life:.6+Math.random()*.4,g:55})}
    const w=48*o.sz,h=Math.round(w*hr);
    const sh=tugH?Math.sin(NOW*34+k)*2*(.4+tugP*.8):0;
