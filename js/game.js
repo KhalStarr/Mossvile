@@ -93,7 +93,7 @@ const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
 function resetStarterPlots(){
- plots.length=0;PM.clear();ITEM_DROPS.length=0;
+ plots.length=0;PM.clear();ITEM_DROPS.length=0;if(typeof PL!=='undefined')PL.clear();
  for(let y=TOP_Y+1;y<=TOP_Y+3;y++)for(let x=CX-1;x<=CX+1;x++){
   const pl={x,y,g:'base',till:true,crop:null,p:0,wet:false,claim:null};
   plots.push(pl);PM.set(x+','+y,pl);
@@ -390,7 +390,7 @@ function drawFenceTile(tx,ty,preview){
 function pushFences(L){
  const vr=viewRect(T);
  for(const key in S.fences){
-  const [tx,ty]=key.split(',').map(Number);
+  const ci=key.indexOf(','),tx=+key.slice(0,ci),ty=+key.slice(ci+1);
   if(!unlocked(tx,ty))continue;
   const cx=tx*T,cy=ty*T;
   if(cx<vr[0]||cx>vr[2]||cy<vr[1]||cy>vr[3]+T)continue;
@@ -416,7 +416,7 @@ function plantOffsets(p){
   o.push({ox:bx+(hash(p.x,p.y,k)-.5)*9,oy:by+(hash(p.y,p.x,k+9)-.5)*9,sz:.88+hash(p.x,p.y,k+20)*.24,fl:hash(p.x,p.y,k+40)>.5,ph:hash(p.x,p.y,k+60)*6.28,tint:hash(p.x,p.y,k+80)})}
  return p._off=o;
 }
-function shock(x,y,r,str){for(const pl of PL.values()){const d=Math.hypot(pl.x-x,(pl.y-y)*1.2);if(d<r)pl.v+=(pl.x>=x?1:-1)*(1-d/r)*str*3}}
+function shock(x,y,r,str){const r2=r*r;for(const pl of PL.values()){const dx=pl.x-x,dy=(pl.y-y)*1.2,d2=dx*dx+dy*dy;if(d2<r2){const d=Math.sqrt(d2);pl.v+=(dx>=0?1:-1)*(1-d/r)*str*3}}}
 function movers(dt){
  const M=[];
  for(const h of S.helpers){
@@ -492,11 +492,18 @@ function pushCrops(L,MV){
 }
 /* ---------- ambient life ---------- */
 const TUFTS=[];for(let i=0;i<Math.round(W*H*1.1);i++)TUFTS.push({x:Math.round(hash(i,1,2)*W*T),y:Math.round(14+hash(i,3,4)*(H*T-20)),ph:hash(i,5,6)*6.28,k:i});
+const TUFT_COLS=['#556f2b','#6b8a38','#93b152'];
 function drawTufts(vr){
- for(const t of TUFTS){if(t.x<vr[0]-8||t.x>vr[2]+8||t.y<vr[1]-8||t.y>vr[3]+24)continue;const sw=Math.sin(NOW*1.5+t.ph+t.x*.012)*1.7;
-  for(let b=-1;b<=1;b++){for(let sg=0;sg<3;sg++){
-   g.fillStyle=sg===2?'#93b152':sg===1?'#6b8a38':'#556f2b';
-   g.fillRect(Math.round(t.x+b*3+sw*(sg/2)*(1+Math.abs(b)*.3)),t.y-sg*3-((t.k+b)&1)*2,2,3)}}}
+ const x0=vr[0]-8,x1=vr[2]+8,y0=vr[1]-8,y1=vr[3]+24,vis=[];
+ for(let i=0;i<TUFTS.length;i++){const t=TUFTS[i];if(t.x>=x0&&t.x<=x1&&t.y>=y0&&t.y<=y1)vis.push(t,Math.sin(NOW*1.5+t.ph+t.x*.012)*1.7)}
+ for(let sg=0;sg<3;sg++){
+  g.fillStyle=TUFT_COLS[sg];const h=sg*3,sm=sg*0.5;
+  for(let i=0;i<vis.length;i+=2){const t=vis[i],sw=vis[i+1],ty=t.y-h;
+   g.fillRect(Math.round(t.x-3+sw*sm*1.3),ty-((t.k-1)&1)*2,2,3);
+   g.fillRect(Math.round(t.x+sw*sm),ty-(t.k&1)*2,2,3);
+   g.fillRect(Math.round(t.x+3+sw*sm*1.3),ty-((t.k+1)&1)*2,2,3);
+  }
+ }
 }
 const MEAD_C=['#e0405a','#f6c93a','#f08fb0','#fff0e4','#d96ad6','#ff8a5a','#9ec5ff','#ffffff'];
 function drawMeadow(vr){
@@ -579,11 +586,18 @@ function drawRipples(){
  }
  g.restore();
 }
+let _atmosKey='',_atmosVg=null,_atmosLg=null;
 function drawAtmos(){
- const cw=cv.width,ch=cv.height;
- const cx=cw/2,vg=g.createRadialGradient(cx,ch/2,Math.min(cw,ch)*.35,cx,ch/2,Math.max(cw,ch)*.72);
- vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,18,4,.34)');g.fillStyle=vg;g.fillRect(0,0,cw,ch);
- const lg=g.createLinearGradient(0,0,0,ch);lg.addColorStop(0,'rgba(255,240,190,.07)');lg.addColorStop(1,'rgba(40,60,90,.05)');g.fillStyle=lg;g.fillRect(0,0,cw,ch);
+ const cw=cv.width,ch=cv.height,ak=cw+'x'+ch;
+ if(ak!==_atmosKey){
+  _atmosKey=ak;const cx=cw/2;
+  _atmosVg=g.createRadialGradient(cx,ch/2,Math.min(cw,ch)*.35,cx,ch/2,Math.max(cw,ch)*.72);
+  _atmosVg.addColorStop(0,'rgba(0,0,0,0)');_atmosVg.addColorStop(1,'rgba(8,18,4,.34)');
+  _atmosLg=g.createLinearGradient(0,0,0,ch);
+  _atmosLg.addColorStop(0,'rgba(255,240,190,.07)');_atmosLg.addColorStop(1,'rgba(40,60,90,.05)');
+ }
+ g.fillStyle=_atmosVg;g.fillRect(0,0,cw,ch);
+ g.fillStyle=_atmosLg;g.fillRect(0,0,cw,ch);
  if(RAIN.amt>0.02){
   g.fillStyle='rgba(28,48,72,'+(RAIN.amt*0.14).toFixed(3)+')';
   g.fillRect(0,0,cw,ch);
@@ -679,16 +693,16 @@ function drawChest(ch){
  g.restore();
 }
 function drawStore(){}
-const fx=[];
+const fx=[],MAX_FX=240;
 function burst(x,y,col,n=6,spd=65,up=55){
- for(let i=0;i<n;i++){
+ for(let i=0;i<n&&fx.length<MAX_FX;i++){
   const a=Math.random()*Math.PI*2,sp=(.4+Math.random()*.7)*spd;
   fx.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.45-up*(.6+Math.random()*.6),c:col,sz:2.5+Math.random()*2.5,a:0,life:.45+Math.random()*.3});
  }
 }
 function drawFx(dt){
  for(let i=fx.length-1;i>=0;i--){
-  const f=fx[i];f.a+=dt;if(f.a>=f.life){fx.splice(i,1);continue}
+  const f=fx[i];f.a+=dt;if(f.a>=f.life){const last=fx.pop();if(i<fx.length)fx[i]=last;continue}
   f.vy+=(f.g??190)*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;
   g.globalAlpha=1-f.a/f.life;g.fillStyle=f.c;
   g.beginPath();g.arc(f.x,f.y,f.sz*(1-f.a/f.life*.35),0,7);g.fill();
@@ -1015,6 +1029,7 @@ function clearPlot(p){
  }
  const k=p.x+','+p.y;
  PM.delete(k);
+ for(let j=0;j<4;j++)PL.delete(k+','+j);
  const idx=plots.indexOf(p);
  if(idx>=0)plots.splice(idx,1);
  pop(p.x*T+T/2,p.y*T+34,'Grass','#7dd38a');
@@ -1178,7 +1193,16 @@ function update(dt){
  saveT+=dt;
  if(saveT>=5){saveT=0;saveGame()}
 }
-function loop(t){const dt=Math.min(.1,(t-prev)/1000)*S.speed;prev=t;if(!paused)update(dt);render();ui();requestAnimationFrame(loop)}
+let _uiAcc=0;
+function loop(t){
+ const dt=Math.min(.1,(t-prev)/1000)*S.speed;prev=t;
+ if(paused&&started){requestAnimationFrame(loop);return}
+ if(!paused)update(dt);
+ render();
+ _uiAcc+=dt;
+ if(_uiAcc>=0.15){_uiAcc=0;ui()}
+ requestAnimationFrame(loop);
+}
 function setPause(v){paused=v;if(typeof SND!=='undefined'&&SND.rain)SND.rain(RAIN.amt,paused);document.getElementById('pause').style.display=v?'flex':'none'}
 document.addEventListener('visibilitychange',()=>{if(started)setPause(document.hidden)});
 
@@ -1219,6 +1243,7 @@ function stripWangBg(im){
  x.putImageData(d,0,0);return c;
 }
 function makeTerrainSheets(){
+ if(SHOW_SHORE){
  IM.grassSandT=stripWangBg(IM.grass_sand);
  IM.pondT=stripWangBg(IM.pond);
  IM.sandWaterT=stripWangBg(IM.sand_water);
@@ -1241,8 +1266,9 @@ function makeTerrainSheets(){
    cx.putImageData(cd,0,0);IM[k]=cc;
   }
  }
+ }
  // Create a seafoam-teal Shore Mossling sprite from the Tree/Planter base so no extra asset bloat is needed
- if(IM.harvester){
+ if(SHOW_SHORE&&IM.harvester){
   const sc=document.createElement('canvas');sc.width=IM.harvester.width;sc.height=IM.harvester.height;
   const sx=sc.getContext('2d');sx.drawImage(IM.harvester,0,0);
   const sd=sx.getImageData(0,0,sc.width,sc.height),p=sd.data;

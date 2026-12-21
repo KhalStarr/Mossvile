@@ -1,8 +1,8 @@
-# Mossvile
+# Mossville
 
 A cozy HTML5 Canvas idle-farming game.
 
-- **Current version:** `v134` (`?v=art156` / `mossvile-v134`)
+- **Current version:** `v135` (`?v=art157` / `mossville-v135`)
 
 ## Folder Layout
 
@@ -11,8 +11,8 @@ These are the only files loaded by the browser and service worker:
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Entry redirect into `Hollowbloom.html` |
-| `Hollowbloom.html` | Main game page, UI layout, and script loader |
+| `index.html` | Entry redirect into `Mossville.html` |
+| `Mossville.html` | Main game page, UI layout, and script loader |
 | `styles.css` | All game and modal styling |
 | `sw.js` | Service worker cache & offline support |
 | `manifest.json` | Web app manifest (name, icons, display settings) |
@@ -50,9 +50,9 @@ Shore farming is **hidden, not deleted** (existing save data is preserved safely
 
 ## Bumping a New Version
 To make the live auto-updater trigger cleanly for players, always update all 4 places together:
-1. `Hollowbloom.html` — `?v=artXX` (7 places) and `>vXX<` badge text
-2. `sw.js` — `const CACHE = 'mossvile-vXX';`
-3. `js/ui.js` — `const APP_VER = 'mossvile-vXX';`
+1. `Mossville.html` — `?v=artXX` (7 places) and `>vXX<` badge text
+2. `sw.js` — `const CACHE = 'mossville-vXX';`
+3. `js/ui.js` — `const APP_VER = 'mossville-vXX';`
 4. Push to `main`:
    ```bash
    git push origin main

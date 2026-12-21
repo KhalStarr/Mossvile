@@ -1,8 +1,8 @@
 {
-  "name": "Mossvile",
-  "short_name": "Mossvile",
+  "name": "Mossville",
+  "short_name": "Mossville",
   "description": "Cozy idle herb garden",
-  "start_url": "./Hollowbloom.html",
+  "start_url": "./Mossville.html",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0d100f",

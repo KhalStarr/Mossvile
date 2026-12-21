@@ -355,7 +355,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v134';
+const APP_VER = 'mossville-v135';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
@@ -422,7 +422,7 @@ if($('ver-badge')){
   $('ver-badge').onclick=()=>{if(_liveVer&&_liveVer!==APP_VER)applyLiveUpdate();else checkLiveUpdate(true)};
   $('ver-txt').textContent=_shortVer(APP_VER);
   checkLiveUpdate(false);
-  setInterval(()=>checkLiveUpdate(false),15000);
+  setInterval(()=>{if(!document.hidden)checkLiveUpdate(false)},60000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLiveUpdate(false)});
 }
 
@@ -462,7 +462,7 @@ syncDevBtn();
 /* ---------- Cozy 6-step interactive tutorial ---------- */
 const TUT_STEPS=[
   {
-    t:'Welcome to Mossvile!',
+    t:'Welcome to Mossville!',
     b:'Click any brown soil tile in the center to plant a Wheat seed.',
     done:()=>plots.some(p=>isOn(p)&&p.crop)||Object.values(S.h).some(v=>v>0)
   },

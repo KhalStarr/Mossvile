@@ -1,8 +1,8 @@
-const CACHE = 'mossvile-v134';
+const CACHE = 'mossville-v135';
 const FILES = [
   './',
   './index.html',
-  './Hollowbloom.html',
+  './Mossville.html',
   './styles.css',
   './manifest.json',
   './icon-192.png',

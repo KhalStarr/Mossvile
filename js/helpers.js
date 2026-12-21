@@ -34,8 +34,9 @@ function ccPopCrop(h,crop){
  return taken;
 }
 const dist=(x,y,q)=>Math.hypot(q.x-x,q.y-y);
-function nearestPlot(h,l){let b=null,bd=1e9;for(const p of l){const d=dist(h.x,h.y,plotPt(p));if(d<bd){bd=d;b=p}}return b}
-function nearestOpenCart(h){let b=null,bd=1e9;for(const c of activeCarts()){if(c.state==='idle'&&cartLoadCount(c)<c.cap){const d=dist(h.x,h.y,cartStandOf(c));if(d<bd){bd=d;b=c}}}return b}
+const dist2=(x,y,q)=>{const dx=q.x-x,dy=q.y-y;return dx*dx+dy*dy};
+function nearestPlot(h,l){let b=null,bd=1e18;for(let i=0;i<l.length;i++){const p=l[i],dx=p.x*T+T/2-h.x,dy=p.y*T+T-6-h.y,d=dx*dx+dy*dy;if(d<bd){bd=d;b=p}}return b}
+function nearestOpenCart(h){let b=null,bd=1e18;for(const c of activeCarts()){if(c.state==='idle'&&cartLoadCount(c)<c.cap){const d=dist2(h.x,h.y,cartStandOf(c));if(d<bd){bd=d;b=c}}}return b}
 function pickSeed(requireChest,shoreOnly){
  const match=c=>!CROPS[c].isTree&&(shoreOnly===undefined?true:(shoreOnly?!!CROPS[c].shore:!CROPS[c].shore));
  const st=Object.keys(CROPS).filter(c=>match(c)&&(S.seeds[c]||0)>0&&(!requireChest||chestFor(c)));

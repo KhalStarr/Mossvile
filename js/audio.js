@@ -1,4 +1,4 @@
-/* audio — gentle zero-dependency Web Audio synthesizer for Mossvile */
+/* audio — gentle zero-dependency Web Audio synthesizer for Mossville */
 const SND = (() => {
   let ctx = null, master = null, rainGain = null, rainSrc = null, noiseBuf = null;
   let muted = false, vol = 0.78;
