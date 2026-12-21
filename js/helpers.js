@@ -97,7 +97,12 @@ function farmerThink(h){
   if(shoreWithChest.length){const p=nearestPlot(h,shoreWithChest);return {t:'harvest',p,pt:plotPt(p),d:.7}}
   if(shoreReady.length)S.missingChest=shoreReady[0].crop;
   const shoreSpots=findShoreSpots();
-  if(cs&&CROPS[cs.crop]?.shore&&shoreSpots.length){const p=nearestPlot(h,shoreSpots);return {t:'plant',shore:true,tx:p.x,ty:p.y,pt:plotPt(p),d:.5}}
+  if(cs&&cs.n>0&&CROPS[cs.crop]?.shore){
+   if(shoreSpots.length){const p=nearestPlot(h,shoreSpots);return {t:'plant',shore:true,tx:p.x,ty:p.y,pt:plotPt(p),d:.5}}
+   const rch=chestFor(cs.crop);
+   if(!rch){S.missingChest=cs.crop;return null}
+   return {t:'return_seeds',chest:rch,crop:cs.crop,pt:chestStand(rch),d:.5};
+  }
   if(!cs&&shoreSpots.length){
    const ssc=pickSeed(true,true);
    if(ssc){const fch=chestFor(ssc);return {t:'fetch',crop:ssc,chest:fch,pt:chestStand(fch),d:.6,need:shoreSpots.length}}
@@ -130,7 +135,12 @@ function farmerThink(h){
  }
  if(canPlant){
   const empty=P.filter(p=>p.till&&!p.shore&&!p.crop);
-  if(cs&&!CROPS[cs.crop]?.shore&&empty.length){const p=nearestPlot(h,empty);return {t:'plant',p,pt:plotPt(p),d:.5}}
+  if(cs&&cs.n>0&&!CROPS[cs.crop]?.shore){
+   if(empty.length){const p=nearestPlot(h,empty);return {t:'plant',p,pt:plotPt(p),d:.5}}
+   const rch=chestFor(cs.crop);
+   if(!rch){S.missingChest=cs.crop;return null}
+   return {t:'return_seeds',chest:rch,crop:cs.crop,pt:chestStand(rch),d:.5};
+  }
   if(job==='planter'&&!cs){
    if(empty.length){
     const sc=pickSeed(true,false);
@@ -174,11 +184,11 @@ function checkSafetyNet(){
  saveGame();
  return true;
 }
-const LBL={plant:['Going to plant','Planting'],water:['Going to water','Watering'],harvest:['Going to harvest','Harvesting'],harvest_tree:['Going to tree','Picking fruit'],pickup:['Picking up crop','Grabbing crop'],deliver:['Heading to storage','Dropping off'],fetch:['Going for seeds','Taking seeds'],to_cart_pick:['Heading to chest','Loading bundle'],to_cart_drop:['Hauling to cart','Loading cart']};
+const LBL={plant:['Going to plant','Planting'],water:['Going to water','Watering'],harvest:['Going to harvest','Harvesting'],harvest_tree:['Going to tree','Picking fruit'],pickup:['Picking up crop','Grabbing crop'],deliver:['Heading to storage','Dropping off'],fetch:['Going for seeds','Taking seeds'],return_seeds:['Returning seeds','Storing seeds'],to_cart_pick:['Heading to chest','Loading bundle'],to_cart_drop:['Hauling to cart','Loading cart']};
 function validTask(tk){
  if(tk.t==='to_cart_pick')return !!(tk.chest&&S.chests.includes(tk.chest)&&tk.chest.crop===tk.crop&&tk.chest.autosell&&(S.b[tk.crop]||0)>0&&tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
  if(tk.t==='to_cart_drop')return !!(tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
- if(tk.t==='fetch')return !!(tk.chest&&S.chests.includes(tk.chest)&&(!tk.crop||tk.chest.crop===tk.crop));
+ if(tk.t==='fetch'||tk.t==='return_seeds')return !!(tk.chest&&S.chests.includes(tk.chest)&&(!tk.crop||tk.chest.crop===tk.crop));
  if(tk.t==='deliver')return !!(tk.chest&&S.chests.includes(tk.chest));
  if(tk.t==='pickup')return !!(tk.drop&&ITEM_DROPS.includes(tk.drop));
  if(tk.t==='harvest_tree')return !!(tk.tree&&S.trees.includes(tk.tree)&&tk.tree.p>=1);
@@ -248,6 +258,17 @@ function finishTask(h,tk){
    if(have>0){h.cs={crop:c,n:have};const fcx=(ch?ch.x:STORE.tx)*T+32,fcy=(ch?ch.y:STORE.ty)*T+50;pop(fcx,fcy-30,'Seeds ×'+have,'#e8c56b')}
   }
  }
+ else if(tk.t==='return_seeds'&&h.cs&&h.cs.n>0){
+  const ch=tk.chest||chestFor(h.cs.crop);
+  if(!ch||!ch.crop){S.missingChest=h.cs.crop;return}
+  const n=h.cs.n,c=h.cs.crop;
+  S.seeds[c]=(S.seeds[c]||0)+n;
+  h.cs=null;
+  const cx=ch.x*T+32,cy=ch.y*T+50;
+  pop(cx,cy-30,'Returned ×'+n,'#e8c56b');
+  ch._b=.35;burst(cx,cy-22,'#e8c56b',6,48,40);
+  if(typeof SND!=='undefined')SND.plant();
+ }
  else if(tk.t==='to_cart_pick'&&tk.chest&&tk.crop){
   const c=tk.cart||CART;
   const avail=S.b[tk.crop]||0,hRoom=Math.max(0,hCap(h)-ccTotal(h.cc)),cRoom=Math.max(0,c.cap-cartLoadCount(c)-ccTotal(h.cc));
@@ -310,6 +331,7 @@ function idleLabel(h){
   return 'Waiting for crops';
  }
  if((h.job==='harvester'||h.job==='orchard'||h.job==='shore')&&ccFirst(h.cc)&&!chestFor(ccFirst(h.cc).crop))return 'Need '+CROPS[ccFirst(h.cc).crop].n+' chest!';
+ if((h.job==='planter'||h.job==='shore')&&h.cs&&h.cs.n>0&&!chestFor(h.cs.crop))return 'Need '+CROPS[h.cs.crop].n+' chest!';
  const emptyN=h.job==='planter'&&plots.some(p=>isOn(p)&&p.till&&!p.crop);
  if(emptyN&&!h.cs){
   const sWith=pickSeed(true),sAny=pickSeed(false);
