@@ -18,6 +18,9 @@ function saveGame() {
         groups: [...S.groups],   // Set -> Array
         fences: S.fences,        // { 'x,y': 1 }
         paths: S.paths,          // { 'x,y': 'dirt' | 'cobble' }
+        sand: S.sand || {},
+        water: S.water || {},
+        unlockedTrees: [...(S.unlockedTrees || [])],
         benches: (S.benches || []).map(b => ({ x: b.x, y: b.y, dir: b.dir || 'S' })),
         trees: (S.trees || []).map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: tr.p ?? 0 })),
         chests: S.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop || null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0 })),
@@ -39,9 +42,9 @@ function saveGame() {
             x: h.x, y: h.y, dir: h.dir,
             cc: h.cc || null, cs: h.cs || null
         })),
-        // Save only tilled plots (dynamic freeform placement)
-        plots: plots.filter(p => p.till).map(p => ({
-            x: p.x, y: p.y, till: true, crop: p.crop, p: p.p, wet: p.wet
+        // Save tilled soil plots and active shoreline crop plots
+        plots: plots.filter(p => p.till || p.shore).map(p => ({
+            x: p.x, y: p.y, till: !!p.till, shore: !!p.shore, crop: p.crop, p: p.p, wet: p.wet
         }))
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -80,9 +83,12 @@ function loadGame() {
     const layoutV2 = data.layout === 2;
     S.fences = layoutV2 && data.fences && typeof data.fences === 'object' ? { ...data.fences } : {};
     S.paths = layoutV2 && data.paths && typeof data.paths === 'object' ? { ...data.paths } : {};
+    S.sand = layoutV2 && data.sand && typeof data.sand === 'object' ? { ...data.sand } : {};
+    S.water = layoutV2 && data.water && typeof data.water === 'object' ? { ...data.water } : {};
     S.trees = layoutV2 && Array.isArray(data.trees)
         ? data.trees.filter(tr => tr && typeof tr.x === 'number' && typeof tr.y === 'number' && CROPS[tr.type] && CROPS[tr.type].isTree).map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: Math.max(0, Math.min(1, tr.p ?? 0)), claim: null, _b: 0 }))
         : [];
+    S.unlockedTrees = new Set([...(Array.isArray(data.unlockedTrees) ? data.unlockedTrees.filter(k => CROPS[k] && CROPS[k].isTree) : []), ...S.trees.map(tr => tr.type)]);
     S.benches = layoutV2 && Array.isArray(data.benches)
         ? data.benches.filter(b => b && typeof b.x === 'number' && typeof b.y === 'number').map(b => ({ x: b.x, y: b.y, dir: ['N','S','E','W'].includes(b.dir) ? b.dir : 'S' }))
         : [];
@@ -111,14 +117,15 @@ function loadGame() {
         plots.length = 0;
         PM.clear();
         (data.plots || []).forEach(saved => {
-            if (!saved.till) return;
+            const isSh = !!saved.shore;
+            if (!saved.till && !isSh) return;
             if (saved.x === STORE.tx && saved.y === STORE.ty) return;
             if (saved.x < 0 || saved.x >= W || saved.y < 0 || saved.y >= H) return;
             const pl = {
-                x: saved.x, y: saved.y, g: 'free', till: true,
+                x: saved.x, y: saved.y, g: isSh ? 'shore' : 'free', till: !!saved.till, shore: isSh,
                 crop: validCrop(saved.crop) ? saved.crop : null,
                 p: validCrop(saved.crop) ? (saved.p ?? 0) : 0,
-                wet: validCrop(saved.crop) ? !!saved.wet : false,
+                wet: isSh ? true : (validCrop(saved.crop) ? !!saved.wet : false),
                 claim: null, v: null, _off: null, _st: null
             };
             plots.push(pl);
@@ -175,6 +182,9 @@ function resetGameState() {
     S.groups = new Set(['base']);
     S.fences = {};
     S.paths = {};
+    S.sand = {};
+    S.water = {};
+    S.unlockedTrees = new Set();
     S.benches = [];
     S.trees = [];
     S.chests = [{ x: 16, y: 6, crop: 'wheat', autosell: false, autobuy: false, paid: 0, _b: 0 }];

@@ -15,7 +15,7 @@ function setTool(t){
   document.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===toolMode));
   const bb=$('btn-build'),bp=$('build-pop');
   if(bb){
-    const lbl={soil:'Build · Soil',dirt:'Build · Dirt',cobble:'Build · Cobble',fence:'Build · Fence',bench:'Build · Bench',tree:'Plant · '+CROPS[treeType].n+' Tree',chest:'Build · Chest',erase:'Build · Erase'};
+    const lbl={soil:'Build · Soil',sand:'Build · Sand',water:'Build · Water',dirt:'Build · Dirt',cobble:'Build · Cobble',fence:'Build · Fence',bench:'Build · Bench',tree:'Plant · '+CROPS[treeType].n+' Tree',chest:'Build · Chest',erase:'Build · Erase'};
     bb.textContent=lbl[toolMode]||'Build';
     bb.classList.toggle('open',toolMode!=='play'||(bp&&bp.classList.contains('open')));
   }
@@ -27,6 +27,8 @@ function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  const ripeMiss=P.find(p=>p.crop&&p.p>=1&&!chestFor(p.crop));
  const miss=carryMiss?carryMiss.cc.crop:(S.missingChest&&!chestFor(S.missingChest)?S.missingChest:(ripeMiss?ripeMiss.crop:null));
  if(toolMode==='soil')t='Click or drag unlocked grass to place soil';
+ else if(toolMode==='sand')t='Click or drag unlocked grass to paint shoreline sand';
+ else if(toolMode==='water')t='Click or drag unlocked grass or sand to paint water';
  else if(toolMode==='dirt')t='Click or drag to paint dirt paths';
  else if(toolMode==='cobble')t='Click or drag to paint cobblestone paths';
  else if(toolMode==='fence')t='Click or drag to place auto-connecting wooden fences';
@@ -108,14 +110,16 @@ function buyLand(){const L=LAND[S.land];if(!L||S.coins<L.cost)return;S.coins-=L.
 function buyCart(){const n=cartCount();if(n>=MAX_CARTS)return;const cost=CART_COSTS[n];if(S.coins<cost)return;S.coins-=cost;S.carts=n+1;S.track2=S.carts>=2;const ac=activeCarts(),lead=CARTS[0];ac.forEach((c,i)=>{c.x=cartParkX(c);if(i===ac.length-1){c.state=lead.state;c.items=[];c.waitT=0}});if(typeof SND!=='undefined')SND.unlock();const last=ac[ac.length-1];pop(last.x,trackYOf(last)*T-24,'Minecart #'+S.carts+' hitched!','#7dd38a');saveGame();ui(true)}
 const _ob=$('optbuy');if(_ob)_ob.onchange=e=>S.autobuy=e.target.checked;
 const ALLC=Object.keys(CROPS);
-const SEEDC=ALLC.filter(c=>!CROPS[c].isTree);let invSig='',shopSig='',chestSig='',activeChest=null,shopTab='seeds';
+const SEEDC=ALLC.filter(c=>!CROPS[c].isTree&&!CROPS[c].shore);
+let invSig='',shopSig='',chestSig='',activeChest=null,shopTab='seeds';
 function syncShopTabs(){
- const unlocked=treesUnlocked();
+ const tUn=treesUnlocked(),sUn=shoreUnlocked();
  document.querySelectorAll('.shop-tab').forEach(b=>{
   const on=b.dataset.stab===shopTab;
   b.classList.toggle('on',on);
   b.setAttribute('aria-selected',on?'true':'false');
-  if(b.dataset.stab==='trees')b.textContent=unlocked?'Trees':'Trees 🔒';
+  if(b.dataset.stab==='trees')b.textContent=tUn?'Trees':'Trees 🔒';
+  if(b.dataset.stab==='shore')b.textContent=sUn?'Shore':'Shore 🔒';
  });
 }
 function sellHelper(i){
@@ -137,12 +141,26 @@ function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
  syncShopTabs();
  const trOpen=treesUnlocked();
  if(shopTab==='trees'){
-  const sg='trees|'+(trOpen?1:0)+'|'+S.coins+'|'+S.trees.length+'|'+treeType;if(sg===shopSig)return;shopSig=sg;
+  const sg='trees|'+(trOpen?1:0)+'|'+S.coins+'|'+S.trees.length+'|'+[...(S.unlockedTrees||[])].join()+'|'+treeType;if(sg===shopSig)return;shopSig=sg;
   const note=trOpen?'':`<div class="dim" style="font-size:12px;padding:8px 10px;margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.04);text-align:center">Unlock <b style="color:#f3c969">Pumpkin</b> in the Seeds tab to start planting fruit trees.</div>`;
-  $('invs').innerHTML=note+TREE_TYPES.map(c=>{const k=CROPS[c],cnt=S.trees.filter(tr=>tr.type===c).length;
-   if(!trOpen)return `<div class="srow tree-row locked" style="opacity:.62"><img src="${ASSETS['tree_'+c+'.png']}" style="filter:grayscale(.75) brightness(.8)"><span><b>${k.n} Tree</b> <span class="dim">· unlock Pumpkin first · sells ${fmtNum(k.sell)}c/fruit</span></span><button disabled>Locked</button></div>`;
+  $('invs').innerHTML=note+TREE_TYPES.map((c,i)=>{const k=CROPS[c],cnt=S.trees.filter(tr=>tr.type===c).length,open=treeUnlocked(c);
+   if(!open){const req=i===0?'Pumpkin':CROPS[TREE_TYPES[i-1]].n+' Tree';return `<div class="srow tree-row locked" style="opacity:.62"><img src="${ASSETS['tree_'+c+'.png']}" style="filter:grayscale(.75) brightness(.8)"><span><b>${k.n} Tree</b> <span class="dim">· plant ${req} first · sells ${fmtNum(k.sell)}c/fruit</span></span><button disabled>Locked</button></div>`;}
    return `<div class="srow tree-row"><img src="${ASSETS['tree_'+c+'.png']}"><span><b>${k.n} Tree</b> <span class="dim">· ${cnt} planted · ${k.t}s · sells ${fmtNum(k.sell)}c/fruit</span></span><button data-tr="${c}" ${S.coins<k.treeCost?'disabled':''}>Plant · ${fmtNum(k.treeCost)}c</button></div>`}).join('');
-  if(trOpen)$('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
+  if(trOpen)$('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(!treeUnlocked(c)||S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
+  return;
+ }
+ if(shopTab==='shore'){
+  const shOpen=shoreUnlocked();
+  const sg='shore|'+(shOpen?1:0)+'|'+SHORE_TYPES.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+'|'+S.coins;if(sg===shopSig)return;shopSig=sg;
+  const note=shOpen
+   ?`<div class="dim" style="font-size:12px;padding:8px 10px;margin-bottom:8px;border:1px solid rgba(125,211,138,.22);border-radius:10px;background:rgba(125,211,138,.06);text-align:center">Shoreline crops grow on <b style="color:#e4c688">Sand</b> tiles placed next to <b style="color:#63b3ed">Water</b> — always hydrated!</div>`
+   :`<div class="dim" style="font-size:12px;padding:8px 10px;margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.04);text-align:center">Plant all 5 fruit trees (Apple through <b style="color:#f3c969">Cherry</b>) to unlock shoreline crops.</div>`;
+  $('invs').innerHTML=note+SHORE_TYPES.map((c,i)=>{const k=CROPS[c],prevOpen=i===0?shOpen:S.crops.has(SHORE_TYPES[i-1]);
+   if(S.crops.has(c))return `<div class="srow"><img src="${ASSETS[c+'_seed.png']}"><span><b>${k.n}</b> <span class="dim">· ${S.seeds[c]} seeds · sells ${fmtNum(k.sell)}c</span></span><button data-b="${c}" data-n="1" ${S.coins<k.seed?'disabled':''}>+1 · ${fmtNum(k.seed)}c</button><button data-b="${c}" data-n="5" ${S.coins<k.seed*5?'disabled':''}>+5 · ${fmtNum(k.seed*5)}c</button></div>`;
+   if(!shOpen||!prevOpen){const req=!shOpen?'all 5 trees':CROPS[SHORE_TYPES[i-1]].n;return `<div class="srow locked" style="opacity:.62"><img src="${ASSETS[c+'_seed.png']}" style="filter:grayscale(.75) brightness(.8)"><span><b>${k.n}</b> <span class="dim">· unlock ${req} first · sells ${fmtNum(k.sell)}c</span></span><button disabled>Locked</button></div>`;}
+   return `<div class="srow locked" style="opacity:.78"><img src="${ASSETS[c+'_seed.png']}" style="filter:grayscale(.7) brightness(.8)"><span><b>${k.n}</b> <span class="dim">· locked · sells ${fmtNum(k.sell)}c</span></span><button data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock · ${fmtNum(k.u)}c</button></div>`}).join('');
+  $('invs').querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>{const c=b.dataset.b,n=+b.dataset.n,cost=CROPS[c].seed*n;if(S.coins>=cost){S.coins-=cost;S.seeds[c]+=n;shopSig='';ui(true)}});
+  $('invs').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const c=b.dataset.u,k=CROPS[c];if(!S.crops.has(c)&&S.coins>=k.u){S.coins-=k.u;S.crops.add(c);if(typeof SND!=='undefined')SND.unlock();pop(VX+110,70,k.n+' unlocked!','#7dd38a');invSig='';shopSig='';syncShopTabs();ui(true)}});
   return;
  }
  const sg='seeds|'+SEEDC.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+S.coins;if(sg===shopSig)return;shopSig=sg;
@@ -287,7 +305,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v90';
+const APP_VER = 'mossvile-v91';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
