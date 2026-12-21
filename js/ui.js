@@ -8,6 +8,7 @@ function buildToggle(v){
   el.classList.toggle('open',open);
   const bb=$('btn-build');if(bb)bb.classList.toggle('open',open||toolMode!=='play');
   const h=$('hint');if(h)h.classList.toggle('lift',open);
+  if(open)closeModals();
   if(!open&&toolMode!=='play')setTool('play');
 }
 function setTool(t){
@@ -258,8 +259,8 @@ function invUpdate(){shopUpdate();renderChestModal();renderChestsMgr();if(!$('in
  $('invt').textContent=fmtNum(tot);$('sellall').disabled=!tot;
  $('invg').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>sellCrop(b.dataset.s))}
 
-function closeModals(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
-function openModal(id){const was=$(id).classList.contains('open');closeModals();seedToggle(false);buildToggle(false);if(!was)$(id).classList.add('open');if(id==='inv'){invSig='';invUpdate()}else if(id==='m-shop'){shopSig='';shopUpdate()}else if(id==='m-chest'){chestSig='';renderChestModal()}else ui(true)}
+function closeModals(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));['btn-shop','btn-helpers','btn-land'].forEach(id=>{const b=$(id);if(b)b.classList.remove('open')})}
+function openModal(id){const was=$(id).classList.contains('open');closeModals();seedToggle(false);buildToggle(false);if(!was){$(id).classList.add('open');const _mb={'m-shop':'btn-shop','m-helpers':'btn-helpers','m-land':'btn-land'}[id];if(_mb&&$(_mb))$(_mb).classList.add('open');}if(id==='inv'){invSig='';invUpdate()}else if(id==='m-shop'){shopSig='';shopUpdate()}else if(id==='m-chest'){chestSig='';renderChestModal()}else ui(true)}
 $('btn-shop').onclick=()=>{shopTab=S.map==='orchard'?'trees':'seeds';shopSig='';openModal('m-shop');shopUpdate()};
 document.querySelectorAll('#map-bar .map-pill[data-map]').forEach(b=>b.onclick=()=>{if(typeof switchMap==='function')switchMap(b.dataset.map)});
 $('btn-helpers').onclick=()=>openModal('m-helpers');
