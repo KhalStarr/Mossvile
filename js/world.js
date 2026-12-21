@@ -22,15 +22,15 @@ const _smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(
 /* ---------- pond layout ---------- */
 function genPondList(){
  const rnd=_rng(WORLD_SEED),list=[],trY=HOME[3]+1;
- const hx0=HOME[0]-2,hx1=HOME[2]+2,hy0=HOME[1]-2,hy1=trY+3;
+ const hx0=HOME[0]-10,hx1=HOME[2]+11,hy0=HOME[1]-2,hy1=trY+3;
  // [radius in tiles, has beach]  — a couple of big sandy lakes plus lots of mini ponds
- const spec=[[5.4,1],[4.7,1],[3.6,1],[3.2,0],[2.9,1],[2.5,0],[2.3,0],[2.0,0],[1.8,0],[1.6,0],[1.5,0],[2.1,1]];
+ const spec=[[6.4,1],[5.6,1],[4.6,1],[3.8,0],[3.4,1],[3.0,0],[2.8,0],[2.6,0],[2.5,0],[2.4,0],[2.3,0],[2.7,1]];
  for(const [R,beach] of spec){
-  const bw=beach?1.6+R*.2:0,ext=R*1.25+bw+1;
+  const bw=beach?1.3+R*.1:0,ext=R*1.25+bw+1;
   for(let tries=0;tries<1500;tries++){
    const cx=ext+2+rnd()*(W-2*(ext+2)),cy=ext+2+rnd()*(H-2*(ext+2));
    const mx=Math.max(hx0-cx,0,cx-hx1),my=Math.max(hy0-cy,0,cy-hy1);
-   if(Math.hypot(mx,my)<ext)continue;
+   if(Math.hypot(mx,my)<ext*.8)continue;
    if(list.some(q=>Math.hypot(q.cx-cx,q.cy-cy)<(q.ext+ext)*.85))continue;
    list.push({cx,cy,R,bw,ext,beach,asp:.7+rnd()*.3,rot:rnd()*3.14,a1:rnd()*6.28,a2:rnd()*6.28,a3:rnd()*6.28,dir:rnd()*6.28});
    break;
@@ -46,115 +46,88 @@ function pondDist(p,x,y){ // returns [d, beachBandInD]  (d<1 = water)
  return [r/rt,band];
 }
 
-/* ---------- terrain painter (half-resolution, cached) ---------- */
+/* ---------- terrain: Wang tilesets (dual grid) ---------- */
+const WANG={pond:null,sandwater:null,grasssand:null};
+const WANG_SRC={pond:'world_assets/wang_pond.png',sandwater:'world_assets/wang_sandwater.png',grasssand:'world_assets/wang_grasssand.png'};
+let WTILES=[],_wangLoaded=0;
+const WANG_MAP={8:0,12:1,4:2,7:3,11:4,10:5,15:6,5:7,13:8,14:9,2:10,3:11,1:12,9:13,6:14}; // corner mask (NW1 NE2 SW4 SE8) -> tile in the 5x4 sheet
+function loadWang(){
+ for(const k in WANG_SRC){
+  const im=new Image();
+  im.onload=()=>{WANG[k]={img:im,map:WANG_MAP};_wangLoaded++};
+  im.src=WANG_SRC[k]+(self.MOSSVILLE_ART?'?v='+self.MOSSVILLE_ART:'');
+ }
+}
 function buildTerrain(){
  WPONDS=genPondList();
- TERR_FLAGS=new Uint8Array(W*H);
+ TERR_FLAGS=new Uint8Array(W*H);WTILES=[];
  WATERT.length=0;SHORE_PTS.length=0;WLILY.length=0;
- // tile flags
- const smp=[[.5,.5],[.2,.2],[.8,.2],[.2,.8],[.8,.8]];
+ const VW_=W+1,VH_=H+1,VW=new Uint8Array(VW_*VH_),VS=new Uint8Array(VW_*VH_);
+ // vertex field: VW bit1 = bank-pond water, bit2 = beach-lake water; VS = sandy ground (beach incl. water)
  for(const p of WPONDS){
-  const x0=Math.max(0,Math.floor(p.cx-p.ext-1)),x1=Math.min(W-1,Math.ceil(p.cx+p.ext+1));
-  const y0=Math.max(0,Math.floor(p.cy-p.ext-1)),y1=Math.min(H-1,Math.ceil(p.cy+p.ext+1));
+  const x0=Math.max(0,Math.floor(p.cx-p.ext-1)),x1=Math.min(W,Math.ceil(p.cx+p.ext+1));
+  const y0=Math.max(0,Math.floor(p.cy-p.ext-1)),y1=Math.min(H,Math.ceil(p.cy+p.ext+1));
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-   let water=false;
-   for(const [ox,oy] of smp){if(pondDist(p,x+ox,y+oy)[0]<1.0){water=true;break}}
-   const idx=y*W+x;
-   if(water){TERR_FLAGS[idx]|=2;TERR_FLAGS[idx]&=~4}
-   else if(p.beach&&!(TERR_FLAGS[idx]&2)){const [d,b]=pondDist(p,x+.5,y+.5);if(d<1+b*.92)TERR_FLAGS[idx]|=4}
+   const [d,b]=pondDist(p,x,y),i=y*VW_+x;
+   if(d<1){VW[i]|=p.beach?2:1;VS[i]=1}
+   else if(p.beach&&d<1+b*.95)VS[i]=1;
   }
  }
- for(let i=0;i<W*H;i++)if(TERR_FLAGS[i]&2)TERR_FLAGS[i]&=~4;
- // water tile lists + shore points + lily pads
- const rnd=_rng(WORLD_SEED+11);
+
+ // round the vertex fields off (majority filter) so ponds come out as soft blobs, not stair-steps
+ const smooth=(F,bit,passes)=>{for(let k=0;k<passes;k++){const N=F.slice();for(let y=1;y<H;y++)for(let x=1;x<W;x++){let c=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(F[(y+dy)*VW_+x+dx]&bit)c++;const i=y*VW_+x;if(c>=5)N[i]|=bit;else N[i]&=~bit}F.set(N)}};
+ smooth(VW,1,2);smooth(VW,2,2);
+ for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){const i=y*VW_+x;if(VS[i]&&!(VW[i]))VS[i]=1}
+ const VSb=new Uint8Array(VW_*VH_);for(let i=0;i<VS.length;i++)VSb[i]=VS[i]&&!(VW[i]&1)?1:0;
+ smooth(VSb,1,2);
+ for(let i=0;i<VS.length;i++)VS[i]=VSb[i]||(VW[i]&2)?1:0;
+ // sand must fully surround beach-lake water, and bank ponds stay pure grass
+ for(let y=1;y<H;y++)for(let x=1;x<W;x++){if(VW[y*VW_+x]&2){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)VS[(y+dy)*VW_+x+dx]=1}}
+ const vi=(x,y)=>y*VW_+x;
+ const water=[],beachW=[];
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  if(!(TERR_FLAGS[y*W+x]&2))continue;
-  WATERT.push({x:x*T,y:y*T,ph:rnd()*6.28,o:[[8+rnd()*44,8+rnd()*44],[8+rnd()*44,8+rnd()*44]],r:rnd()});
-  const edge=!(x>0&&(TERR_FLAGS[y*W+x-1]&2))||!(x<W-1&&(TERR_FLAGS[y*W+x+1]&2))||!(y>0&&(TERR_FLAGS[(y-1)*W+x]&2))||!(y<H-1&&(TERR_FLAGS[(y+1)*W+x]&2));
-  if(edge)SHORE_PTS.push({x:x*T+T/2,y:y*T+T/2});
+  const c=[vi(x,y),vi(x+1,y),vi(x,y+1),vi(x+1,y+1)];
+  let wm=0,sm=0,bw=false;
+  c.forEach((k,j)=>{if(VW[k]){wm|=1<<j;if(VW[k]&2)bw=true}if(VS[k])sm|=1<<j});
+  const idx=y*W+x;
+  if(wm){TERR_FLAGS[idx]|=2}
+  else if(sm)TERR_FLAGS[idx]|=4;
+  if(sm)WTILES.push({x,y,s:'grasssand',m:sm,l:0});
+  if(wm)WTILES.push({x,y,s:bw?'sandwater':'pond',m:wm,l:1});
+  if(wm===15)water.push({x,y});
+  if(wm&&wm!==15)SHORE_PTS.push({x:x*T+T/2,y:y*T+T/2});
  }
+ WTILES.sort((a,b)=>a.l-b.l);
+ const rnd=_rng(WORLD_SEED+11);
+ for(const t of water)WATERT.push({x:t.x*T,y:t.y*T,ph:rnd()*6.28,o:[[8+rnd()*44,8+rnd()*44],[8+rnd()*44,8+rnd()*44]],r:rnd()});
  for(const p of WPONDS){
-  const n=p.R<2?1:Math.round(p.R*1.1);
+  const n=p.R<2.2?1:Math.round(p.R*1.1);
   for(let t=0,got=0;t<80&&got<n;t++){
    const a=rnd()*6.28,rr=Math.sqrt(rnd())*p.R*.62;
    const x=p.cx+Math.cos(a)*rr*p.asp,y=p.cy+Math.sin(a)*rr*p.asp;
-   if(pondDist(p,x,y)[0]>.62)continue;
+   if(pondDist(p,x,y)[0]>.55)continue;
    if(WLILY.some(l=>Math.hypot(l.x-x*T,l.y-y*T)<44))continue;
    WLILY.push({k:'lily_'+Math.floor(rnd()*5),x:x*T,y:y*T,sc:.85+rnd()*.3,ph:rnd()*6.28});got++;
   }
  }
- // paint
- const HW=W*32,HH=H*32;
- _terrCv=document.createElement('canvas');_terrCv.width=HW;_terrCv.height=HH;
- const tc=_terrCv.getContext('2d'),img=tc.createImageData(HW,HH),D=img.data;
- const put=(i,r,g_,b,a=255)=>{D[i]=r;D[i+1]=g_;D[i+2]=b;D[i+3]=a};
- for(const p of WPONDS){
-  const x0=Math.max(0,Math.floor((p.cx-p.ext-1)*32)),x1=Math.min(HW-1,Math.ceil((p.cx+p.ext+1)*32));
-  const y0=Math.max(0,Math.floor((p.cy-p.ext-1)*32)),y1=Math.min(HH-1,Math.ceil((p.cy+p.ext+1)*32));
-  for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){
-   const wx=(X+.5)/32,wy=(Y+.5)/32;
-   let [d,band]=pondDist(p,wx,wy);
-   const n=(_vn(X*.085,Y*.085,41)-.5)*.11+(_h2(X,Y)-.5)*.018;
-   d+=n;
-   const i=(Y*HW+X)*4,rr=_h2(X*7+3,Y*13+5);
-   if(d<1){ // ---- water
-    if(D[i+3]===255&&D[i]<110&&D[i+2]>100&&false)continue;
-    const depth=1-d,jit=(rr-.5)*.10;
-    const dd=depth+jit;
-    if(dd<.045)put(i,228,246,238);
-    else if(dd<.14)put(i,138,208,204);
-    else if(dd<.3)put(i,98,180,188);
-    else if(dd<.55)put(i,66,150,168);
-    else if(dd<.8)put(i,48,126,152);
-    else put(i,40,108,138);
-    // soft light streaks & sparkle texture
-    const st=_vn(X*.05+wy*.0,Y*.22,57);
-    if(dd>.14&&st>.72&&rr>.45)put(i,120,196,206);
-    if(rr<.012&&dd>.1)put(i,214,244,244);
-   }else if(p.beach&&d<1+band){ // ---- beach
-    const t=(d-1)/band;
-    if(t>.72&&rr<(t-.72)/.28*1.05)continue;       // dither into grass
-    let c;
-    if(t<.12)c=[190,164,112];                       // wet sand
-    else if(t<.2)c=[214,190,136];
-    else{
-     const v=_vn(X*.12,Y*.12,23);
-     c=v>.62?[240,224,172]:v>.34?[231,213,158]:[222,202,146];
-    }
-    if(rr<.045)c=[176,152,104];                      // pebbles
-    else if(rr>.985)c=[250,238,196];
-    if(t>.72&&rr>.9)c=[126,150,64];                  // grass bits creeping in
-    put(i,c[0],c[1],c[2]);
-   }else if(!p.beach&&d<1.15){ // ---- mossy bank
-    const t=(d-1)/.15;
-    if(rr<t*1.05)continue;
-    const c=_vn(X*.2,Y*.2,31)>.5?[88,104,58]:[72,90,48];
-    put(i,c[0],c[1],c[2]);
-   }
-  }
- }
- // soften the water/bank edge with a thin dark rim so ponds feel carved into the grass
- for(let Y=1;Y<HH-1;Y++)for(let X=1;X<HW-1;X++){
-  const i=(Y*HW+X)*4;
-  if(D[i+3]!==255)continue;
-  const isW=D[i+2]>110&&D[i]<150&&D[i+1]>90;
-  if(!isW)continue;
-  const nb=[(Y*HW+X-1)*4,(Y*HW+X+1)*4,((Y-1)*HW+X)*4,((Y+1)*HW+X)*4];
-  for(const j of nb){if(D[j+3]===0){put(i,34,78,92);break}}
- }
- tc.putImageData(img,0,0);
  _terrBuilt=true;
+ if(!_wangLoaded&&!_wangStarted){_wangStarted=true;loadWang()}
 }
+let _wangStarted=false;
 
-/* ---------- animated water + lilies (drawn over the cached terrain) ---------- */
+/* ---------- animated water + lilies (drawn over the wang tiles) ---------- */
 function drawWorldPond(){
  if(!_terrBuilt)buildTerrain();
  const vr=viewRect(0);
- const sx=Math.max(0,Math.floor(vr[0]/2)),sy=Math.max(0,Math.floor(vr[1]/2));
- const ex=Math.min(W*32,Math.ceil(vr[2]/2)),ey=Math.min(H*32,Math.ceil(vr[3]/2));
- if(ex>sx&&ey>sy){g.imageSmoothingEnabled=false;g.drawImage(_terrCv,sx,sy,ex-sx,ey-sy,sx*2,sy*2,(ex-sx)*2,(ey-sy)*2)}
  const m=64,x0=vr[0]-m,x1=vr[2]+m,y0=vr[1]-m,y1=vr[3]+m;
- g.save();
+ g.save();g.imageSmoothingEnabled=false;
+ for(let i=0;i<WTILES.length;i++){
+  const t=WTILES[i],px=t.x*T,py=t.y*T;
+  if(px<x0||px>x1||py<y0||py>y1)continue;
+  const w=WANG[t.s];if(!w)continue;
+  const idx=w.map[t.m];if(idx===undefined)continue;
+  g.drawImage(w.img,(idx%5)*64,((idx/5)|0)*64,64,64,px,py,T+.5,T+.5);
+ }
  for(let i=0;i<WATERT.length;i++){
   const t=WATERT[i];
   if(t.x<x0||t.x>x1||t.y<y0||t.y>y1)continue;
