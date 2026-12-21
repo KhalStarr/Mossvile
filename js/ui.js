@@ -120,7 +120,7 @@ document.addEventListener('pointerdown',e=>{
   if(pop&&pop.classList.contains('open')&&!pop.contains(e.target)&&(!sb||!sb.contains(e.target)))seedToggle(false);
 });
 
-addEventListener('keydown',e=>{const i=+e.key-1;const l=ownedSeeds();if(l[i]){S.sel=l[i];ui(true)}});
+addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;const i=+e.key-1;const l=ownedSeeds();if(l[i]){S.sel=l[i];ui(true)}});
 
 function buyLand(){const L=LAND[S.land];if(!L||S.coins<L.cost)return;S.coins-=L.cost;S.land++;S.groups.add(L.g);activeCarts().forEach(c=>{if(c.state==='idle')c.x=cartParkX(c)});clearLand();frameFarm(false);pop(STORE.x,STORE.y+80,'Land expanded!','#7dd38a');saveGame();ui(true)}
 function buyCart(){const n=cartCount();if(n>=MAX_CARTS)return;const cost=CART_COSTS[n];if(S.coins<cost)return;S.coins-=cost;S.carts=n+1;S.track2=S.carts>=2;syncCartCaps();const ac=activeCarts(),lead=CARTS[0];ac.forEach((c,i)=>{c.x=cartParkX(c);if(i===ac.length-1){c.state=lead.state;c.items=[];c.waitT=0}});if(typeof SND!=='undefined')SND.unlock();const last=ac[ac.length-1];pop(last.x,trackYOf(last)*T-24,'Minecart #'+S.carts+' hitched!','#7dd38a');saveGame();ui(true)}
@@ -276,7 +276,7 @@ document.querySelectorAll('.modal').forEach(m=>m.addEventListener('pointerdown',
 function invToggle(v){const open=v===undefined?!$('inv').classList.contains('open'):v;if(open){closeModals();buildToggle(false)}$('inv').classList.toggle('open',open);invSig='';invUpdate()}
 $('invx').onclick=()=>invToggle(false);$('sellall').onclick=sellAll;
 $('inv').addEventListener('pointerdown',e=>{if(e.target===$('inv'))invToggle(false)});
-addEventListener('keydown',e=>{if(e.key==='i'||e.key==='I'){seedToggle(false);invToggle()}if(e.key==='Escape'){buildToggle(false);if(toolMode!=='play')setTool('play');closeModals();seedToggle(false)}if(e.key==='q'||e.key==='e'){const l=ownedSeeds();if(!l.length)return;const i=l.indexOf(S.sel),n=(i+(e.key==='e'?1:l.length-1)+l.length)%l.length;S.sel=l[n];ui(true)}});
+addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='i'||e.key==='I'){seedToggle(false);invToggle()}if(e.key==='Escape'){buildToggle(false);if(toolMode!=='play')setTool('play');closeModals();seedToggle(false)}if(e.key==='q'||e.key==='e'){const l=ownedSeeds();if(!l.length)return;const i=l.indexOf(S.sel),n=(i+(e.key==='e'?1:l.length-1)+l.length)%l.length;S.sel=l[n];ui(true)}});
 function fit(){const st=$('stage'),mob=innerWidth<=820,w=st.clientWidth-(mob?0:24),h=st.clientHeight-(mob?0:24);setView();if(mob){cv.height=Math.max(320,Math.round(VW*T*(h/Math.max(1,w))));$('wrap').style.width='100%';$('wrap').style.height='100%';return}cv.height=512;const ar=VW*T/512,W2=Math.max(100,Math.min(w,h*ar));$('wrap').style.width=W2+'px';$('wrap').style.height=W2/ar+'px'}
 new ResizeObserver(fit).observe($('stage'));addEventListener('resize',fit);fit();
 function syncTitle() {
@@ -725,3 +725,85 @@ if($('zone-clear'))$('zone-clear').onclick=()=>{
  if(!confirm('Clear all '+n+' zone tile'+(n===1?'':'s')+' on this farm?'))return;
  S.zones={};saveGame();pop(CAM.x+cv.width/CAM.z/2,CAM.y+72/CAM.z,'Zones cleared','#cfd7cf');
 };
+
+/* ---------- v144: Stream Dev Notes & To-Do sidebar (outside canvas) ---------- */
+const DN_KEY='mossville_devnotes_v1';
+function _dnDefault(){
+ return {
+  open:true,
+  items:[
+   {id:'1',text:'RimWorld-style growing zones (v143)',done:true},
+   {id:'2',text:'Test drag-zoning on live farm',done:false},
+   {id:'3',text:'Open valley clearable land concept',done:false},
+   {id:'4',text:'Optional subtle zone borders in play mode',done:false}
+  ],
+  pad:''
+ };
+}
+let _dn=null,_dnSaveT=null;
+function _dnLoad(){
+ try{
+  const raw=localStorage.getItem(DN_KEY);
+  if(!raw)return _dnDefault();
+  const d=JSON.parse(raw);
+  if(!d||typeof d!=='object')return _dnDefault();
+  return {open:d.open!==false,items:Array.isArray(d.items)?d.items:[],pad:typeof d.pad==='string'?d.pad:''};
+ }catch(_){return _dnDefault();}
+}
+function _dnSave(now){
+ const status=$('dn-saved');
+ if(status)status.textContent='Saving…';
+ if(_dnSaveT)clearTimeout(_dnSaveT);
+ const write=()=>{try{localStorage.setItem(DN_KEY,JSON.stringify(_dn));if(status)status.textContent='Saved';}catch(_){if(status)status.textContent='Not saved';}};
+ if(now)write();else _dnSaveT=setTimeout(write,250);
+}
+function _dnSyncOpen(){
+ const panel=$('dev-notes'),btn=$('btn-notes');
+ if(panel)panel.classList.toggle('open',!!_dn.open);
+ if(btn)btn.classList.toggle('on',!!_dn.open);
+}
+function _dnRender(){
+ const list=$('dn-list'),cnt=$('dn-count'),pad=$('dn-pad');
+ if(!list)return;
+ const done=_dn.items.filter(it=>it.done).length;
+ if(cnt)cnt.textContent=done+'/'+_dn.items.length;
+ if(pad&&document.activeElement!==pad)pad.value=_dn.pad;
+ if(!_dn.items.length){
+  list.innerHTML='<li class="dn-empty">No ideas yet — add one above!</li>';
+  return;
+ }
+ list.innerHTML=_dn.items.map(it=>`<li class="dn-item${it.done?' done':''}" data-id="${it.id}"><input type="checkbox" ${it.done?'checked':''} aria-label="Mark done"><span class="dn-txt" title="Click to edit"></span><button type="button" class="dn-del" aria-label="Delete item" title="Remove">&times;</button></li>`).join('');
+ list.querySelectorAll('.dn-item').forEach(li=>{
+  const id=li.dataset.id,it=_dn.items.find(x=>x.id===id);
+  if(!it)return;
+  const sp=li.querySelector('.dn-txt');
+  if(sp)sp.textContent=it.text;
+  li.querySelector('input').onchange=e=>{it.done=e.target.checked;_dnSave(true);_dnRender();};
+  li.querySelector('.dn-del').onclick=()=>{_dn.items=_dn.items.filter(x=>x.id!==id);_dnSave(true);_dnRender();};
+  if(sp)sp.onclick=()=>{
+   const inp=document.createElement('input');
+   inp.type='text';inp.className='dn-edit';inp.value=it.text;inp.maxLength=140;
+   sp.replaceWith(inp);inp.focus();inp.select();
+   const finish=ok=>{const v=inp.value.trim();if(ok&&v)it.text=v;_dnSave(true);_dnRender();};
+   inp.onblur=()=>finish(true);
+   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();finish(true);}else if(e.key==='Escape'){e.preventDefault();finish(false);}};
+  };
+ });
+}
+function _dnInit(){
+ if(!$('dev-notes'))return;
+ _dn=_dnLoad();
+ _dnSyncOpen();
+ _dnRender();
+ if($('btn-notes'))$('btn-notes').onclick=()=>{_dn.open=!_dn.open;_dnSyncOpen();_dnSave(true);};
+ if($('dn-hide'))$('dn-hide').onclick=()=>{_dn.open=false;_dnSyncOpen();_dnSave(true);};
+ if($('dn-form'))$('dn-form').onsubmit=e=>{
+  e.preventDefault();
+  const inp=$('dn-input');if(!inp)return;
+  const v=inp.value.trim();if(!v)return;
+  _dn.items.unshift({id:String(Date.now())+Math.random().toString(36).slice(2,5),text:v,done:false});
+  inp.value='';_dnSave(true);_dnRender();
+ };
+ if($('dn-pad'))$('dn-pad').oninput=e=>{_dn.pad=e.target.value;_dnSave(false);};
+}
+_dnInit();
