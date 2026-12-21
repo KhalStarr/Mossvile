@@ -92,7 +92,7 @@ function pathAllowed(x,y){if(unlocked(x,y))return true;const r=rectOf(S.land);if
 const pathAt=(x,y,k)=>pathAllowed(x,y)&&S.paths[x+','+y]===k?1:0;
 const sandAt=(x,y)=>S.sand&&S.sand[x+','+y]?1:0;
 const waterAt=(x,y)=>S.water&&S.water[x+','+y]?1:0;
-const isShoreSand=(x,y)=>unlocked(x,y)&&sandAt(x,y)&&!waterAt(x,y)&&(waterAt(x-1,y)||waterAt(x+1,y)||waterAt(x,y-1)||waterAt(x,y+1));
+const isShoreSand=(x,y)=>unlocked(x,y)&&sandAt(x,y)&&!waterAt(x,y)&&(waterAt(x-1,y)||waterAt(x+1,y)||waterAt(x,y-1)||waterAt(x,y+1)||waterAt(x-1,y-1)||waterAt(x+1,y-1)||waterAt(x-1,y+1)||waterAt(x+1,y+1));
 const soilAt=(x,y)=>{const p=PM.get(x+','+y);return p&&isOn(p)&&p.till&&!p.shore?1:0};
 const wetAt=(x,y)=>{const p=PM.get(x+','+y);return !!(p&&isOn(p)&&p.till&&!p.shore&&p.wet)};
 const deco=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=Math.sin(x*91.7+y*37.3)*1e4;if(r-Math.floor(r)<.07&&!(x>=CX-2&&x<=CX+2&&y>=TOP_Y&&y<=TOP_Y+4))deco.push([x,y])}
