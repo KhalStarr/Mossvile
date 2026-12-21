@@ -56,7 +56,7 @@ const FLOWER_UNLOCK_COST=200000;
 const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
 function fmtNum(n){
  n=Number(n)||0;const a=Math.abs(n),sg=n<0?'-':'';
- const trim=v=>v.toFixed(v>=100?0:v>=10?1:2).replace(/\.?0+$/,'');
+ const trim=v=>v>=100?String(Math.round(v)):v.toFixed(v>=10?1:2).replace(/(\.\d*?)0+$/,'$1').replace(/\.$/,'');
  if(a>=1e9)return sg+trim(a/1e9)+'B';
  if(a>=1e6)return sg+trim(a/1e6)+'M';
  if(a>=1e3)return sg+trim(a/1e3)+'K';
