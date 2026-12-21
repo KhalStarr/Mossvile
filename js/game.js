@@ -776,7 +776,7 @@ function drawPops(dt){for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.a+=dt;
 const TREES=[];
 function viewBounds(){
  const r=rectOf(S.land);
- return [(r[0]-0.8)*T,r[1]*T-6,(r[2]+0.8)*T,(r[3]+2)*T];
+ return [(r[0]-0.8)*T,r[1]*T-68,(r[2]+0.8)*T,(r[3]+2)*T];
 }
 function fitZoom(){
  const [,y0,,y1]=viewBounds();
