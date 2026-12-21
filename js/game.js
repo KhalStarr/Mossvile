@@ -27,6 +27,12 @@ const CROPS={
  lemon:{n:'Lemon',t:200,seed:0,sell:340,u:0,treeCost:650000,isTree:true},
  peach:{n:'Peach',t:225,seed:0,sell:440,u:0,treeCost:980000,isTree:true},
  cherry:{n:'Cherry',t:250,seed:0,sell:565,u:0,treeCost:1500000,isTree:true},
+ pear:{n:'Pear',t:270,seed:0,sell:710,u:0,treeCost:2100000,isTree:true},
+ plum:{n:'Plum',t:290,seed:0,sell:890,u:0,treeCost:2950000,isTree:true},
+ lime:{n:'Lime',t:310,seed:0,sell:1100,u:0,treeCost:4100000,isTree:true},
+ fig:{n:'Fig',t:330,seed:0,sell:1375,u:0,treeCost:5750000,isTree:true},
+ olive:{n:'Olive',t:355,seed:0,sell:1700,u:0,treeCost:8000000,isTree:true},
+ pomegranate:{n:'Pomegranate',t:380,seed:0,sell:2125,u:0,treeCost:11200000,isTree:true},
  sugarcane:{n:'Sugar Cane',t:115,seed:460,sell:670,u:2200000,shore:true},
  mint:{n:'Mint',t:130,seed:630,sell:875,u:3200000,shore:true},
  cranberry:{n:'Cranberry',t:150,seed:845,sell:1135,u:4600000,shore:true},
@@ -164,7 +170,7 @@ function drawGround(){
 function drawYard(){}
 function stage(p){return p.p>=1?4:p.p<.34?1:p.p<.67?2:3}
 let toolMode='play',hoverTile=null,benchDir='S',treeType='apple';
-const TREE_TYPES=['apple','orange','lemon','peach','cherry'];
+const TREE_TYPES=['apple','orange','lemon','peach','cherry','pear','plum','lime','fig','olive','pomegranate'];
 const SHORE_TYPES=['sugarcane','mint','cranberry','ginger','rhubarb'];
 const FINAL_CROP='pumpkin';
 const treesUnlocked=()=>S.map==='orchard'||S.crops.has(FINAL_CROP)||S.trees.length>0;
