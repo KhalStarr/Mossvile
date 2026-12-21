@@ -216,7 +216,7 @@ function genWorld(){
  const addTree=(tx,ty)=>{
   const k=tx+','+ty;if(clearedT[k])return;
   const rv=hash(tx,ty,33);
-  const t={tree:true,tx,ty,x:tx*T+T/2+(hash(tx,ty,11)-.5)*30,y:ty*T+T-2+(hash(tx,ty,22)-.5)*20,v:rv>.67?3:rv>.33?2:1,s:1.3+hash(tx,ty,44)*.6,flip:hash(tx,ty,66)>.5,fall:-1};
+  const t={tree:true,tx,ty,x:tx*T+T/2+(hash(tx,ty,11)-.5)*30,y:ty*T+T-2+(hash(tx,ty,22)-.5)*20,v:rv>.67?3:rv>.33?2:1,s:1.9+hash(tx,ty,44)*.7,flip:hash(tx,ty,66)>.5,fall:-1};
   TREES.push(t);CLUT[ty*W+tx]=t;BLK[ty*W+tx]|=1;
  };
  const addProp=(key,tx,ty,sc)=>{
@@ -238,6 +238,10 @@ function genWorld(){
   DEC[ty*W+tx]=arr;BLK[ty*W+tx]|=8;
  };
  const isTreeAt=(x,y)=>inWorld(x,y)&&CLUT[y*W+x]&&CLUT[y*W+x].tree;
+ // distance-to-water mask so ponds sit in open meadow
+ const nearW=new Uint8Array(W*H);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!(TERR_FLAGS[y*W+x]&6))continue;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const nx=x+dx,ny=y+dy;if(inWorld(nx,ny))nearW[ny*W+nx]=Math.max(nearW[ny*W+nx],5-Math.max(Math.abs(dx),Math.abs(dy)))}}
+ const fern=['nr1','nr4'];
  for(let ty=0;ty<H;ty++)for(let tx=0;tx<W;tx++){
   const idx=ty*W+tx,fl=BLK[idx];
   if(fl&2)continue;
@@ -245,58 +249,55 @@ function genWorld(){
   if(used.has(k)||inHome(tx,ty,0)||inDepot(tx,ty))continue;
   const u=hash(tx,ty,201),u2=hash(tx,ty,202),u3=hash(tx,ty,203),roll=hash(tx,ty,204);
   const edge=Math.min(tx,ty,W-1-tx,H-1-ty);
-  const f=_fbm(tx*.07,ty*.07,5);                        // forest noise (big groves)
-  const rock=_fbm(tx*.15+30,ty*.15+7,9);                // outcrops
-  const flo=_fbm(tx*.11+12,ty*.11+40,13);               // wildflower glades
-  const mois=_fbm(tx*.1+70,ty*.1+3,17);                 // mushroomy damp patches
-  const forest=Math.max(0,Math.min(1,_smooth(.30,.52,f)+(edge<9?(9-edge)/9*.8:0)));
+  const f=_fbm(tx*.05+3,ty*.05+9,5);                    // big biome noise: forests vs meadows
+  const rock=_fbm(tx*.13+30,ty*.13+7,9);
+  const flo=_fbm(tx*.09+12,ty*.09+40,13);
+  const mois=_fbm(tx*.1+70,ty*.1+3,17);
+  let forest=_smooth(.47,.54,f);                         // sharp edge = proper forest borders
+  forest=Math.max(forest,Math.min(1,(8-edge)/5));        // world-edge forest wall
+  forest*=nearW[idx]?Math.max(0,1-nearW[idx]*.4):1;      // keep a meadow clearing around every pond
+  const hx=tx>=HOME[0]-4&&tx<=HOME[2]+4&&ty>=HOME[1]-3&&ty<=HOME[3]+7;   // no canopy over the starter clearing
   const nearHome=inHome(tx,ty,2);
-  if(fl&4){ // beach: shells and pebbles
+  if(fl&4){
    if(u<.16)addProp(pick(shell,u2),tx,ty,1.25+u3*.7);
    else if(u<.2)addProp(pick(rockKeys,u2),tx,ty,.7+u3*.35);
    continue;
   }
-  if(edge<3&&u<.985){addTree(tx,ty);continue}
+  if(edge<3&&u<.99){addTree(tx,ty);continue}
   let nearWater=false;
   for(let dy=-1;dy<=1&&!nearWater;dy++)for(let dx=-1;dx<=1;dx++){const nx=tx+dx,ny=ty+dy;if(inWorld(nx,ny)&&(BLK[ny*W+nx]&2)){nearWater=true;break}}
   if(nearWater){
-   if(u<.5)addProp(pick(reeds,u2),tx,ty,.62+u3*.3);
-   else if(u<.6)addProp(pick(rockKeys,u2),tx,ty,.85+u3*.4);
+   if(u<.45)addProp(pick(reeds,u2),tx,ty,.62+u3*.3);
+   else if(u<.55)addProp(pick(rockKeys,u2),tx,ty,.85+u3*.4);
    else if(u<.78)addProp(pick(wfl,u2),tx,ty,1.0+u3*.4);
-   else addDecor(tx,ty,leaf,1,1.2,1.7,1);
    continue;
   }
-  const pTree=nearHome?0:forest*(.72+.2*_vn(tx*.5,ty*.5,3));
-  if(u<pTree){addTree(tx,ty);}
-  else{
-   const sc=nearHome?.75:1;
-   const pRock=(rock>.62?.30:.025)*sc,
-         pFlower=(.2+.55*_smooth(.34,.58,flo))*(1-forest*.45)*sc,
-         pMush=(.05+mois*.1+forest*.16)*sc,pStump=(.015+forest*.07)*sc,
-         pGrass=(.52-forest*.1)*sc,pTwig=(.07+forest*.08)*sc,pMound=.012*sc,pReed=.0*sc;
-   let c=0;const r=u3;
-   if(roll<(c+=pRock))addProp(pick(rockKeys,u2),tx,ty,1.0+r*.8);
-   else if(roll<(c+=pFlower))addProp(pick(wfl,u2),tx,ty,1.0+r*.5);
-   else if(roll<(c+=pMush))addProp(pick(mush,u2),tx,ty,1.35+r*.6);
-   else if(roll<(c+=pStump))addProp('stump',tx,ty,.5+r*.24);
-   else if(roll<(c+=pGrass)){const gk=u2<.3?'grass_a':u2<.55?'grass_b':u2<.8?'nr4':'nr1';addProp(gk,tx,ty,(gk.startsWith('grass')?.7:.8)+r*.45)}
-   else if(roll<(c+=pTwig))addProp(pick(twig,u2),tx,ty,1.4+r*.5);
-   else if(roll<(c+=pMound))addProp(pick(mound,u2),tx,ty,1.6+r*.5);
+  const inForest=forest>.5;
+  if(!hx&&u<forest*.8)addTree(tx,ty);
+  else if(!hx&&!inForest&&forest<.08&&u<.012)addTree(tx,ty);            // the odd lone tree out in the meadow
+  else if(inForest){
+   // forest floor: ferns, mushroom clusters, mossy rocks, stumps — kept sparse and tidy
+   if(roll<.22)addProp(pick(fern,u2),tx,ty,.8+u3*.5);
+   else if(roll<.27+mois*.05)addProp(pick(mush,u2),tx,ty,1.2+u3*.5);
+   else if(roll<.3)addProp(pick(rockKeys,u2),tx,ty,1.0+u3*.7);
+   else if(roll<.325)addProp('stump',tx,ty,.5+u3*.25);
+  }else{
+   // meadow: tall grass, flower clusters in glades, a few rocks
+   const sc=nearHome?.7:1;
+   const pRock=(rock>.7?.12:.01)*sc,pFlower=(.08+.5*_smooth(.4,.6,flo))*sc,pGrass=.3*sc,pMush=.008*sc,pStump=.003*sc;
+   let c=0;
+   if(roll<(c+=pRock))addProp(pick(rockKeys,u2),tx,ty,1.0+u3*.8);
+   else if(roll<(c+=pFlower))addProp(pick(wfl,u2),tx,ty,1.0+u3*.5);
+   else if(roll<(c+=pGrass)){const gk=u2<.3?'grass_a':u2<.55?'grass_b':u2<.8?'nr4':'nr1';addProp(gk,tx,ty,(gk.startsWith('grass')?.7:.8)+u3*.45)}
+   else if(roll<(c+=pMush))addProp(pick(mush,u2),tx,ty,1.3+u3*.5);
+   else if(roll<(c+=pStump))addProp('stump',tx,ty,.5+u3*.25);
   }
-  // ground litter everywhere wild: leaves/acorns/pinecones under trees, petals + twigs in the open
-  const underTree=isTreeAt(tx,ty)||isTreeAt(tx-1,ty)||isTreeAt(tx+1,ty)||isTreeAt(tx,ty-1)||isTreeAt(tx,ty+1);
+  // ground cover
   const dr=hash(tx,ty,205),dr2=hash(tx,ty,208);
-  if(!nearHome||dr<.5){
-   if(underTree){
-    if(dr<.75)addDecor(tx,ty,dr<.25?acorn:dr<.5?pine:leaf,1+(dr<.3?1:0),dr<.5?1.3:1.2,dr<.5?1.8:1.7,2);
-    if(dr2<.6)addDecor(tx,ty,['nr1','nr4'],1+(dr2<.25?1:0),.3,.55,6);
-   }else{
-    if(dr<.3)addDecor(tx,ty,wfl,1,.7,1.0,3);
-    else if(dr<.55)addDecor(tx,ty,leaf,1,1.1,1.6,4);
-    else if(dr<.65)addDecor(tx,ty,twig,1,.9,1.3,5);
-    // overgrown grass carpet: tufts nearly everywhere
-    if(dr2<.8)addDecor(tx,ty,['nr1','nr4'],1+(dr2<.45?1:0)+(dr2<.15?1:0),.3,.62,6);
-   }
+  if(inForest){ if(dr<.35)addDecor(tx,ty,leaf,1,1.2,1.7,2); if(dr2<.3)addDecor(tx,ty,fern,1,.3,.5,6) }
+  else if(!nearHome||dr<.5){
+   if(dr<.2)addDecor(tx,ty,wfl,1,.7,1.0,3);
+   if(dr2<.7)addDecor(tx,ty,fern,1+(dr2<.3?1:0),.3,.6,6);
   }
  }
  const fr=_rng(WORLD_SEED+5);
