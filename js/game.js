@@ -453,9 +453,11 @@ function drawAtmos(){
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(8,18,4,.34)');g.fillStyle=vg;g.fillRect(0,0,cw,ch);
  const lg=g.createLinearGradient(0,0,0,ch);lg.addColorStop(0,'rgba(255,240,190,.07)');lg.addColorStop(1,'rgba(40,60,90,.05)');g.fillStyle=lg;g.fillRect(0,0,cw,ch);
 }
-cv.addEventListener('pointermove',e=>{const pt=canvasPt(e);PTR.x=pt.x;PTR.y=pt.y});
-cv.addEventListener('pointerdown',e=>{const pt=canvasPt(e);PTR.x=pt.x;PTR.y=pt.y;PTR.on=true});
-addEventListener('pointerup',()=>{PTR.on=false});cv.addEventListener('pointerleave',()=>{PTR.on=false});
+let BOSS_LAST_MOVE=performance.now()/1000,BOSS_ON=false;
+const BOSS_IDLE_SEC=35,BOSS_RADIUS=120,BOSS_BOOST_SEC=6;
+cv.addEventListener('pointermove',e=>{const pt=canvasPt(e);PTR.x=pt.x;PTR.y=pt.y;BOSS_LAST_MOVE=performance.now()/1000;BOSS_ON=true});
+cv.addEventListener('pointerdown',e=>{const pt=canvasPt(e);PTR.x=pt.x;PTR.y=pt.y;PTR.on=true;BOSS_LAST_MOVE=performance.now()/1000;BOSS_ON=true});
+addEventListener('pointerup',()=>{PTR.on=false});cv.addEventListener('pointerleave',()=>{PTR.on=false;BOSS_ON=false});
 function drop(x,y){g.save();g.translate(Math.round(x),Math.round(y));
  g.fillStyle='rgba(15,24,36,.42)';g.beginPath();g.arc(0,0,8,0,7);g.fill();
  g.fillStyle='#63b3ed';g.beginPath();g.moveTo(0,-5.5);g.quadraticCurveTo(5,1.5,0,5);g.quadraticCurveTo(-5,1.5,0,-5.5);g.fill();
