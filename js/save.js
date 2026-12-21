@@ -15,6 +15,7 @@ function saveGame() {
         seeds: S.seeds,
         crops: [...S.crops],     // Set -> Array
         jobs: [...S.jobs],       // Set -> Array
+        roleUp: S.roleUp || emptyRoleUp(),
         groups: [...S.groups],   // Set -> Array
         fences: S.fences,        // { 'x,y': 1 }
         paths: S.paths,          // { 'x,y': 'dirt' | 'cobble' }
@@ -66,7 +67,16 @@ function loadGame() {
     const savedCrops = (data.crops || []).filter(validCrop);
     S.crops = new Set(savedCrops.length ? savedCrops : ['wheat']);
     if (!savedCrops.length && !Object.values(S.seeds).some(v => v > 0)) S.seeds.wheat = 4;
-    S.jobs = new Set(['planter', 'waterer', 'harvester', 'orchard', 'hauler', ...(data.jobs || []).filter(j => j !== 'plower')]);
+    S.jobs = new Set(['planter', 'waterer', 'harvester', 'orchard', 'shore', 'hauler', ...(data.jobs || []).filter(j => j !== 'plower')]);
+    S.roleUp = emptyRoleUp();
+    if (data.roleUp && typeof data.roleUp === 'object') {
+        for (const k of Object.keys(S.roleUp)) {
+            if (data.roleUp[k]) {
+                S.roleUp[k].spd = Math.max(0, Number(data.roleUp[k].spd) || 0);
+                S.roleUp[k].cap = Math.max(0, Number(data.roleUp[k].cap) || 0);
+            }
+        }
+    }
     S.groups = new Set(data.groups || ['base']);
     S.goal = Math.min(data.goal ?? 0, GOALS.length);
     if (!savedCrops.length) S.goal = 0;
@@ -167,7 +177,8 @@ function resetGameState() {
     S.b = emptyCrops();
     S.h = emptyCrops();
     S.crops = new Set(['wheat']);
-    S.jobs = new Set(['planter', 'waterer', 'harvester', 'orchard', 'hauler']);
+    S.jobs = new Set(['planter', 'waterer', 'harvester', 'orchard', 'shore', 'hauler']);
+    S.roleUp = emptyRoleUp();
     S.plots = 9;
     S.goal = 0;
     S.sel = 'wheat';

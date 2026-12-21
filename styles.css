@@ -117,6 +117,7 @@ button.danger-ghost:hover:not(:disabled){background:rgba(224,108,98,.12);color:v
 .rdot.waterer{background:#63b3ed}
 .rdot.harvester{background:#e8c56b}
 .rdot.orchard{background:#d47a96}
+.rdot.shore{background:#5ac8b8}
 .rdot.hauler{background:#d98855}
 #seedbtn img{width:18px;height:18px;image-rendering:pixelated}
 #seedbtn img[src=""]{display:none}
@@ -585,6 +586,8 @@ html,body,canvas,button,#stage,#wrap,#hud,#hud-r,#tools,#camctl,.pill,.tool-btn,
   padding:2px 2px 1px;
 }
 .h-group-head .dim{font-size:10px;font-variant-numeric:tabular-nums}
+.h-up-bar{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px}
+.h-up-bar button{font-size:11px;padding:4px 9px;border-radius:8px;flex:1 1 auto}
 #m-helpers .hcard{margin:0;padding:7px 10px}
 .h-empty{
   text-align:center;font-size:12px;padding:14px 10px;

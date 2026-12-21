@@ -57,7 +57,7 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  const stock=ownedSeeds();
  if((S.seeds[S.sel]||0)===0&&stock.length)S.sel=stock[0];
  const hd=$('hdot');if(hd)hd.style.display='none';
- const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,cartCount(),plots.length,S.chests.length,Object.values(S.seeds).join(),S.helpers.map(h=>`${h.on?1:0}.${h.spd||0}.${h.cap||0}`).join('')].join('|');
+ const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,cartCount(),plots.length,S.chests.length,Object.values(S.seeds).join(),Object.values(S.roleUp||{}).map(r=>`${r.spd}.${r.cap}`).join(','),S.helpers.map(h=>`${h.on?1:0}`).join('')].join('|');
  if(key===sig&&!force)return;sig=key;
  const cb=$('chest-btn');if(cb)cb.textContent='Chest · '+fmtNum(chestCost())+'c';
  const si=$('seedico');if(si)si.src=ASSETS[S.sel+'_seed.png']||'';
@@ -67,19 +67,22 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
  $('hire').innerHTML=S.jobs.size?[...S.jobs].map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
   return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${fmtNum(c)}c</button></div>`}).join(''):'';
- const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Cap · 10 items';
+ const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Role Upgrades';
  const activeN=S.helpers.filter(h=>h.on).length,hsum=$('hsummary');
  if(hsum)hsum.textContent=S.helpers.length?`${activeN}/${S.helpers.length} working`:'None yet';
- const roleOrder=['planter','waterer','harvester','orchard','hauler'].filter(j=>S.helpers.some(h=>h.job===j));
+ const roleOrder=['planter','waterer','harvester','orchard','shore','hauler'].filter(j=>S.helpers.some(h=>h.job===j));
  $('hl').innerHTML=roleOrder.length?roleOrder.map(j=>{
   const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
   const onN=list.filter(e=>e.h.on).length;
+  const sLv=roleLv(j,'spd'),cLv=roleLv(j,'cap'),sCost=roleSpdCost(j),cCost=roleCapCost(j);
+  const upBar=`<div class="h-up-bar"><button class="ghost sm" data-rup="${j}:spd" ${S.coins<sCost?'disabled':''} title="Boosts walk & work speed for every ${HELP[j].n}">Speed Lv.${sLv+1} · ${fmtNum(sCost)}c</button>${j==='waterer'?'':`<button class="ghost sm" data-rup="${j}:cap" ${S.coins<cCost?'disabled':''} title="Adds +5 carry capacity for every ${HELP[j].n} (now ${10+cLv*5})">Cap ${10+cLv*5}→${15+cLv*5} · ${fmtNum(cCost)}c</button>`}</div>`;
   const rows=list.map(({h,i})=>{
    const ref=Math.round((h.paid||0)*.75);
    return `<div class="hcard"><div class="hrow"><div class="hinfo"><b>${h.name}</b><small id="ha${i}">${!h.on?'Resting':(h.label||'Looking for work')}</small></div><div class="hacts"><label class="switch-row" title="Working"><input type="checkbox" data-h="${i}" ${h.on?'checked':''}><i class="sw"></i></label><button class="danger-ghost sm" data-del="${i}" title="${ref?`Sell helper for ${fmtNum(ref)}c`:'Dismiss helper'}">${ref?`Sell ${fmtNum(ref)}c`:'Dismiss'}</button></div></div></div>`;
   }).join('');
-  return `<div class="h-group"><div class="h-group-head"><span><i class="rdot ${j}"></i>${HELP[j].n}s</span><span class="dim">${onN}/${list.length} active</span></div>${rows}</div>`;
+  return `<div class="h-group"><div class="h-group-head"><span><i class="rdot ${j}"></i>${HELP[j].n}s</span><span class="dim">${onN}/${list.length} active</span></div>${upBar}${rows}</div>`;
  }).join(''):'<div class="h-empty dim">No mosslings hired yet — pick a role above to get help on the farm.</div>';
+ $('hl').querySelectorAll('button[data-rup]').forEach(b=>b.onclick=()=>{const [job,kind]=b.dataset.rup.split(':');const cost=kind==='spd'?roleSpdCost(job):roleCapCost(job);if(S.coins<cost)return;S.coins-=cost;if(!S.roleUp)S.roleUp=emptyRoleUp();S.roleUp[job][kind]=(S.roleUp[job][kind]||0)+1;if(typeof SND!=='undefined')SND.unlock();pop(CAM.x+cv.width/CAM.z/2,CAM.y+72/CAM.z,HELP[job].n+' '+(kind==='spd'?'Speed':'Carry')+' upgraded!','#7dd38a');saveGame();ui(true)});
  $('hl').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
  $('hl').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
@@ -305,7 +308,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v92';
+const APP_VER = 'mossvile-v93';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

@@ -58,8 +58,9 @@ const GOALS=[
  {txt:'Harvest 25 onions',chk:s=>s.h.onion>=25,prog:s=>[Math.min(s.h.onion,25),25],un:'Beetroot seeds',fx:()=>{}},
  {txt:'Harvest 30 beetroot',chk:s=>s.h.beetroot>=30,prog:s=>[Math.min(s.h.beetroot,30),30],un:'Master Farmer title',fx:()=>{}},
 ];
-const HELP={planter:{n:'Planter',base:65,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:95,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:140,img:'harvester',col:'#e8c56b'},orchard:{n:'Tree Mossling',base:220,img:'orchard',col:'#d47a96'},hauler:{n:'Hauler',base:120,img:'hauler',col:'#d98855'}};
-const S={coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','hauler']),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},sand:{},water:{},unlockedTrees:new Set(),benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
+const HELP={planter:{n:'Planter',base:65,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:95,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:140,img:'harvester',col:'#e8c56b'},orchard:{n:'Tree Mossling',base:220,img:'orchard',col:'#d47a96'},shore:{n:'Shore Mossling',base:320,img:'shore',col:'#5ac8b8'},hauler:{n:'Hauler',base:120,img:'hauler',col:'#d98855'}};
+const emptyRoleUp=()=>Object.fromEntries(Object.keys(HELP).map(k=>[k,{spd:0,cap:0}]));
+const S={coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','shore','hauler']),roleUp:emptyRoleUp(),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},sand:{},water:{},unlockedTrees:new Set(),benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
 const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
@@ -1046,5 +1047,21 @@ function makeTerrainSheets(){
  IM.grassSandT=stripWangBg(IM.grass_sand);
  IM.pondT=stripWangBg(IM.pond);
  IM.sandWaterT=stripWangBg(IM.sand_water);
+ // Create a seafoam-teal Shore Mossling sprite from the Tree/Planter base so no extra asset bloat is needed
+ if(IM.harvester){
+  const sc=document.createElement('canvas');sc.width=IM.harvester.width;sc.height=IM.harvester.height;
+  const sx=sc.getContext('2d');sx.drawImage(IM.harvester,0,0);
+  const sd=sx.getImageData(0,0,sc.width,sc.height),p=sd.data;
+  for(let i=0;i<p.length;i+=4){
+   if(!p[i+3])continue;
+   const r=p[i],g2=p[i+1],b=p[i+2];
+   if(r<65&&g2<65&&b<65)continue;
+   // Shift warm gold/green tones into cozy seafoam aqua
+   p[i]=Math.min(255,Math.round(r*0.52+b*0.20));
+   p[i+1]=Math.min(255,Math.round(g2*0.92+r*0.16));
+   p[i+2]=Math.min(255,Math.round(b*0.55+g2*0.52+r*0.12));
+  }
+  sx.putImageData(sd,0,0);IM.shore=sc;
+ }
 }
 function start(){makeWet();makeTerrainSheets();clearLand();GAME_READY=true;frameFarm(true);ui(true);requestAnimationFrame(t=>{prev=t;loop(t)})}
