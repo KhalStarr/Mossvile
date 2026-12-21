@@ -1,18 +1,33 @@
 const SAVE_KEY = 'hollowbloom_save2';
 const OLD_KEY = 'hollowbloom_save'; // pre-map-expansion saves (migrated on load)
 
-let MAP_STORE = { crop: null, orchard: null };
+let MAP_STORE = { crop: null, orchard: null, flower: null };
 let ACTIVE_MAP = 'crop';
 let ORCHARD_UNLOCKED = false;
+let FLOWER_UNLOCKED = false;
 
 function hasSave() {
     return localStorage.getItem(SAVE_KEY) !== null || localStorage.getItem(OLD_KEY) !== null;
 }
 
 function allSoilCropsOwned(cropSet) {
-    const soilKeys = Object.keys(CROPS).filter(k => !CROPS[k].isTree && !CROPS[k].shore);
+    const soilKeys = Object.keys(CROPS).filter(k => !CROPS[k].isTree && !CROPS[k].shore && !CROPS[k].flower);
     if (!cropSet) return false;
     return soilKeys.every(k => cropSet instanceof Set ? cropSet.has(k) : cropSet.includes(k));
+}
+
+function allTreesOwnedOnOrchard() {
+    if (ACTIVE_MAP === 'orchard') {
+        return TREE_TYPES.every(c => (S.unlockedTrees && S.unlockedTrees.has(c)) || S.trees.some(tr => tr.type === c));
+    }
+    const o = MAP_STORE.orchard;
+    if (!o) return false;
+    const set = new Set([...(o.unlockedTrees || []), ...((o.trees || []).map(tr => tr.type))]);
+    return TREE_TYPES.every(c => set.has(c));
+}
+
+function isFlowerUnlocked() {
+    return !!FLOWER_UNLOCKED;
 }
 
 function isOrchardUnlocked() {
@@ -110,15 +125,61 @@ function makeStarterOrchard() {
     };
 }
 
+function makeStarterFlower() {
+    const startPlots = [];
+    for (let y = 7; y <= 8; y++) {
+        for (let x = 15; x <= 16; x++) {
+            startPlots.push({ x, y, till: true, shore: false, crop: null, p: 0, wet: false });
+        }
+    }
+    return {
+        coins: 40,
+        dev: false,
+        devCoins: null,
+        b: emptyCrops(),
+        h: emptyCrops(),
+        seeds: { ...emptyCrops(), rose: 6 },
+        crops: ['rose'],
+        jobs: ['planter', 'waterer', 'harvester', 'hauler'],
+        roleUp: emptyRoleUp(),
+        groups: ['base'],
+        fences: {},
+        paths: {},
+        sand: {},
+        water: {},
+        unlockedTrees: [],
+        benches: [],
+        trees: [],
+        chests: [{ x: 16, y: 6, crop: 'rose', autosell: false, autobuy: false, paid: 0 }],
+        goal: 0,
+        sel: 'rose',
+        hired: 0,
+        land: 0,
+        carts: 1,
+        cartCapLv: 0,
+        track2: false,
+        layout: 2,
+        autobuy: false,
+        autosell: false,
+        tutDone: true,
+        tutStep: 0,
+        cartsItems: [],
+        helpers: [],
+        plots: startPlots
+    };
+}
+
 function applyMapState(data, mapId, migrated = false) {
-    ACTIVE_MAP = mapId === 'orchard' ? 'orchard' : 'crop';
+    ACTIVE_MAP = (mapId === 'orchard' || mapId === 'flower') ? mapId : 'crop';
     S.map = ACTIVE_MAP;
     const isOrchard = ACTIVE_MAP === 'orchard';
+    const isFlower = ACTIVE_MAP === 'flower';
     const validCrop = k => Object.prototype.hasOwnProperty.call(CROPS, k);
 
     S.dev = !!data.dev;
-    S.devCoins = S.dev ? (data.devCoins ?? data.coins ?? (isOrchard ? 120 : 10)) : null;
-    S.coins = S.dev ? 99999999 : (data.coins ?? (isOrchard ? 120 : 10));
+    const startC = isOrchard ? 120 : (isFlower ? 40 : 10);
+    S.devCoins = S.dev ? (data.devCoins ?? data.coins ?? startC) : null;
+    S.coins = S.dev ? 99999999 : (data.coins ?? startC);
     S.b = emptyCrops(); for (const [k, v] of Object.entries(data.b || {})) if (validCrop(k)) S.b[k] = v;
     S.h = emptyCrops(); for (const [k, v] of Object.entries(data.h || {})) if (validCrop(k)) S.h[k] = v;
     S.seeds = emptyCrops(); for (const [k, v] of Object.entries(data.seeds || {})) if (validCrop(k)) S.seeds[k] = v;
@@ -126,6 +187,11 @@ function applyMapState(data, mapId, migrated = false) {
     if (isOrchard) {
         S.crops = new Set((data.crops || []).filter(validCrop));
         S.jobs = new Set(['planter', 'harvester', 'hauler']);
+    } else if (isFlower) {
+        const savedFlowers = (data.crops || []).filter(k => validCrop(k) && CROPS[k].flower);
+        S.crops = new Set(savedFlowers.length ? savedFlowers : ['rose']);
+        if (!savedFlowers.length && !FLOWER_TYPES.some(k => (S.seeds[k] || 0) > 0)) S.seeds.rose = 6;
+        S.jobs = new Set(['planter', 'waterer', 'harvester', 'hauler']);
     } else {
         const savedCrops = (data.crops || []).filter(validCrop);
         S.crops = new Set(savedCrops.length ? savedCrops : ['wheat']);
@@ -145,7 +211,7 @@ function applyMapState(data, mapId, migrated = false) {
     S.groups = new Set(data.groups || ['base']);
     S.goal = Math.min(data.goal ?? 0, GOALS.length);
     if (!isOrchard && !S.crops.size) S.goal = 0;
-    S.sel = validCrop(data.sel) ? data.sel : (isOrchard ? 'apple' : 'wheat');
+    S.sel = validCrop(data.sel) ? data.sel : (isOrchard ? 'apple' : (isFlower ? 'rose' : 'wheat'));
     S.hired = data.hired ?? 0;
     S.land = Math.min(data.land ?? 0, AREA_SIZES.length - 1);
     S.carts = Math.max(1, Math.min(MAX_CARTS, typeof data.carts === 'number' ? data.carts : (data.track2 ? 2 : 1)));
@@ -153,7 +219,7 @@ function applyMapState(data, mapId, migrated = false) {
     S.track2 = S.carts >= 2;
     S.autobuy = data.autobuy ?? false;
     S.autosell = data.autosell ?? false;
-    S.tutDone = typeof data.tutDone === 'boolean' ? data.tutDone : (isOrchard || S.land > 0 || (data.helpers || []).length > 1);
+    S.tutDone = typeof data.tutDone === 'boolean' ? data.tutDone : (isOrchard || isFlower || S.land > 0 || (data.helpers || []).length > 1);
     S.tutStep = Math.max(0, Math.min(5, data.tutStep || 0));
 
     const layoutV2 = data.layout === 2;
@@ -170,7 +236,7 @@ function applyMapState(data, mapId, migrated = false) {
     S.benches = layoutV2 && Array.isArray(data.benches)
         ? data.benches.filter(b => b && typeof b.x === 'number' && typeof b.y === 'number').map(b => ({ x: b.x, y: b.y, dir: ['N','S','E','W'].includes(b.dir) ? b.dir : 'S' }))
         : [];
-    const defaultChestCrop = isOrchard ? 'apple' : 'wheat';
+    const defaultChestCrop = isOrchard ? 'apple' : (isFlower ? 'rose' : 'wheat');
     S.chests = Array.isArray(data.chests) && data.chests.length
         ? data.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop && validCrop(c.crop) ? c.crop : null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0, _b: 0 }))
         : [{ x: 16, y: 6, crop: defaultChestCrop, autosell: false, autobuy: false, paid: 0, _b: 0 }];
@@ -272,9 +338,11 @@ function saveGame() {
         saveVersion: 3,
         activeMap: ACTIVE_MAP,
         orchardUnlocked: unlocked,
+        flowerUnlocked: !!FLOWER_UNLOCKED,
         maps: {
             crop: MAP_STORE.crop || null,
-            orchard: MAP_STORE.orchard || null
+            orchard: MAP_STORE.orchard || null,
+            flower: MAP_STORE.flower || null
         }
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
@@ -289,9 +357,11 @@ function loadGame() {
     if (data.maps && typeof data.maps === 'object') {
         MAP_STORE.crop = data.maps.crop || null;
         MAP_STORE.orchard = data.maps.orchard || null;
+        MAP_STORE.flower = data.maps.flower || null;
         ORCHARD_UNLOCKED = !!data.orchardUnlocked || allSoilCropsOwned((MAP_STORE.crop && MAP_STORE.crop.crops) || []);
-        const target = (data.activeMap === 'orchard' && ORCHARD_UNLOCKED) ? 'orchard' : 'crop';
-        const src = target === 'orchard' ? (MAP_STORE.orchard || makeStarterOrchard()) : (MAP_STORE.crop || data);
+        FLOWER_UNLOCKED = !!data.flowerUnlocked;
+        const target = (data.activeMap === 'flower' && FLOWER_UNLOCKED) ? 'flower' : ((data.activeMap === 'orchard' && ORCHARD_UNLOCKED) ? 'orchard' : 'crop');
+        const src = target === 'flower' ? (MAP_STORE.flower || makeStarterFlower()) : (target === 'orchard' ? (MAP_STORE.orchard || makeStarterOrchard()) : (MAP_STORE.crop || data));
         applyMapState(src, target, false);
         MAP_STORE[ACTIVE_MAP] = captureMapState();
     } else {
@@ -306,11 +376,25 @@ function loadGame() {
 }
 
 function switchMap(target) {
-    const next = target === 'orchard' ? 'orchard' : 'crop';
+    const next = (target === 'orchard' || target === 'flower') ? target : 'crop';
     if (next === ACTIVE_MAP) return;
     if (next === 'orchard' && !isOrchardUnlocked()) {
         pop(CAM.x + cv.width / CAM.z / 2, CAM.y + 76 / CAM.z, 'Unlock all soil crops on Crop Farm first!', '#f3c969');
         return;
+    }
+    if (next === 'flower' && !FLOWER_UNLOCKED) {
+        if (!allTreesOwnedOnOrchard()) {
+            pop(CAM.x + cv.width / CAM.z / 2, CAM.y + 76 / CAM.z, 'Unlock all 11 fruit trees in the Orchard first!', '#f3c969');
+            return;
+        }
+        const fee = typeof FLOWER_UNLOCK_COST === 'number' ? FLOWER_UNLOCK_COST : 250000;
+        if (S.coins < fee) {
+            pop(CAM.x + cv.width / CAM.z / 2, CAM.y + 76 / CAM.z, 'Need ' + fmtNum(fee) + 'c to unlock Flower Meadow!', '#f3c969');
+            return;
+        }
+        S.coins -= fee;
+        FLOWER_UNLOCKED = true;
+        if (typeof SND !== 'undefined') SND.unlock();
     }
     if (typeof closeModals === 'function') closeModals();
     if (typeof buildToggle === 'function') buildToggle(false);
@@ -318,13 +402,14 @@ function switchMap(target) {
     if (typeof setTool === 'function' && typeof toolMode !== 'undefined' && toolMode !== 'play') setTool('play');
 
     MAP_STORE[ACTIVE_MAP] = captureMapState();
-    const nextData = MAP_STORE[next] || (next === 'orchard' ? makeStarterOrchard() : MAP_STORE.crop);
+    const nextData = MAP_STORE[next] || (next === 'flower' ? makeStarterFlower() : (next === 'orchard' ? makeStarterOrchard() : MAP_STORE.crop));
     applyMapState(nextData, next, false);
     MAP_STORE[next] = captureMapState();
     if (typeof shopTab !== 'undefined') shopTab = next === 'orchard' ? 'trees' : 'seeds';
     if (typeof frameFarm === 'function') frameFarm(true);
     if (typeof ui === 'function') ui(true);
-    pop(CAM.x + cv.width / CAM.z / 2, CAM.y + 76 / CAM.z, next === 'orchard' ? 'Welcome to the Orchard!' : 'Back to Crop Farm!', '#7dd38a');
+    const greet = next === 'flower' ? 'Welcome to Flower Meadow!' : (next === 'orchard' ? 'Welcome to the Orchard!' : 'Back to Crop Farm!');
+    pop(CAM.x + cv.width / CAM.z / 2, CAM.y + 76 / CAM.z, greet, '#7dd38a');
     saveGame();
 }
 
@@ -334,7 +419,8 @@ function deleteSave() {
 }
 
 function resetGameState() {
-    MAP_STORE = { crop: null, orchard: null };
+    MAP_STORE = { crop: null, orchard: null, flower: null };
+    FLOWER_UNLOCKED = false;
     ACTIVE_MAP = 'crop';
     ORCHARD_UNLOCKED = false;
     S.map = 'crop';
