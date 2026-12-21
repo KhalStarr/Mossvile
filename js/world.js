@@ -162,13 +162,14 @@ function nearestWaterSource(hx,hy){
 }
 
 /* ---------- wild clutter ---------- */
-const NAT_ATLAS={"nr2":[0,0,52,89],"nr0":[53,0,42,77],"nr1":[96,0,46,60],"nr3":[143,0,45,60],"nr4":[189,0,44,52],"nk7":[234,0,46,36],"nk0":[281,0,44,34],"nk1":[326,0,46,34],"nw0":[373,0,32,32],"nw1":[406,0,32,32],"nw2":[439,0,32,32],"nw3":[472,0,32,32],"nw4":[0,90,32,32],"nw5":[33,90,32,32],"nw6":[66,90,32,32],"nw7":[99,90,32,32],"nw8":[132,90,32,32],"nw9":[165,90,32,32],"nw10":[198,90,32,32],"nw11":[231,90,32,32],"nw12":[264,90,32,32],"nw13":[297,90,32,32],"nw14":[330,90,32,32],"nw15":[363,90,32,32],"nw16":[396,90,32,32],"nw17":[429,90,32,32],"nw18":[462,90,32,32],"nw19":[0,123,32,32],"nw20":[33,123,32,32],"nw21":[66,123,32,32],"nw22":[99,123,32,32],"nw23":[132,123,32,32],"nw24":[165,123,32,32],"nw25":[198,123,32,32],"nw26":[231,123,32,32],"nw27":[264,123,32,32],"nw28":[297,123,32,32],"nw29":[330,123,32,32],"nw30":[363,123,32,32],"nw31":[396,123,32,32],"nw32":[429,123,32,32],"nw33":[462,123,32,32],"nw34":[0,156,32,32],"nk2":[33,156,44,32],"nk5":[78,156,43,32],"nk3":[122,156,44,31],"nk6":[167,156,43,31],"nk4":[211,156,45,28],"nm0":[257,156,15,18],"nm1":[273,156,17,18],"nm2":[291,156,16,18],"nm3":[308,156,17,18],"nm5":[326,156,16,18],"nm6":[343,156,14,18],"nm7":[358,156,17,18],"nm8":[376,156,15,18],"nd0":[392,156,22,18],"nt0":[415,156,16,17],"nt1":[432,156,17,17],"nt2":[450,156,16,17],"nt4":[467,156,16,17],"nt5":[484,156,16,17],"nt9":[0,189,17,17],"nt3":[18,189,17,16],"nt7":[36,189,17,16],"nd6":[54,189,22,16],"nd3":[77,189,22,15],"nd4":[100,189,22,15],"nd7":[123,189,22,15],"nt8":[146,189,17,14],"nd8":[164,189,22,14],"nm9":[187,189,18,13],"nd1":[206,189,22,13],"nd9":[229,189,22,13],"nm4":[252,189,18,12],"nl0":[271,189,12,12],"nl1":[284,189,12,12],"nl2":[297,189,10,12],"nl4":[308,189,10,12],"nl5":[319,189,12,12],"nl6":[332,189,12,12],"nl8":[345,189,12,12],"nl9":[358,189,11,12],"np0":[370,189,12,12],"np1":[383,189,8,12],"np4":[392,189,12,12],"np5":[405,189,12,12],"np6":[418,189,10,12],"np8":[429,189,12,12],"np9":[442,189,11,12],"nd2":[454,189,22,12],"nd5":[477,189,22,12],"ns0":[0,207,12,12],"ns4":[13,207,11,12],"ns5":[25,207,11,12],"nl3":[37,207,12,11],"na1":[50,207,9,11],"na5":[60,207,9,11],"na6":[70,207,10,11],"na8":[81,207,10,11],"na9":[92,207,11,11],"np2":[104,207,12,11],"np3":[117,207,12,11],"np7":[130,207,12,11],"ns7":[143,207,12,11],"ns8":[156,207,12,11],"nt6":[169,207,17,10],"nl7":[187,207,12,10],"na0":[200,207,11,10],"na3":[212,207,11,10],"ns6":[224,207,12,10],"ns9":[237,207,12,10],"ns1":[250,207,12,9],"na2":[263,207,11,8],"ns2":[275,207,12,8],"na7":[288,207,11,7],"ns3":[300,207,12,6],"na4":[313,207,11,5]};
+const NAT_ATLAS={"tr0":[0,0,128,128],"tr1":[129,0,128,128],"tr2":[258,0,128,128],"tr3":[0,129,128,128],"tr4":[129,129,128,128],"tr5":[258,129,128,128],"tr6":[0,258,128,128],"tr7":[129,258,128,128],"tr8":[258,258,128,128],"tr9":[0,387,128,128],"nr2":[129,387,52,89],"nr0":[182,387,42,77],"nr1":[225,387,46,60],"nr3":[272,387,45,60],"gv4":[318,387,42,54],"nr4":[361,387,44,52],"gv5":[406,387,48,51],"gv6":[455,387,54,51],"gv7":[0,516,44,49],"gv13":[45,516,49,49],"gv12":[95,516,44,47],"gv0":[140,516,49,46],"gv3":[190,516,52,46],"bf7":[243,516,44,45],"gv1":[288,516,46,45],"gv14":[335,516,53,45],"bf0":[389,516,45,44],"bf4":[435,516,49,43],"bf5":[0,566,47,43],"bf1":[48,566,48,42],"gv2":[97,566,48,42],"bf2":[146,566,47,41],"bf6":[194,566,50,41],"gv15":[245,566,48,41],"bf3":[294,566,50,40],"gv8":[345,566,50,40],"gv11":[396,566,51,40],"bp1":[448,566,42,39],"gv9":[0,610,49,39],"bp3":[50,610,41,37],"bp4":[92,610,41,37],"gv10":[134,610,52,37],"nk7":[187,610,46,36],"bp5":[234,610,41,36],"bp2":[276,610,41,35],"nk0":[318,610,44,34],"nk1":[363,610,46,34],"bp0":[410,610,42,34],"bp6":[453,610,40,34],"nw0":[0,650,32,32],"nw1":[33,650,32,32],"nw2":[66,650,32,32],"nw3":[99,650,32,32],"nw4":[132,650,32,32],"nw5":[165,650,32,32],"nw6":[198,650,32,32],"nw7":[231,650,32,32],"nw8":[264,650,32,32],"nw9":[297,650,32,32],"nw10":[330,650,32,32],"nw11":[363,650,32,32],"nw12":[396,650,32,32],"nw13":[429,650,32,32],"nw14":[462,650,32,32],"nw15":[0,683,32,32],"nw16":[33,683,32,32],"nw17":[66,683,32,32],"nw18":[99,683,32,32],"nw19":[132,683,32,32],"nw20":[165,683,32,32],"nw21":[198,683,32,32],"nw22":[231,683,32,32],"nw23":[264,683,32,32],"nw24":[297,683,32,32],"nw25":[330,683,32,32],"nw26":[363,683,32,32],"nw27":[396,683,32,32],"nw28":[429,683,32,32],"nw29":[462,683,32,32],"nw30":[0,716,32,32],"nw31":[33,716,32,32],"nw32":[66,716,32,32],"nw33":[99,716,32,32],"nw34":[132,716,32,32],"nk2":[165,716,44,32],"nk5":[210,716,43,32],"nk3":[254,716,44,31],"nk6":[299,716,43,31],"nk4":[343,716,45,28],"nm0":[389,716,15,18],"nm1":[405,716,17,18],"nm2":[423,716,16,18],"nm3":[440,716,17,18],"nm5":[458,716,16,18],"nm6":[475,716,14,18],"nm7":[490,716,17,18],"nm8":[0,749,15,18],"nm9":[16,749,18,13],"nm4":[35,749,18,12],"nl0":[54,749,12,12],"nl1":[67,749,12,12],"nl2":[80,749,10,12],"nl4":[91,749,10,12],"nl5":[102,749,12,12],"nl6":[115,749,12,12],"nl8":[128,749,12,12],"nl9":[141,749,11,12],"ns0":[153,749,12,12],"ns4":[166,749,11,12],"ns5":[178,749,11,12],"nl3":[190,749,12,11],"ns7":[203,749,12,11],"ns8":[216,749,12,11],"nl7":[229,749,12,10],"ns6":[242,749,12,10],"ns9":[255,749,12,10],"ns1":[268,749,12,9],"ns2":[281,749,12,8],"ns3":[294,749,12,6]};
+const TREE_BOT={"tr0":103,"tr1":103,"tr2":107,"tr3":107,"tr4":108,"tr5":106,"tr6":108,"tr7":107,"tr8":108,"tr9":108};
 let _natImg=null;(function(){const im=new Image();im.onload=()=>{_natImg=im};im.src='world_assets/nature_atlas.png?v='+(self.MOSSVILLE_ART||'a')})();
 const DEC=new Array(W*H).fill(null);            // ground litter per tile (leaves, acorns, pinecones, petals…)
-const WILD_REWARD={stump:12,rock:18,mush:8,twig:6,tree:25,reed:2,flower:2,grass:1,mound:6,shell:2,leaf:1};
+const WILD_REWARD={stump:12,rock:18,mush:8,twig:6,tree:25,reed:2,flower:2,grass:1,mound:6,shell:2,leaf:1,bush:4};
 function wildKind(k){
  if(k==='stump')return'stump';if(k.startsWith('rock_')||k.startsWith('nk'))return'rock';
- if(k.startsWith('grass_')||k==='nr1'||k==='nr4')return'grass';if(k.startsWith('reed_')||k.startsWith('nr'))return'reed';
+ if(k.startsWith('bp')||k.startsWith('bf'))return'bush';if(k.startsWith('gv'))return'grass';if(k.startsWith('grass_')||k==='nr1'||k==='nr4')return'grass';if(k.startsWith('reed_')||k.startsWith('nr'))return'reed';
  if(k.startsWith('nm'))return'mush';if(k.startsWith('nt')||k.startsWith('twig_'))return'twig';
  if(k.startsWith('nw')||k.startsWith('fl_')||k.startsWith('wf_'))return'flower';
  if(k.startsWith('nd'))return'mound';if(k.startsWith('ns'))return'shell';
@@ -194,9 +195,9 @@ function flowerCluster(tx,ty,n,spread,salt,key){
  a.sort((p,q)=>p.dy-q.dy);return a;
 }
 function grassCluster(tx,ty,n,spread,lo,hi,salt){
- const keys=['nr1','nr4'],a=[];
+ const keys=['gv0','gv1','gv2','gv3','gv4','gv5','gv6','gv7','gv8','gv9','gv10','gv11','gv12','gv13','gv14','gv15'],a=[];
  for(let i=0;i<n;i++){const h=hash(tx*3+i,ty*7+i,900+salt),h2=hash(tx*5+i,ty*2+i,910+salt);
-  a.push({k:keys[h2<.5?0:1],dx:(hash(tx,ty,920+i+salt)-.5)*spread,dy:(hash(tx,ty,930+i+salt)-.5)*spread*.55,s:lo+h*(hi-lo),f:h>.5,r:(h2-.5)*.16})}
+  a.push({k:keys[Math.floor(h2*16)%16],dx:(hash(tx,ty,920+i+salt)-.5)*spread,dy:(hash(tx,ty,930+i+salt)-.5)*spread*.55,s:lo+h*(hi-lo),f:h>.5,r:(h2-.5)*.16})}
  a.sort((p,q)=>p.dy-q.dy);return a;
 }
 function rockCluster(tx,ty,key,sc){
@@ -235,7 +236,7 @@ function genWorld(){
  const addTree=(tx,ty)=>{
   const k=tx+','+ty;if(clearedT[k])return;
   const rv=hash(tx,ty,33);
-  const t={tree:true,tx,ty,x:tx*T+T/2+(hash(tx,ty,11)-.5)*30,y:ty*T+T-2+(hash(tx,ty,22)-.5)*20,v:rv>.67?3:rv>.33?2:1,s:1.9+hash(tx,ty,44)*.7,flip:hash(tx,ty,66)>.5,fall:-1,tint:Math.floor(hash(tx,ty,55)*5),rot:(hash(tx,ty,56)-.5)*.07,sx:.93+hash(tx,ty,57)*.14};
+  const t={tree:true,tx,ty,x:tx*T+T/2+(hash(tx,ty,11)-.5)*30,y:ty*T+T-2+(hash(tx,ty,22)-.5)*20,v:1+Math.floor(rv*13),s:1.9+hash(tx,ty,44)*.7,flip:hash(tx,ty,66)>.5,fall:-1,tint:Math.floor(hash(tx,ty,55)*5),rot:(hash(tx,ty,56)-.5)*.07,sx:.93+hash(tx,ty,57)*.14};
   TREES.push(t);CLUT[ty*W+tx]=t;BLK[ty*W+tx]|=1;
  };
  const addProp=(key,tx,ty,sc)=>{
@@ -243,7 +244,7 @@ function genWorld(){
   const o={id,k:key,tx,ty,x:tx*T+T/2+(hash(tx,ty,77)-.5)*34,y:ty*T+T-2+(hash(tx,ty,78)-.5)*22,sc,flip:hash(tx,ty,79)>.5,sway:hash(tx,ty,88)*6.28,w:0,h:0};
   if(key.startsWith('nm'))o.cl=flowerCluster(tx,ty,2+Math.floor(hash(tx,ty,92)*3),32,7,key);
   if(key.startsWith('nw'))o.cl=flowerCluster(tx,ty,6+Math.floor(hash(tx,ty,91)*6),46,0,key);
-  if(key==='nr1'||key==='nr4')o.cl=grassCluster(tx,ty,3+Math.floor(hash(tx,ty,93)*4),44,.38,.7,0);
+  if(key.startsWith('gv'))o.cl=grassCluster(tx,ty,3+Math.floor(hash(tx,ty,93)*3),44,.32,.55,0);
   if(key.startsWith('nk'))o.cl=rockCluster(tx,ty,key,sc);
   WORLD_PROPS.push(o);CLUT[ty*W+tx]=o;BLK[ty*W+tx]|=1;
  };
@@ -253,7 +254,7 @@ function genWorld(){
   for(let i=0;i<n;i++){
    const h=hash(tx*7+i,ty*3+i,300+tag);
    const q={k:pick(keys,hash(tx,ty,310+i+tag)),x:tx*T+8+hash(tx,ty,320+i+tag)*(T-16),y:ty*T+16+hash(tx,ty,330+i+tag)*(T-14),sc:scLo+h*(scHi-scLo),flip:h>.5,sway:h*6.28};
-   if(q.k==='nr1'||q.k==='nr4')q.cl=grassCluster(tx,ty,2+Math.floor(h*2),26,.24,.42,20+i);
+   if(q.k.startsWith('gv'))q.cl=grassCluster(tx,ty,2+Math.floor(h*2),26,.2,.36,20+i);
    if(q.k.startsWith('nw'))q.cl=flowerCluster(tx,ty,3+Math.floor(h*3),28,40+i,q.k);
    arr.push(q);
   }
@@ -263,7 +264,7 @@ function genWorld(){
  // distance-to-water mask so ponds sit in open meadow
  const nearW=new Uint8Array(W*H);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!(TERR_FLAGS[y*W+x]&6))continue;for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const nx=x+dx,ny=y+dy;if(inWorld(nx,ny))nearW[ny*W+nx]=Math.max(nearW[ny*W+nx],5-Math.max(Math.abs(dx),Math.abs(dy)))}}
- const fern=['nr1','nr4'];
+ const fern=N('gv',16),bush=N('bp',7),fbush=N('bf',8);
  for(let ty=0;ty<H;ty++)for(let tx=0;tx<W;tx++){
   const idx=ty*W+tx,fl=BLK[idx];
   if(fl&2)continue;
@@ -295,31 +296,34 @@ function genWorld(){
    continue;
   }
   const inForest=forest>.5;
+  const grove=_fbm(tx*.1+50,ty*.1+20,23),groveP=forest<.15?(.012+.075*_smooth(.45,.62,grove)):0;
   if(!hx&&u<forest*(.52-(isTreeAt(tx-1,ty)?.2:0)-(isTreeAt(tx,ty-1)?.2:0)-(isTreeAt(tx-1,ty-1)?.08:0)))addTree(tx,ty);
-  else if(!hx&&!inForest&&forest<.08&&u<.012)addTree(tx,ty);            // the odd lone tree out in the meadow
+  else if(!hx&&!inForest&&u<groveP&&!(isTreeAt(tx-1,ty)||isTreeAt(tx-2,ty)||isTreeAt(tx,ty-1)||isTreeAt(tx,ty-2)||isTreeAt(tx-1,ty-1)||isTreeAt(tx+1,ty-1)||isTreeAt(tx-2,ty-1)||isTreeAt(tx-1,ty-2)))addTree(tx,ty);   // scattered trees out in the meadow
   else if(inForest){
    // forest floor: ferns, mushroom clusters, mossy rocks, stumps — kept sparse and tidy
-   if(roll<.22)addProp(pick(fern,u2),tx,ty,.8+u3*.5);
-   else if(roll<.27+mois*.05)addProp(pick(mush,u2),tx,ty,1.2+u3*.5);
-   else if(roll<.3)addProp(pick(rockKeys,u2),tx,ty,1.0+u3*.7);
-   else if(roll<.325)addProp('stump',tx,ty,.5+u3*.25);
+   if(roll<.2)addProp(pick(fern,u2),tx,ty,1);
+   else if(roll<.3)addProp(pick(bush,u2),tx,ty,.95+u3*.5);
+   else if(roll<.35+mois*.05)addProp(pick(mush,u2),tx,ty,1.2+u3*.5);
+   else if(roll<.38)addProp(pick(rockKeys,u2),tx,ty,1.0+u3*.7);
+   else if(roll<.405)addProp('stump',tx,ty,.5+u3*.25);
   }else{
    // meadow: tall grass, flower clusters in glades, a few rocks
    const sc=nearHome?.7:1;
-   const pRock=(rock>.7?.12:.01)*sc,pFlower=(.08+.5*_smooth(.4,.6,flo))*sc,pGrass=.3*sc,pMush=.008*sc,pStump=.003*sc;
+   const pRock=(rock>.7?.12:.01)*sc,pFlower=(.07+.45*_smooth(.4,.6,flo))*sc,pBush=.09*sc,pGrass=.22*sc,pMush=.012*sc,pStump=.004*sc;
    let c=0;
    if(roll<(c+=pRock))addProp(pick(rockKeys,u2),tx,ty,1.0+u3*.8);
    else if(roll<(c+=pFlower))addProp(pick(wfl,u2),tx,ty,.8+u3*.3);
-   else if(roll<(c+=pGrass)){const gk=u2<.5?'nr4':'nr1';addProp(gk,tx,ty,1)}
+   else if(roll<(c+=pBush))addProp(u2<.8?pick(bush,u3):pick(fbush,u3),tx,ty,.95+u3*.5);
+   else if(roll<(c+=pGrass))addProp(pick(fern,u2),tx,ty,1)
    else if(roll<(c+=pMush))addProp(pick(mush,u2),tx,ty,1.3+u3*.5);
    else if(roll<(c+=pStump))addProp('stump',tx,ty,.5+u3*.25);
   }
   // ground cover
   const dr=hash(tx,ty,205),dr2=hash(tx,ty,208);
-  if(inForest){ if(dr<.35)addDecor(tx,ty,leaf,1,1.2,1.7,2); if(dr2<.3)addDecor(tx,ty,fern,1,.3,.5,6) }
+  if(inForest){ if(dr<.35)addDecor(tx,ty,leaf,1,1.2,1.7,2); if(dr2<.3)addDecor(tx,ty,fern,1,.2,.36,6) }
   else if(!nearHome||dr<.5){
    if(dr<.2)addDecor(tx,ty,wfl,1,.7,.9,3);
-   if(dr2<.6)addDecor(tx,ty,fern,1,.3,.6,6);
+   if(dr2<.6)addDecor(tx,ty,fern,1,.2,.36,6);
   }
  }
  const fr=_rng(WORLD_SEED+5);
@@ -339,7 +343,7 @@ function pushWorld(L){
   const i=ty*W+tx,o=CLUT[i];
   if(o)L.push([o.y,()=>drawClutter(o)]);
   const d=DEC[i];
-  if(d){const k=tx+','+ty;if(!(PM.has(k)||S.zones[k]||S.paths[k]||S.fences[k]))for(const q of d)L.push([ty*T+8+(q.y-ty*T)*.1,()=>drawNat(q,q.sc,q.k.startsWith('nw')||q.k==='nr1'||q.k==='nr4')])}
+  if(d){const k=tx+','+ty;if(!(PM.has(k)||S.zones[k]||S.paths[k]||S.fences[k]))for(const q of d)L.push([ty*T+8+(q.y-ty*T)*.1,()=>drawNat(q,q.sc,q.k.startsWith('nw')||q.k.startsWith('gv'))])}
  }
  for(let i=FALLING.length-1;i>=0;i--){const t=FALLING[i];if(t.fall>.8){FALLING.splice(i,1);continue}L.push([t.y,()=>treeDraw(t,.016)])}
 }
@@ -420,14 +424,23 @@ function treeVariant(im,key,tint){
  x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=TREE_TINTS[tint];x.fillRect(0,0,c.width,c.height);
  return _tvc[id]=c;
 }
+const _tcrop={};
+function treeBase(v){
+ if(v<=3)return v===3?(WIM.oak_v3||IM.oak2||IM.oak1):IM['oak'+v];
+ const k='tr'+(v-4),r=NAT_ATLAS[k];if(!r||!_natImg)return null;
+ if(_tcrop[k])return _tcrop[k];
+ const c=document.createElement('canvas');c.width=r[2];c.height=r[3];c.getContext('2d').drawImage(_natImg,r[0],r[1],r[2],r[3],0,0,r[2],r[3]);
+ return _tcrop[k]=c;
+}
 function treeDraw(t,dt){
- const base=t.v===3?(WIM.oak_v3||IM.oak2||IM.oak1):IM['oak'+t.v];
+ const base=treeBase(t.v);
  if(!base)return;
  const im=treeVariant(base,'o'+t.v,t.tint|0);
  let sc=t.s,al=1;
  if(t.fall>=0){t.fall+=dt;sc=t.s*Math.max(0,1-t.fall/.8);al=Math.max(0,1-t.fall/.8)}
  const sx=sc*(t.sx||1);
+ const bot=t.v===1?105:t.v===2?103:t.v===3?100:(TREE_BOT['tr'+(t.v-4)]||104)-3;
  g.save();g.globalAlpha=al;g.translate(t.x,t.y);if(t.flip)g.scale(-1,1);
  g.rotate(t.fall>=0?t.fall*.8:(t.rot||0)+Math.sin(NOW*.9+t.x*.05)*.012);
- g.drawImage(im,-64*sx,-((t.v===1?105:t.v===2?103:100))*sc,128*sx,128*sc);g.restore();
+ g.drawImage(im,-64*sx,-bot*sc,128*sx,128*sc);g.restore();
 }
