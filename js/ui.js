@@ -257,6 +257,20 @@ function returnToTitle() {
   $('title').style.display = 'flex';
   if (typeof tutUpdate === 'function') tutUpdate(true);
 }
+if ($('btn-clear-inv')) $('btn-clear-inv').onclick = () => {
+  let ret = 0;
+  S.helpers.forEach(h => {
+    if (h.cs) { S.seeds[h.cs.crop] = (S.seeds[h.cs.crop] || 0) + h.cs.n; ret += h.cs.n; h.cs = null; }
+    if (h.cc) { S.b[h.cc.crop] = (S.b[h.cc.crop] || 0) + h.cc.n; ret += h.cc.n; h.cc = null; }
+    if (h.task && h.task.p && h.task.p.claim === h) h.task.p.claim = null;
+    if (h.task && h.task.tree && h.task.tree.claim === h) h.task.tree.claim = null;
+    if (h.task && h.task.drop && h.task.drop.claim === h) h.task.drop.claim = null;
+    h.task = null; h.bench = null; h.wpt = null; h.state = 'idle'; h.t = 0.15; h.wt = 0;
+  });
+  if (typeof SND !== 'undefined') SND.build();
+  pop(CAM.x + cv.width / CAM.z / 2, CAM.y + 72 / CAM.z, ret > 0 ? 'Returned ' + ret + ' held items!' : 'Mosslings cleared & reset', '#7dd38a');
+  saveGame(); ui(true);
+};
 if ($('btn-main-menu')) $('btn-main-menu').onclick = returnToTitle;
 $('btn-continue').onclick = () => {
   if (loadGame()) enterGame();
@@ -308,7 +322,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v93';
+const APP_VER = 'mossvile-v94';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
