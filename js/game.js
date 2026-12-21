@@ -113,6 +113,13 @@ function drawGround(){
    if(!m)continue;const [px,py]=tile(TT[m]);
    g.drawImage(IM.grassSandT,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);
   }
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   if(!isShoreSand(x,y))continue;
+   const rg=g.createRadialGradient(x*T+32,y*T+32,8,x*T+32,y*T+32,44);
+   rg.addColorStop(0,'rgba(78,52,22,0.22)');
+   rg.addColorStop(1,'rgba(78,52,22,0.06)');
+   g.fillStyle=rg;g.fillRect(x*T,y*T,T,T);
+  }
  }
  if(IM.pondT||IM.sandWaterT){
   for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
@@ -387,8 +394,15 @@ function pushCrops(L,MV){
    const breathe=p.p>=1?1+Math.sin(NOW*3+o.ph)*.03:1;
    const sy=(thirsty?.94:1)*breathe*(1-Math.min(.14,Math.abs(pl.a)*.14))*ps,sx=ps*(1+Math.min(.1,Math.abs(pl.a)*.1));
    const bx=gx+sh,by=gy-tugLift;
+   const isSh=!!p.shore;
    L.push([gy,()=>{
-    if(CAM.z>.65){g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.ellipse(bx,by+1,w0*o.sz*.48,w0*o.sz*.16,0,0,7);g.fill();}
+    if(isSh){
+     if(CAM.z>.45){
+      const rw=Math.max(7,w0*o.sz*.56),rh=Math.max(3,w0*o.sz*.22);
+      g.fillStyle='rgba(76,48,20,.34)';g.beginPath();g.ellipse(bx,by+1.5,rw,rh,0,0,7);g.fill();
+      g.fillStyle='rgba(20,14,8,.28)';g.beginPath();g.ellipse(bx,by+1,rw*.72,rh*.68,0,0,7);g.fill();
+     }
+    }else if(CAM.z>.65){g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.ellipse(bx,by+1,w0*o.sz*.48,w0*o.sz*.16,0,0,7);g.fill();}
     g.save();g.translate(bx,by);g.rotate(ang);g.scale(o.fl?-sx:sx,sy);g.drawImage(im,-w/2,-h+2,w,h);g.restore()}]);
   }
  }
@@ -1053,6 +1067,25 @@ function makeTerrainSheets(){
  IM.grassSandT=stripWangBg(IM.grass_sand);
  IM.pondT=stripWangBg(IM.pond);
  IM.sandWaterT=stripWangBg(IM.sand_water);
+ for(const c of SHORE_TYPES){
+  for(let st=1;st<=4;st++){
+   const k=c+'_'+st,src=IM[k];if(!src||!src.width)continue;
+   const cc=document.createElement('canvas');cc.width=src.width;cc.height=src.height;
+   const cx=cc.getContext('2d');cx.drawImage(src,0,0);
+   const cd=cx.getImageData(0,0,cc.width,cc.height),cp=cd.data;
+   for(let i=0;i<cp.length;i+=4){
+    if(!cp[i+3])continue;
+    let r=cp[i],gr=cp[i+1],b=cp[i+2];
+    const avg=(r+gr+b)/3;
+    r=avg+(r-avg)*1.24;gr=avg+(gr-avg)*1.24;b=avg+(b-avg)*1.24;
+    r=(r-128)*1.10+120;gr=(gr-128)*1.10+120;b=(b-128)*1.10+120;
+    cp[i]=Math.max(0,Math.min(255,Math.round(r)));
+    cp[i+1]=Math.max(0,Math.min(255,Math.round(gr)));
+    cp[i+2]=Math.max(0,Math.min(255,Math.round(b)));
+   }
+   cx.putImageData(cd,0,0);IM[k]=cc;
+  }
+ }
  // Create a seafoam-teal Shore Mossling sprite from the Tree/Planter base so no extra asset bloat is needed
  if(IM.harvester){
   const sc=document.createElement('canvas');sc.width=IM.harvester.width;sc.height=IM.harvester.height;
