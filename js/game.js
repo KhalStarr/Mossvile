@@ -408,7 +408,6 @@ const PL=new Map(),PTR={x:0,y:0,on:false};
 let FDT=.016,chestT=0;
 const hash=(a,b,c)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-Math.floor(v)};
 const LEAFC={wheat:'#d9b84e',carrot:'#5fa84a',tomato:'#4f9a3d',potato:'#6aa84f',corn:'#9cc24c',onion:'#a9c76a',beetroot:'#8a3b55',cucumber:'#5fa84a',greenbean:'#6aa84f',cabbage:'#8fc46a',sweetpotato:'#8a5a6e',pumpkin:'#e0902a',sugarcane:'#7db855',mint:'#45a86b',cranberry:'#c4364a',ginger:'#c49a5a',rhubarb:'#c94f62'};
-const FLC={rose:'#e0405a',tulip:'#f08fb0',lily:'#fff0e4',sunflower:'#f6c93a',peony:'#f4a6c0',daisy:'#ffffff',carnation:'#ff7a9a',marigold:'#f59a1e',snapdragon:'#d96ad6',gladiolus:'#ff8a5a',hibiscus:'#ff4f78',poppy:'#f0402a'};
 const easeOutBack=t=>{t=Math.min(1,Math.max(0,t));return 1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2)};
 function plantOffsets(p){
  if(p._off)return p._off;
@@ -466,7 +465,6 @@ function pushCrops(L,MV){
    if(Math.abs(pl.v)>3.4&&Math.random()<.35){
     fx.push({x:gx+(Math.random()-.5)*10,y:gy-w0*hr*.5*Math.random(),vx:(pl.v>0?1:-1)*(14+Math.random()*26),vy:-14-Math.random()*20,c:LEAFC[p.crop]||'#7dd38a',sz:1.6+Math.random()*1.4,a:0,life:.6+Math.random()*.4,g:55})}
    const isFl=!!CROPS[p.crop]?.flower;
-   if(isFl&&st>=3&&Math.random()<(st>=4?.05:.012)){fx.push({x:gx+(Math.random()-.5)*16,y:gy-26-Math.random()*20,vx:(Math.random()-.4)*16,vy:-2+Math.random()*8,c:FLC[p.crop]||'#fff',sz:1.8+Math.random()*1.4,a:0,life:1.6+Math.random()*1.2,g:7})}
    const sc=p.crop==='beetroot'?.82:p.crop==='cabbage'?.7:1;
    const w=48*o.sz*sc*(p.shore&&st<=2?1.22:1)*(isFl?(st<=2?1.3:1.1):1),h=Math.round(w*hr);
    const sh=tugH?Math.sin(NOW*34+k)*2*(.4+tugP*.8):0;
