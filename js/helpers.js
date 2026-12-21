@@ -160,7 +160,7 @@ function farmerThink(h){
   const c=nearestOpenCart(h),tot=ccTotal(cc);
   if(tot>0&&c)return {t:'to_cart_drop',cart:c,pt:cartStandOf(c),d:.28};
   if(c&&tot===0){
-   const autos=S.chests.filter(ch=>ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
+   const autos=S.chests.filter(ch=>visChest(ch)&&ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
    if(autos.length){
     let b=null,bestScore=-1e9;
     for(const ch of autos){

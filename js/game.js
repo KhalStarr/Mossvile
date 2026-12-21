@@ -1,7 +1,9 @@
 
 const SHOW_SHORE=false;
-const visHelper=h=>SHOW_SHORE||h.job!=='shore';
-const visCrop=c=>SHOW_SHORE||!(c&&CROPS[c]?.shore);
+const visHelper=h=>{if(!SHOW_SHORE&&h.job==='shore')return false;if(S.map==='crop'&&h.job==='orchard')return false;if(S.map==='orchard'&&(h.job==='planter'||h.job==='waterer'||h.job==='harvester'))return false;return true;};
+const visCrop=c=>{if(!SHOW_SHORE&&c&&CROPS[c]?.shore)return false;if(S.map==='crop'&&c&&CROPS[c]?.isTree)return false;if(S.map==='orchard'&&c&&!CROPS[c]?.isTree)return false;return true;};
+const visChest=ch=>!(ch&&ch.crop&&!visCrop(ch.crop));
+const visTree=()=>S.map==='orchard';
 const T=64,W=34,H=28,cv=document.getElementById('c'),g=cv.getContext('2d');let VW=12,VX=0;
 var GAME_READY=false;
 const CAM={x:0,y:0,z:1,tx:0,ty:0,tz:1,follow:false},MINZ=.35,MAXZ=2.2;
@@ -201,7 +203,7 @@ function harvestTree(tr){
  pop(tr.x*T+T/2,tr.y*T-6,'+'+qty+' '+CROPS[c].n,'#7dd38a');
  tr.p=0;tr._b=.42;tr.claim=null;return true;
 }
-function fruitTreeAtPt(pt){
+function fruitTreeAtPt(pt){if(!visTree())return null;
  let best=null;
  for(const tr of S.trees){if(!unlocked(tr.x,tr.y)||tr.p<1)continue;const cx=tr.x*T+T/2,by=tr.y*T+T-12;if(Math.abs(pt.x-cx)<=36&&pt.y>=by-92&&pt.y<=by+6){if(!best||tr.y>best.y)best=tr}}
  return best;
@@ -225,7 +227,7 @@ function drawBench(b,preview){
  g.drawImage(im,sx,sy,sw,sh,cx-dw/2,by-dh,dw,dh);
  g.restore();
 }
-function chestAt(tx,ty){return S.chests.find(c=>c.x===tx&&c.y===ty)||null}
+function chestAt(tx,ty){return S.chests.find(c=>visChest(c)&&c.x===tx&&c.y===ty)||null}
 const CHEST_BASE=40;
 const chestCost=()=>Math.round(CHEST_BASE*Math.pow(1.38,Math.max(0,S.chests.length-1)));
 function chestFor(crop){return S.chests.find(c=>c.crop===crop)||null}
@@ -785,7 +787,7 @@ function stepCarts(dt){
   const n=trainLoadCount();
   if(n>=trainCap()){sendCart();return}
   if(n>0){
-   const moreAuto=S.chests.some(ch=>ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
+   const moreAuto=S.chests.some(ch=>visChest(ch)&&ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
    const carryAuto=S.helpers.some(h=>h.job==='hauler'&&h.on&&ccTotal(h.cc)>0);
    if(!moreAuto&&!carryAuto){
     lead.waitT+=dt;
@@ -879,7 +881,7 @@ function drawCart(c=CART){
  g.restore();
 }
 function render(){{const now=performance.now()/1000;FDT=Math.min(.05,Math.max(.001,now-NOW));NOW=now}const MV=movers(FDT);trackPlots();camStep();g.setTransform(1,0,0,1,0,0);g.fillStyle='#1d2e17';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=CAM.z<.99;g.setTransform(CAM.z,0,0,CAM.z,-CAM.x*CAM.z,-CAM.y*CAM.z);drawGround();drawFloor(.016);drawTrack();drawPlots();
- {const r=cleared();const L=[];stepDrops(FDT);pushCrops(L,MV);pushDrops(L);pushFences(L);S.benches.forEach(b=>{if(unlocked(b.x,b.y))L.push([b.y*T+54,()=>drawBench(b,false)])});S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y))L.push([tr.y*T+58,()=>drawFruitTree(tr,false)])});activeCarts().forEach(c=>L.push([trackYOf(c)*T+T+4,()=>drawCart(c)]));S.helpers.forEach(h=>{if(!visHelper(h))return;const sy=(h.state==='sit'&&h.bench)?(h.bench.dir==='N'?h.bench.y*T+50:h.bench.y*T+57):h.y;L.push([sy,()=>drawHelper(h)])});S.chests.forEach(ch=>{if(unlocked(ch.x,ch.y))L.push([ch.y*T+50,()=>drawChest(ch)])});for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.fall>=0&&t.fall>.8){TREES.splice(i,1);continue}if(t.fall<0&&inRect(t.tx,t.ty,r))continue;L.push([t.y,()=>treeDraw(t,.016)])}L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}drawPlotIcons();drawRipples();drawFx(FDT);drawFlies(FDT);drawPops(FDT);g.setTransform(1,0,0,1,0,0);drawMotes(FDT);drawAtmos();
+ {const r=cleared();const L=[];stepDrops(FDT);pushCrops(L,MV);pushDrops(L);pushFences(L);S.benches.forEach(b=>{if(unlocked(b.x,b.y))L.push([b.y*T+54,()=>drawBench(b,false)])});if(visTree())S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y))L.push([tr.y*T+58,()=>drawFruitTree(tr,false)])});activeCarts().forEach(c=>L.push([trackYOf(c)*T+T+4,()=>drawCart(c)]));S.helpers.forEach(h=>{if(!visHelper(h))return;const sy=(h.state==='sit'&&h.bench)?(h.bench.dir==='N'?h.bench.y*T+50:h.bench.y*T+57):h.y;L.push([sy,()=>drawHelper(h)])});S.chests.forEach(ch=>{if(visChest(ch)&&unlocked(ch.x,ch.y))L.push([ch.y*T+50,()=>drawChest(ch)])});for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.fall>=0&&t.fall>.8){TREES.splice(i,1);continue}if(t.fall<0&&inRect(t.tx,t.ty,r))continue;L.push([t.y,()=>treeDraw(t,.016)])}L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}drawPlotIcons();drawRipples();drawFx(FDT);drawFlies(FDT);drawPops(FDT);g.setTransform(1,0,0,1,0,0);drawMotes(FDT);drawAtmos();
  if(S.bird){g.fillStyle='#fff';g.font='22px system-ui';g.fillText('🐦',S.bird.x,S.bird.y)}}
 
 /* player actions */
@@ -1070,7 +1072,7 @@ function update(dt){
  if(S.dev)S.coins=99999999;
  stepWeather(dt);
  plots.forEach(p=>{if(p.shore&&!SHOW_SHORE)return;if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt/CROPS[p.crop].t)}});
- S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y)&&tr.p<1){const prev=tr.p;tr.p=Math.min(1,tr.p+dt/CROPS[tr.type].t);if(prev<1&&tr.p>=1){tr._b=.42;burst(tr.x*T+T/2,tr.y*T+T-54,'#ffe27a',6,48,38);}}});
+ if(visTree())S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y)&&tr.p<1){const prev=tr.p;tr.p=Math.min(1,tr.p+dt/CROPS[tr.type].t);if(prev<1&&tr.p>=1){tr._b=.42;burst(tr.x*T+T/2,tr.y*T+T-54,'#ffe27a',6,48,38);}}});
  S.helpers.forEach(h=>{if(visHelper(h))stepHelper(h,dt)});
  // safety net: broke bird
  const grow=plots.filter(isOn).some(p=>p.crop),bask=Object.values(S.b).reduce((a,b)=>a+b,0);
