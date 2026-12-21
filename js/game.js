@@ -130,7 +130,7 @@ function drawGround(){
  if(!GRASS){const c=document.createElement('canvas');c.width=c.height=64;const [gx,gy]=tile(15);c.getContext('2d').drawImage(sw,gx,gy,64,64,0,0,64,64);GRASS=g.createPattern(c,'repeat')}
  g.fillStyle=GRASS;g.fillRect(x0*T,y0*T,(x1-x0+1)*T,(y1-y0+1)*T);
  for(const [x,y] of deco){if(x<x0||x>x1||y<y0||y>y1)continue;g.drawImage(IM.flower,x*T,y*T)}
- drawTufts(vr);drawYard();
+ drawTufts(vr);if(S.map==='flower')drawMeadow(vr);drawYard();
  g.imageSmoothingEnabled=false;
  // Auto-tiled sand & water terrain
  if(SHOW_SHORE&&IM.grassSandT){
@@ -408,6 +408,7 @@ const PL=new Map(),PTR={x:0,y:0,on:false};
 let FDT=.016,chestT=0;
 const hash=(a,b,c)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-Math.floor(v)};
 const LEAFC={wheat:'#d9b84e',carrot:'#5fa84a',tomato:'#4f9a3d',potato:'#6aa84f',corn:'#9cc24c',onion:'#a9c76a',beetroot:'#8a3b55',cucumber:'#5fa84a',greenbean:'#6aa84f',cabbage:'#8fc46a',sweetpotato:'#8a5a6e',pumpkin:'#e0902a',sugarcane:'#7db855',mint:'#45a86b',cranberry:'#c4364a',ginger:'#c49a5a',rhubarb:'#c94f62'};
+const FLC={rose:'#e0405a',tulip:'#f08fb0',lily:'#fff0e4',sunflower:'#f6c93a',peony:'#f4a6c0',daisy:'#ffffff',carnation:'#ff7a9a',marigold:'#f59a1e',snapdragon:'#d96ad6',gladiolus:'#ff8a5a',hibiscus:'#ff4f78',poppy:'#f0402a'};
 const easeOutBack=t=>{t=Math.min(1,Math.max(0,t));return 1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2)};
 function plantOffsets(p){
  if(p._off)return p._off;
@@ -464,10 +465,13 @@ function pushCrops(L,MV){
    if(pl.a>.9){pl.a=.9;pl.v*=-.3}else if(pl.a<-.9){pl.a=-.9;pl.v*=-.3}
    if(Math.abs(pl.v)>3.4&&Math.random()<.35){
     fx.push({x:gx+(Math.random()-.5)*10,y:gy-w0*hr*.5*Math.random(),vx:(pl.v>0?1:-1)*(14+Math.random()*26),vy:-14-Math.random()*20,c:LEAFC[p.crop]||'#7dd38a',sz:1.6+Math.random()*1.4,a:0,life:.6+Math.random()*.4,g:55})}
+   const isFl=!!CROPS[p.crop]?.flower;
+   if(isFl&&st>=3&&Math.random()<(st>=4?.05:.012)){fx.push({x:gx+(Math.random()-.5)*16,y:gy-26-Math.random()*20,vx:(Math.random()-.4)*16,vy:-2+Math.random()*8,c:FLC[p.crop]||'#fff',sz:1.8+Math.random()*1.4,a:0,life:1.6+Math.random()*1.2,g:7})}
    const sc=p.crop==='beetroot'?.82:p.crop==='cabbage'?.7:1;
-   const w=48*o.sz*sc*(p.shore&&st<=2?1.22:1),h=Math.round(w*hr);
+   const w=48*o.sz*sc*(p.shore&&st<=2?1.22:1)*(isFl?(st<=2?1.3:1.1):1),h=Math.round(w*hr);
    const sh=tugH?Math.sin(NOW*34+k)*2*(.4+tugP*.8):0;
-   const idle=(isWheat?Math.sin(NOW*1.9+gx*.045+gy*.03)*.065:Math.sin(NOW*1.5+o.ph)*.032)*(st>1?1:.5);
+   const wind=isFl?(Math.sin(NOW*1.7+gx*.034+gy*.021)*.07+Math.sin(NOW*.55+gx*.011)*.045+Math.sin(NOW*3.1+o.ph)*.018):0;
+   const idle=isFl?wind*(st>1?1:.6):(isWheat?Math.sin(NOW*1.9+gx*.045+gy*.03)*.065:Math.sin(NOW*1.5+o.ph)*.032)*(st>1?1:.5);
    const droop=thirsty?(o.fl?-.09:.09):0;
    const tug=tugH?Math.sin(NOW*26+k)*.12:0;
    const ang=idle+pl.a+droop+tug;
@@ -495,6 +499,22 @@ function drawTufts(vr){
   for(let b=-1;b<=1;b++){for(let sg=0;sg<3;sg++){
    g.fillStyle=sg===2?'#93b152':sg===1?'#6b8a38':'#556f2b';
    g.fillRect(Math.round(t.x+b*3+sw*(sg/2)*(1+Math.abs(b)*.3)),t.y-sg*3-((t.k+b)&1)*2,2,3)}}}
+}
+const MEAD_C=['#e0405a','#f6c93a','#f08fb0','#fff0e4','#d96ad6','#ff8a5a','#9ec5ff','#ffffff'];
+function drawMeadow(vr){
+ // swaying wildflower clumps scattered over the whole meadow
+ let i=0;
+ for(const t of TUFTS){i++;if(i%3===2)continue;if(t.x<vr[0]-10||t.x>vr[2]+10||t.y<vr[1]-14||t.y>vr[3]+26)continue;
+  const sw=Math.sin(NOW*1.6+t.ph+t.x*.014+t.y*.01)*2.2,big=(t.k%5===0);
+  for(let b=0;b<(big?3:2);b++){
+   const bx=t.x+(b-1)*5+(t.k&1),hgt=big?13+(b%2)*3:9+(b%2)*3,tx=Math.round(bx+sw*(hgt/13)),ty=t.y-hgt;
+   g.fillStyle='#4e7a2c';g.fillRect(Math.round(bx),t.y-hgt+3,1,hgt-2);
+   g.fillStyle='#6b9a3a';g.fillRect(Math.round(bx)+(b&1?1:-2),t.y-Math.round(hgt*.45),2,1);
+   const c=MEAD_C[(t.k+b*3)%MEAD_C.length];
+   g.fillStyle=c;g.fillRect(tx-2,ty,5,1);g.fillRect(tx-1,ty-1,3,3);g.fillRect(tx-2,ty+1,5,1);
+   g.fillStyle=(c==='#f6c93a'||c==='#ffffff')?'#c98a1e':'#ffe9a0';g.fillRect(tx,ty,1,1);
+  }
+ }
 }
 const FLY=[0,1,2].map(i=>({x:200+i*260,y:140+i*90,tx:300,ty:200,ph:i*2,col:['#f6a6c8','#ffe27a','#a9d6ff'][i],sp:26+i*6}));
 function drawFlies(dt){
