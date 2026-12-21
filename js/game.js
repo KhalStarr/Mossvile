@@ -84,6 +84,7 @@ names.push(['oak1','oak1.png'],['oak2','oak2.png'],['soil','soil_wang.png'],['fe
 addEventListener('load',()=>{Promise.all(names.map(([k,f])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=r;i.src=ASSETS[f]}))).then(start)});
 const MT={0:15,1:9,2:8,3:1,4:4,5:5,6:13,7:0,8:3,9:14,10:7,11:2,12:11,13:10,14:12,15:16};
 const PMT={1:12,2:10,3:11,4:2,5:7,6:14,7:3,8:0,9:13,10:5,11:4,12:1,13:8,14:9,15:6};
+const TT={0:16,1:12,2:10,3:11,4:2,5:7,6:14,7:3,8:0,9:13,10:5,11:4,12:1,13:8,14:9,15:15};
 function pathAllowed(x,y){if(unlocked(x,y))return true;const r=rectOf(S.land);if(x<r[0]-1||x>r[2]+3)return false;return activeCarts().some(c=>y===trackYOf(c))}
 const pathAt=(x,y,k)=>pathAllowed(x,y)&&S.paths[x+','+y]===k?1:0;
 const sandAt=(x,y)=>S.sand&&S.sand[x+','+y]?1:0;
@@ -106,7 +107,7 @@ function drawGround(){
  if(IM.grassSandT){
   for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
    const m=sandAt(x-1,y-1)|sandAt(x,y-1)<<1|sandAt(x-1,y)<<2|sandAt(x,y)<<3;
-   if(!m)continue;const [px,py]=tile(MT[m]);
+   if(!m)continue;const [px,py]=tile(TT[m]);
    g.drawImage(IM.grassSandT,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);
   }
  }
@@ -116,7 +117,7 @@ function drawGround(){
    if(!m)continue;
    const touchSand=sandAt(x-1,y-1)||sandAt(x,y-1)||sandAt(x-1,y)||sandAt(x,y);
    const wim=(touchSand&&IM.sandWaterT)?IM.sandWaterT:(IM.pondT||IM.sandWaterT);
-   const [px,py]=tile(MT[m]);
+   const [px,py]=tile(TT[m]);
    g.drawImage(wim,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);
   }
  }
