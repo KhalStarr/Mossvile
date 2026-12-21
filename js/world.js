@@ -177,15 +177,28 @@ function wildKind(k){
 function wildReward(k){return WILD_REWARD[wildKind(k)]||0}
 function drawNat(o,sc,sway){
  const r=NAT_ATLAS[o.k];if(!r||!_natImg)return;
- if(o.cl){for(const c of o.cl){const w=r[2]*sc*c.s,h=r[3]*sc*c.s;g.save();g.translate(o.x+c.dx,o.y+c.dy);if(c.f)g.scale(-1,1);if(sway)g.rotate(Math.sin(NOW*1.15+o.sway+c.dx*.09)*.04);g.drawImage(_natImg,r[0],r[1],r[2],r[3],-w/2,-h+3,w,h);g.restore()}return}
+ if(o.cl){for(const c of o.cl){const rr=NAT_ATLAS[c.k]||r;const w=rr[2]*sc*c.s,h=rr[3]*sc*c.s;g.save();g.translate(o.x+c.dx,o.y+c.dy);if(c.f)g.scale(-1,1);g.rotate((c.r||0)+(sway?Math.sin(NOW*1.15+o.sway+c.dx*.09)*.04:0));g.drawImage(_natImg,rr[0],rr[1],rr[2],rr[3],-w/2,-h+3,w,h);g.restore()}return}
  const w=r[2]*sc,h=r[3]*sc;
  g.save();g.translate(o.x,o.y);if(o.flip)g.scale(-1,1);
  if(sway)g.rotate(Math.sin(NOW*1.15+o.sway)*.035);
  g.drawImage(_natImg,r[0],r[1],r[2],r[3],-w/2,-h+3,w,h);g.restore();
 }
 
-function flowerCluster(tx,ty,n,spread,salt){
- const a=[];for(let i=0;i<n;i++){const h=hash(tx*3+i,ty*5+i,500+salt);a.push({dx:(hash(tx,ty,510+i+salt)-.5)*spread,dy:(hash(tx,ty,520+i+salt)-.5)*spread*.5,s:.78+h*.5,f:h>.5})}
+function flowerCluster(tx,ty,n,spread,salt,key){
+ const a=[],m=/^([a-z]+)(\d+)$/.exec(key||'nw0'),pre=m[1],idx=+m[2],cnt=pre==='nw'?35:pre==='nm'?10:10;
+ for(let i=0;i<n;i++){
+  const h=hash(tx*3+i,ty*5+i,500+salt),h2=hash(tx*5+i,ty*3+i,600+salt);
+  const k=(i>0&&h2<.28)?pre+((idx+1+Math.floor(hash(tx,ty,700+i+salt)*(cnt-1)))%cnt):key;
+  a.push({k,dx:(hash(tx,ty,510+i+salt)-.5)*spread,dy:(hash(tx,ty,520+i+salt)-.5)*spread*.5,s:.7+h*.65,f:h>.5,r:(h2-.5)*.22});
+ }
+ a.sort((p,q)=>p.dy-q.dy);return a;
+}
+function rockCluster(tx,ty,key,sc){
+ const a=[],n=1+Math.floor(hash(tx,ty,801)*4);
+ for(let i=0;i<n;i++){
+  const h=hash(tx*7+i,ty*11+i,802),h2=hash(tx*13+i,ty*5+i,803);
+  a.push({k:i===0?key:'nk'+Math.floor(h2*8),dx:i===0?(h-.5)*8:(hash(tx,ty,810+i)-.5)*72,dy:i===0?0:(hash(tx,ty,820+i)-.3)*30,s:i===0?(.85+h*.5):(.4+h*.5),f:h2>.5,r:(h-.5)*.5});
+ }
  a.sort((p,q)=>p.dy-q.dy);return a;
 }
 const N=(p,n)=>Array.from({length:n},(_,i)=>p+i),N0=N;
@@ -216,14 +229,15 @@ function genWorld(){
  const addTree=(tx,ty)=>{
   const k=tx+','+ty;if(clearedT[k])return;
   const rv=hash(tx,ty,33);
-  const t={tree:true,tx,ty,x:tx*T+T/2+(hash(tx,ty,11)-.5)*30,y:ty*T+T-2+(hash(tx,ty,22)-.5)*20,v:rv>.67?3:rv>.33?2:1,s:1.9+hash(tx,ty,44)*.7,flip:hash(tx,ty,66)>.5,fall:-1};
+  const t={tree:true,tx,ty,x:tx*T+T/2+(hash(tx,ty,11)-.5)*30,y:ty*T+T-2+(hash(tx,ty,22)-.5)*20,v:rv>.67?3:rv>.33?2:1,s:1.9+hash(tx,ty,44)*.7,flip:hash(tx,ty,66)>.5,fall:-1,tint:Math.floor(hash(tx,ty,55)*5),rot:(hash(tx,ty,56)-.5)*.07,sx:.93+hash(tx,ty,57)*.14};
   TREES.push(t);CLUT[ty*W+tx]=t;BLK[ty*W+tx]|=1;
  };
  const addProp=(key,tx,ty,sc)=>{
   const id=tx+','+ty+':'+key;if(clearedP[id])return;
   const o={id,k:key,tx,ty,x:tx*T+T/2+(hash(tx,ty,77)-.5)*34,y:ty*T+T-2+(hash(tx,ty,78)-.5)*22,sc,flip:hash(tx,ty,79)>.5,sway:hash(tx,ty,88)*6.28,w:0,h:0};
-  if(key.startsWith('nm'))o.cl=flowerCluster(tx,ty,2+Math.floor(hash(tx,ty,92)*3),30,7);
-  if(key.startsWith('nw'))o.cl=flowerCluster(tx,ty,3+Math.floor(hash(tx,ty,91)*4),46,0);
+  if(key.startsWith('nm'))o.cl=flowerCluster(tx,ty,2+Math.floor(hash(tx,ty,92)*3),32,7,key);
+  if(key.startsWith('nw'))o.cl=flowerCluster(tx,ty,3+Math.floor(hash(tx,ty,91)*5),50,0,key);
+  if(key.startsWith('nk'))o.cl=rockCluster(tx,ty,key,sc);
   WORLD_PROPS.push(o);CLUT[ty*W+tx]=o;BLK[ty*W+tx]|=1;
  };
  const addDecor=(tx,ty,keys,n,scLo,scHi,tag)=>{
@@ -232,7 +246,7 @@ function genWorld(){
   for(let i=0;i<n;i++){
    const h=hash(tx*7+i,ty*3+i,300+tag);
    const q={k:pick(keys,hash(tx,ty,310+i+tag)),x:tx*T+8+hash(tx,ty,320+i+tag)*(T-16),y:ty*T+16+hash(tx,ty,330+i+tag)*(T-14),sc:scLo+h*(scHi-scLo),flip:h>.5,sway:h*6.28};
-   if(q.k.startsWith('nw'))q.cl=flowerCluster(tx,ty,2+Math.floor(h*3),34,40+i);
+   if(q.k.startsWith('nw'))q.cl=flowerCluster(tx,ty,2+Math.floor(h*3),34,40+i,q.k);
    arr.push(q);
   }
   DEC[ty*W+tx]=arr;BLK[ty*W+tx]|=8;
@@ -327,7 +341,7 @@ function drawClutter(o){
   treeDraw(o,.016);return;
  }
  const k=wildKind(o.k);
- if(k==='rock'||k==='stump'){g.fillStyle='rgba(18,34,12,.22)';g.beginPath();g.ellipse(o.x,o.y-1,26*o.sc+4,6+4*o.sc,0,0,7);g.fill()}
+ if(k==='rock'||k==='stump'){g.fillStyle='rgba(18,34,12,.2)';g.beginPath();g.ellipse(o.x,o.y-1,(o.cl?34:20)*o.sc+6,6+4*o.sc,0,0,7);g.fill()}
  else if(k==='mush'||k==='mound'){g.fillStyle='rgba(18,34,12,.16)';g.beginPath();g.ellipse(o.x,o.y-1,9*o.sc,3.5,0,0,7);g.fill()}
  if(NAT_ATLAS[o.k])drawNat(o,o.sc,k==='flower'||k==='reed'||k==='grass');else drawWorldProp(o);
 }
@@ -389,4 +403,26 @@ function clearWildRect(x0,y0,x1,y1){
   if(typeof saveGame==='function')saveGame();
  }else pop(((ax+bx+1)/2)*T,ay*T-8,'Nothing to clear here','#cfd7cf');
  return n;
+}
+
+/* ---------- tree variety: slight tints, lean and width per tree ---------- */
+const _tvc={};
+const TREE_TINTS=['','rgba(255,205,80,.17)','rgba(60,150,170,.15)','rgba(15,25,40,.2)','rgba(255,255,225,.13)'];
+function treeVariant(im,key,tint){
+ if(!tint||!im.width)return im;
+ const id=key+':'+tint;if(_tvc[id])return _tvc[id];
+ const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');
+ x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=TREE_TINTS[tint];x.fillRect(0,0,c.width,c.height);
+ return _tvc[id]=c;
+}
+function treeDraw(t,dt){
+ const base=t.v===3?(WIM.oak_v3||IM.oak2||IM.oak1):IM['oak'+t.v];
+ if(!base)return;
+ const im=treeVariant(base,'o'+t.v,t.tint|0);
+ let sc=t.s,al=1;
+ if(t.fall>=0){t.fall+=dt;sc=t.s*Math.max(0,1-t.fall/.8);al=Math.max(0,1-t.fall/.8)}
+ const sx=sc*(t.sx||1);
+ g.save();g.globalAlpha=al;g.translate(t.x,t.y);if(t.flip)g.scale(-1,1);
+ g.rotate(t.fall>=0?t.fall*.8:(t.rot||0)+Math.sin(NOW*.9+t.x*.05)*.012);
+ g.drawImage(im,-64*sx,-122*sc,128*sx,128*sc);g.restore();
 }
