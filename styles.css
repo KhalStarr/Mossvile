@@ -1031,7 +1031,7 @@ body.ui-hidden #footer{
 
 /* Map switcher bar (Crop Farm / Orchard / Flower Meadow soon) */
 #map-bar{
-  position:absolute;top:12px;left:12px;z-index:22;
+  position:absolute;top:12px;left:12px;z-index:15;
   display:flex;align-items:center;gap:6px;padding:4px;
   background:rgba(16,22,18,.78);backdrop-filter:blur(8px);
   border:1px solid rgba(255,255,255,.12);border-radius:999px;

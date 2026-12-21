@@ -69,7 +69,7 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
  const mapJobs=S.map==='orchard'?['orchard','hauler']:['planter','waterer','harvester','hauler'];
  $('hire').innerHTML=mapJobs.filter(j=>S.jobs.has(j)&&(SHOW_SHORE||j!=='shore')).map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
-  return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${fmtNum(c)}c</button></div>`}).join(''):'';
+  return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${fmtNum(c)}c</button></div>`}).join('');
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Role Upgrades';
  mapBarUpdate();
  const visHelpers=S.helpers.filter(visHelper),activeN=visHelpers.filter(h=>h.on).length,hsum=$('hsummary');
@@ -349,7 +349,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v111';
+const APP_VER = 'mossvile-v112';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
