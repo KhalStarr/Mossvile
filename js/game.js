@@ -202,7 +202,7 @@ function drawFruitTree(tr,preview){
  // Anchor sprite's actual trunk center (x=65) and root base (y=108, -2px into shadow)
  g.drawImage(im,-sz/2-gr,-sz*(106/128),sz,sz);
  g.restore();
- if(!preview&&!ripe){
+ if(!preview&&!ripe&&typeof hoverTile!=='undefined'&&hoverTile&&hoverTile.x===tr.x&&hoverTile.y===tr.y){
   const bw=36,bh=4,bx=cx-bw/2,bgy=by+9;
   g.fillStyle='rgba(18,14,10,.78)';g.fillRect(bx,bgy,bw,bh);
   g.fillStyle='#7dd38a';g.fillRect(bx,bgy,bw*pr,bh);
