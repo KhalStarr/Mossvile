@@ -163,6 +163,11 @@ const SND = (() => {
       const p = 0.92 + Math.random() * 0.16;
       tone(160 * p, 95 * p, 0.09, 0.18, 'triangle');
     },
+    whistle() {
+      if (!ok('whistle', 0.25)) return;
+      tone(660, 740, 0.14, 0.1, 'sine', 0);
+      tone(660, 740, 0.19, 0.1, 'sine', 0.16);
+    },
     unlock() {
       if (!ok('unlock', 0.2)) return;
       [523, 659, 784, 1046].forEach((f, i) =>
