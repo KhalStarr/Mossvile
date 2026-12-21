@@ -226,14 +226,17 @@ function drawGround(){
  const sk=_computeSoilKey();
  if(sk!==_soilKey&&sw){_soilKey=sk;_rebuildSoilCache(tile)}
  if(_soilCv)g.drawImage(_soilCv,bx,by,bw,bh,bx,by,bw,bh);
- // Deep forest border shading around the unlocked clearing (keep minecart track corridor(s) bright)
+ // Open-world meadow pond (drawn under props, crops & mosslings)
+ drawWorldPond();
+ // Gentle dappled woodland edge shading instead of hard box borders
  const r=rectOf(S.land),rx=r[0]*T,ry=r[1]*T,rw=(r[2]-r[0]+1)*T,rh=(r[3]-r[1]+1)*T;
- const trH=T;
- g.fillStyle='rgba(16,28,12,0.52)';
- if(ry>0)g.fillRect(0,0,W*T,ry);
- if(ry+rh+trH<H*T)g.fillRect(0,ry+rh+trH,W*T,H*T-(ry+rh+trH));
- if(rx>0)g.fillRect(0,ry,rx,rh);
- if(rx+rw<W*T)g.fillRect(rx+rw,ry,W*T-(rx+rw),rh);
+ const cx=rx+rw/2,cy=ry+rh/2,rad=Math.max(rw,rh)*0.95;
+ const vig=g.createRadialGradient(cx,cy,Math.min(rw,rh)*0.45,cx,cy,rad*1.35);
+ vig.addColorStop(0,'rgba(16,28,12,0)');
+ vig.addColorStop(0.68,'rgba(16,28,12,0.12)');
+ vig.addColorStop(1,'rgba(16,28,12,0.42)');
+ g.fillStyle=vig;
+ g.fillRect(0,0,W*T,H*T);
  g.imageSmoothingEnabled=CAM.z<.99;
 }
 function drawYard(){}
@@ -267,17 +270,24 @@ function applyZoneRect(x0,y0,x1,y1,crop){
   saveGame();
  }
 }
+let zoneView='subtle';
+try{const zv=localStorage.getItem('mossville_zoneview_v1');if(zv==='subtle'||zv==='full'||zv==='off')zoneView=zv}catch(_){}
 function drawZones(){
- if(toolMode!=='zone')return;
+ const inZoneTool=toolMode==='zone';
+ if(!inZoneTool&&zoneView==='off')return;
  const vr=viewRect(T);
  const x0=Math.max(0,Math.floor(vr[0]/T)),x1=Math.min(W-1,Math.floor(vr[2]/T));
  const y0=Math.max(0,Math.floor(vr[1]/T)),y1=Math.min(H-1,Math.floor(vr[3]/T));
+ const fillA=inZoneTool?0.28:(zoneView==='full'?0.20:0.07);
+ const lineA=inZoneTool?0.92:(zoneView==='full'?0.76:0.36);
+ const lw=inZoneTool?3:(zoneView==='full'?2.4:1.6);
  g.save();
+ if(!inZoneTool&&zoneView==='subtle')g.setLineDash([6,5]);
  for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
   const z=zoneOf(tx,ty);if(!z||!unlocked(tx,ty))continue;
   const col=ZONE_COLS[z]||'#7dd38a',px=tx*T,py=ty*T;
-  g.globalAlpha=0.28;g.fillStyle=col;g.fillRect(px,py,T,T);
-  g.globalAlpha=0.92;g.strokeStyle=col;g.lineWidth=3;
+  g.globalAlpha=fillA;g.fillStyle=col;g.fillRect(px,py,T,T);
+  g.globalAlpha=lineA;g.strokeStyle=col;g.lineWidth=lw;
   if(zoneOf(tx,ty-1)!==z){g.beginPath();g.moveTo(px,py+1.5);g.lineTo(px+T,py+1.5);g.stroke()}
   if(zoneOf(tx,ty+1)!==z){g.beginPath();g.moveTo(px,py+T-1.5);g.lineTo(px+T,py+T-1.5);g.stroke()}
   if(zoneOf(tx-1,ty)!==z){g.beginPath();g.moveTo(px+1.5,py);g.lineTo(px+1.5,py+T);g.stroke()}
@@ -909,9 +919,46 @@ function pushDrops(L){
 function drawPops(dt){for(let i=pops.length-1;i>=0;i--){const q=pops[i];q.a+=dt;if(q.a>1.1){pops.splice(i,1);continue}
  g.globalAlpha=Math.min(1,(1.1-q.a)*2);g.font='bold 18px system-ui';g.lineWidth=4;g.strokeStyle='#000a';g.strokeText(q.t,q.x-14,q.y-q.a*28);g.fillStyle=q.c;g.fillText(q.t,q.x-14,q.y-q.a*28);g.globalAlpha=1}}
 const TREES=[];
+const WIM={};
+const WORLD_PROPS=[];
+const WORLD_FLIES=[];
+// Pure-nature world asset pack (no buildings, no berry bushes)
+(function loadWorldAssets(){
+ const files=[
+  'oak_v3','stump',
+  'rock_moss_1','rock_moss_2','rock_moss_3','rock_moss_4',
+  'rock_grey_1','rock_grey_2','rock_grey_3',
+  'twig_0','twig_1','twig_2','twig_3',
+  'fl_0','fl_1','fl_2','fl_3',
+  'wf_0','wf_1','wf_2','wf_3',
+  'mush_0','mush_1','mush_2','mush_3',
+  'lily_0','lily_1','lily_2','lily_3','lily_4',
+  'grass_a','grass_b',
+  'reed_0','reed_1','reed_2',
+  'bfly_blue_open','bfly_blue_closed',
+  'bfly_monarch_open','bfly_monarch_closed',
+  'snail_leafhat'
+ ];
+ const art=(typeof self!=='undefined'&&self.MOSSVILLE_ART)?self.MOSSVILLE_ART:'art171';
+ files.forEach(k=>{
+  const im=new Image();
+  im.onload=()=>{WIM[k]=im};
+  im.src='world_assets/'+k+'.png?v='+art;
+ });
+})();
+function worldPondRect(){
+ // Nestled naturally in the upper-west meadow outside the starter clearing
+ return {cx:9.55*T,cy:7.15*T,rx:1.68*T,ry:1.22*T,tx0:8,tx1:11,ty0:5,ty1:8};
+}
+function inWorldPond(tx,ty,pad=0){
+ const p=worldPondRect();
+ const dx=(tx*T+T/2-p.cx)/(p.rx+pad*T);
+ const dy=(ty*T+T/2-p.cy)/(p.ry+pad*T);
+ return dx*dx+dy*dy<1;
+}
 function viewBounds(){
  const r=rectOf(S.land);
- return [(r[0]-0.8)*T,r[1]*T-68,(r[2]+0.8)*T,(r[3]+2)*T];
+ return [(r[0]-3.4)*T,(r[1]-2.1)*T,(r[2]+3.4)*T,(r[3]+2.35)*T];
 }
 function fitZoom(){
  const [,y0,,y1]=viewBounds();
@@ -922,36 +969,255 @@ function minZoom(){
 }
 function clearLand(){
  TREES.length=0;
+ WORLD_PROPS.length=0;
+ WORLD_FLIES.length=0;
  const r=rectOf(S.land);
  const trRows=activeCarts().map(trackYOf);
- // Build a lush 3-tile-deep oak forest ring around the unlocked clearing
- for(let ty=r[1]-3;ty<=r[3]+3;ty++){
-  for(let tx=r[0]-3;tx<=r[2]+3;tx++){
+ const pondFree=S.land===0&&!inR(9,7,r);
+ // 1. Organic open-world oak forest ring (oak1, oak2, oak3 variety)
+ for(let ty=r[1]-4;ty<=r[3]+4;ty++){
+  for(let tx=r[0]-5;tx<=r[2]+5;tx++){
    if(inR(tx,ty,r))continue;
    if(trRows.includes(ty))continue;
+   if(pondFree&&inWorldPond(tx,ty,0.95))continue;
+   if(S.clearedTrees&&S.clearedTrees[tx+','+ty])continue;
    const dx=tx<r[0]?r[0]-tx:tx>r[2]?tx-r[2]:0;
    const dy=ty<r[1]?r[1]-ty:ty>r[3]?ty-r[3]:0;
    const ring=Math.max(dx,dy);
-   if(ring===3&&hash(tx,ty,55)<.25)continue;
-   const jx=(hash(tx,ty,11)-.5)*20,jy=(hash(tx,ty,22)-.5)*14;
-   const ox=tx<r[0]?-28:tx>r[2]?28:0;
-   const oy=ty<r[1]?-14:ty>r[3]?58:0;
+   // Carve breathing room around the clearing edges for meadow props & glades
+   if(ring===1&&hash(tx,ty,101)<0.56)continue;
+   if(ring===2&&hash(tx,ty,102)<0.22)continue;
+   if(ring>=4&&hash(tx,ty,103)<0.18)continue;
+   const jx=(hash(tx,ty,11)-.5)*28,jy=(hash(tx,ty,22)-.5)*22;
+   const ox=tx<r[0]?-18:tx>r[2]?18:0;
+   const oy=ty<r[1]?-12:ty>r[3]?46:0;
+   const rv=hash(tx,ty,33);
    TREES.push({
     tx,ty,
     x:tx*T+T/2+jx+ox,
     y:ty*T+T-2+jy+oy,
-    v:hash(tx,ty,33)>.48?2:1,
-    s:.92+hash(tx,ty,44)*.34,
+    v:rv>.67?3:rv>.33?2:1,
+    s:.88+hash(tx,ty,44)*.38,
     flip:hash(tx,ty,66)>.5,
     fall:-1
    });
   }
  }
+ // 2. Curated pure-nature props outside the unlocked clearing
+ const addProp=(k,tx,ty,sc=1,flip=false,ox=0,oy=0,w=0,h=0)=>{
+  const id=Math.floor(tx)+','+Math.floor(ty)+':'+k;
+  if(S.clearedProps&&S.clearedProps[id])return;
+  const px=tx*T+T/2+ox,py=ty*T+T-2+oy;
+  WORLD_PROPS.push({id,k,tx,ty,x:px,y:py,sc,flip,w,h,sway:hash(tx,ty,88)*6.28});
+ };
+ // Pond bank reeds, mossy boulders, snail & wildflowers (starter vista)
+ if(pondFree){
+  const p=worldPondRect();
+  addProp('reed_0',7.9,6.2,0.72,false,6,6);
+  addProp('reed_1',8.0,7.5,0.78,true,4,2);
+  addProp('reed_2',10.6,5.7,0.68,false,0,10);
+  addProp('reed_0',10.9,7.6,0.66,true,0,0);
+  addProp('rock_moss_1',8.15,8.05,0.48,false,0,0);
+  addProp('rock_moss_2',10.85,5.9,0.42,true,0,4);
+  addProp('rock_grey_1',7.65,7.05,0.34,false,0,6);
+  addProp('snail_leafhat',8.6,8.22,1.65,false,0,0);
+  addProp('wf_0',8.8,5.75,1.0,false,0,0);
+  addProp('fl_1',10.2,8.45,1.05,true,0,0);
+  addProp('wf_2',11.0,8.1,0.95,false,0,0);
+  addProp('mush_1',7.85,8.2,1.45,false,0,0);
+  // Butterflies drifting around the pond & wildflower glades
+  WORLD_FLIES.push(
+   {type:'blue',bx:p.cx+24,by:p.cy-26,ax:54,ay:28,sp:0.62,ph:0.2},
+   {type:'monarch',bx:p.cx-18,by:p.cy+12,ax:48,ay:32,sp:0.54,ph:2.1},
+   {type:'blue',bx:(r[2]+1.6)*T,by:(r[1]+2.2)*T,ax:60,ay:40,sp:0.48,ph:4.0},
+   {type:'monarch',bx:(r[0]-0.6)*T,by:(r[3]-0.8)*T,ax:52,ay:30,sp:0.58,ph:1.3},
+   {type:'blue',bx:(r[2]+1.4)*T,by:(r[3]-1.4)*T,ax:44,ay:26,sp:0.66,ph:5.2}
+  );
+ }
+ // Scatter stumps, mossy/grey rocks, mushrooms, twigs, grass tufts & wildflower drifts
+ const rockKeys=['rock_moss_1','rock_moss_2','rock_moss_3','rock_moss_4','rock_grey_1','rock_grey_2','rock_grey_3'];
+ const flKeys=['fl_0','fl_1','fl_2','fl_3','wf_0','wf_1','wf_2','wf_3'];
+ const mushKeys=['mush_0','mush_1','mush_2','mush_3'];
+ const twigKeys=['twig_0','twig_1','twig_2','twig_3'];
+ for(let ty=r[1]-3;ty<=r[3]+3;ty++){
+  for(let tx=r[0]-4;tx<=r[2]+4;tx++){
+   if(inR(tx,ty,r))continue;
+   if(trRows.includes(ty))continue;
+   if(pondFree&&inWorldPond(tx,ty,0.45))continue;
+   const h1=hash(tx,ty,201),h2=hash(tx,ty,202),h3=hash(tx,ty,203);
+   const jx=(h2-.5)*30,jy=(h3-.5)*20;
+   const dx=tx<r[0]?r[0]-tx:tx>r[2]?tx-r[2]:0;
+   const dy=ty<r[1]?r[1]-ty:ty>r[3]?ty-r[3]:0;
+   const ring=Math.max(dx,dy);
+   if(ring===1){
+    if(h1<0.14)addProp('stump',tx,ty,0.52+h2*0.18,h3>.5,jx,jy);
+    else if(h1<0.28)addProp(rockKeys[Math.floor(h2*rockKeys.length)],tx,ty,0.34+h3*0.16,h2>.5,jx,jy);
+    else if(h1<0.58)addProp(flKeys[Math.floor(h2*flKeys.length)],tx,ty,0.9+h3*0.35,h2>.5,jx,jy);
+    else if(h1<0.72)addProp(mushKeys[Math.floor(h2*mushKeys.length)],tx,ty,1.35+h3*0.45,h2>.5,jx,jy);
+    else if(h1<0.86)addProp(h2>.5?'grass_a':'grass_b',tx,ty,0.68+h3*0.24,h2>.5,jx,jy);
+    else addProp(twigKeys[Math.floor(h2*twigKeys.length)],tx,ty,1.35+h3*0.4,h2>.5,jx,jy);
+   }else{
+    if(h1<0.10)addProp(rockKeys[Math.floor(h2*rockKeys.length)],tx,ty,0.32+h3*0.18,h2>.5,jx,jy);
+    else if(h1<0.30)addProp(flKeys[Math.floor(h2*flKeys.length)],tx,ty,0.85+h3*0.3,h2>.5,jx,jy);
+    else if(h1<0.42)addProp(mushKeys[Math.floor(h2*mushKeys.length)],tx,ty,1.25+h3*0.4,h2>.5,jx,jy);
+    else if(h1<0.56)addProp(h2>.5?'grass_a':'grass_b',tx,ty,0.64+h3*0.22,h2>.5,jx,jy);
+   }
+  }
+ }
+ // Add a few delicate wildflower tufts tucked gently along the outside rim of the clearing grass
+ const rim=[
+  [r[0]+0.15,r[1]-0.45],[r[2]-0.25,r[1]-0.45],
+  [r[0]-0.52,r[1]+0.6],[r[2]+0.52,r[1]+1.5],
+  [r[0]-0.48,r[3]-0.8],[r[2]+0.48,r[3]-0.6]
+ ];
+ rim.forEach(([fx,fy],idx)=>{
+  addProp(flKeys[idx%flKeys.length],fx,fy,0.95,idx%2===0,0,0);
+ });
+}
+function drawWorldPond(){
+ const r=rectOf(S.land);
+ if(S.land!==0||inR(9,7,r))return;
+ const p=worldPondRect();
+ g.save();
+ // Soft mossy shoreline shadow
+ g.beginPath();
+ g.ellipse(p.cx,p.cy+2,p.rx+12,p.ry+10,0,0,Math.PI*2);
+ g.fillStyle='rgba(46,72,38,0.48)';
+ g.fill();
+ // Earthy pebble rim
+ g.beginPath();
+ g.ellipse(p.cx,p.cy,p.rx+5,p.ry+4,0,0,Math.PI*2);
+ g.fillStyle='#5c6348';
+ g.fill();
+ // Deep woodland water
+ const grad=g.createRadialGradient(p.cx-12,p.cy-10,12,p.cx,p.cy,Math.max(p.rx,p.ry));
+ grad.addColorStop(0,'#4e9896');
+ grad.addColorStop(0.55,'#35747b');
+ grad.addColorStop(1,'#24525a');
+ g.beginPath();
+ g.ellipse(p.cx,p.cy,p.rx,p.ry,0,0,Math.PI*2);
+ g.fillStyle=grad;
+ g.fill();
+ // Subtle sunlit water shimmer ripples
+ g.strokeStyle='rgba(205,244,238,0.28)';
+ g.lineWidth=1.6;
+ for(let i=0;i<4;i++){
+  const ph=NOW*0.75+i*1.6;
+  const rx=p.cx+(i%2===0?-22:26)+Math.sin(ph)*12;
+  const ry=p.cy-22+i*16;
+  g.beginPath();
+  g.ellipse(rx,ry,16+Math.sin(ph*1.3)*5,4.2,0,0,Math.PI*2);
+  g.stroke();
+ }
+ // Floating lily pads from world_assets
+ const lilies=[
+  ['lily_0',p.cx-38,p.cy-18,1.15],
+  ['lily_1',p.cx+28,p.cy+16,1.2],
+  ['lily_2',p.cx-14,p.cy+26,1.08],
+  ['lily_3',p.cx+38,p.cy-22,1.1],
+  ['lily_4',p.cx-52,p.cy+10,1.05]
+ ];
+ lilies.forEach(([k,lx,ly,sc],i)=>{
+  const im=WIM[k];if(!im)return;
+  const bob=Math.sin(NOW*1.2+i*1.4)*1.6;
+  const w=im.width*sc,h=im.height*sc;
+  g.drawImage(im,lx-w/2,ly-h/2+bob,w,h);
+ });
+ g.restore();
+}
+function drawWorldProp(pr){
+ const im=WIM[pr.k];if(!im)return;
+ const w=(pr.w||im.width)*pr.sc,h=(pr.h||im.height)*pr.sc;
+ const isTall=pr.k.startsWith('reed_')||pr.k.startsWith('grass_')||pr.k.startsWith('fl_')||pr.k.startsWith('wf_');
+ g.save();
+ g.translate(pr.x,pr.y);
+ if(pr.flip)g.scale(-1,1);
+ if(isTall)g.rotate(Math.sin(NOW*1.15+pr.sway)*0.032);
+ g.drawImage(im,-w/2,-h+4,w,h);
+ g.restore();
+}
+function drawWorldFlies(){
+ if(!WORLD_FLIES.length)return;
+ for(const f of WORLD_FLIES){
+  const t=NOW*f.sp+f.ph;
+  const x=f.bx+Math.sin(t)*f.ax+Math.cos(t*2.1)*10;
+  const y=f.by+Math.cos(t*0.85)*f.ay+Math.sin(t*3.2)*6;
+  const flap=Math.sin(NOW*14+f.ph)>0?'open':'closed';
+  const im=WIM['bfly_'+f.type+'_'+flap];
+  if(!im)continue;
+  g.save();
+  g.translate(x,y);
+  if(Math.cos(t)<0)g.scale(-1,1);
+  g.drawImage(im,-10,-7,20,14);
+  g.restore();
+ }
+}
+function wildReward(k){
+ if(k==='stump')return 12;
+ if(k.startsWith('rock_'))return 18;
+ if(k.startsWith('mush_'))return 8;
+ if(k.startsWith('twig_'))return 6;
+ return 0;
+}
+function tryClearWildAt(pt){
+ const r=rectOf(S.land);
+ // 1. Clearable wild props (stumps, boulders, mushrooms, twigs)
+ let bestI=-1,bestD=34;
+ for(let i=0;i<WORLD_PROPS.length;i++){
+  const pr=WORLD_PROPS[i];
+  const rw=wildReward(pr.k);if(!rw)continue;
+  if(inR(Math.floor(pr.tx),Math.floor(pr.ty),r))continue;
+  const dx=pt.x-pr.x,dy=pt.y-(pr.y-14);
+  const d=Math.hypot(dx,dy);
+  if(d<bestD){bestD=d;bestI=i}
+ }
+ if(bestI>=0){
+  const pr=WORLD_PROPS[bestI];
+  const rw=wildReward(pr.k);
+  if(!S.clearedProps)S.clearedProps={};
+  S.clearedProps[pr.id]=1;
+  WORLD_PROPS.splice(bestI,1);
+  S.coins+=rw;
+  if(typeof SND!=='undefined'&&SND.harvest)SND.harvest();
+  const col=pr.k.startsWith('rock_')?'#b8c2c7':pr.k.startsWith('mush_')?'#e88b7a':'#c79a63';
+  burst(pr.x,pr.y-10,col,7,65,50);
+  pop(pr.x,pr.y-26,'+'+rw+'c','#e8c56b');
+  if(typeof saveGame==='function')saveGame();
+  ui();
+  return true;
+ }
+ // 2. Clearable wild oak trees (falling timber animation!)
+ let bestT=null,bestTD=48;
+ for(let i=0;i<TREES.length;i++){
+  const t=TREES[i];
+  if(t.fall>=0||inR(t.tx,t.ty,r))continue;
+  const dx=pt.x-t.x,dy=pt.y-(t.y-42);
+  const d=Math.hypot(dx,dy);
+  if(d<bestTD){bestTD=d;bestT=t}
+ }
+ if(bestT){
+  bestT.fall=0;
+  if(!S.clearedTrees)S.clearedTrees={};
+  S.clearedTrees[bestT.tx+','+bestT.ty]=1;
+  S.coins+=25;
+  if(typeof SND!=='undefined'&&SND.harvest)SND.harvest();
+  burst(bestT.x,bestT.y-36,'#7dd38a',9,75,65);
+  burst(bestT.x,bestT.y-20,'#a57d4d',6,55,40);
+  pop(bestT.x,bestT.y-64,'+25c','#e8c56b');
+  if(typeof saveGame==='function')saveGame();
+  ui();
+  return true;
+ }
+ return false;
 }
 function drawFloor(){}
-function treeDraw(t,dt){const im=IM['oak'+t.v];if(!im)return;let sc=t.s,al=1;
+function treeDraw(t,dt){
+ const im=t.v===3?(WIM.oak_v3||IM.oak2||IM.oak1):IM['oak'+t.v];
+ if(!im)return;
+ let sc=t.s,al=1;
  if(t.fall>=0){t.fall+=dt;sc=t.s*Math.max(0,1-t.fall/.8);al=Math.max(0,1-t.fall/.8)}
- g.save();g.globalAlpha=al;g.translate(t.x,t.y);if(t.flip)g.scale(-1,1);g.rotate(t.fall>=0?t.fall*.8:Math.sin(NOW*.9+t.x*.05)*.012);g.drawImage(im,-64*sc,-122*sc,128*sc,128*sc);g.restore()}
+ g.save();g.globalAlpha=al;g.translate(t.x,t.y);if(t.flip)g.scale(-1,1);g.rotate(t.fall>=0?t.fall*.8:Math.sin(NOW*.9+t.x*.05)*.012);g.drawImage(im,-64*sc,-122*sc,128*sc,128*sc);g.restore();
+}
 function clampCam(c){
  const [bx0,by0,bx1,by1]=viewBounds(),bw=bx1-bx0,bh=by1-by0;
  const vw=cv.width/c.z,vh=cv.height/c.z;
@@ -1134,7 +1400,7 @@ function drawCart(c=CART){
  g.restore();
 }
 function render(){{const now=performance.now()/1000;FDT=Math.min(.05,Math.max(.001,now-NOW));NOW=now}const MV=movers(FDT);trackPlots();camStep();g.setTransform(1,0,0,1,0,0);g.fillStyle='#1d2e17';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=CAM.z<.99;g.setTransform(CAM.z,0,0,CAM.z,-CAM.x*CAM.z,-CAM.y*CAM.z);drawGround();drawFloor(.016);drawTrack();drawPlots();drawZones();
- {const r=cleared();const L=[];stepDrops(FDT);pushCrops(L,MV);pushDrops(L);pushFences(L);S.benches.forEach(b=>{if(unlocked(b.x,b.y))L.push([b.y*T+54,()=>drawBench(b,false)])});if(visTree())S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y))L.push([tr.y*T+58,()=>drawFruitTree(tr,false)])});activeCarts().forEach(c=>L.push([trackYOf(c)*T+T+4,()=>drawCart(c)]));S.helpers.forEach(h=>{if(!visHelper(h))return;const sy=(h.state==='sit'&&h.bench)?(h.bench.dir==='N'?h.bench.y*T+50:h.bench.y*T+57):h.y;L.push([sy,()=>drawHelper(h)])});S.chests.forEach(ch=>{if(visChest(ch)&&unlocked(ch.x,ch.y))L.push([ch.y*T+50,()=>drawChest(ch)])});for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.fall>=0&&t.fall>.8){TREES.splice(i,1);continue}if(t.fall<0&&inRect(t.tx,t.ty,r))continue;L.push([t.y,()=>treeDraw(t,.016)])}L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}drawPlotIcons();drawRipples();drawFx(FDT);drawFlies(FDT);drawPops(FDT);g.setTransform(1,0,0,1,0,0);drawMotes(FDT);drawAtmos();
+ {const r=cleared();const L=[];stepDrops(FDT);pushCrops(L,MV);pushDrops(L);pushFences(L);S.benches.forEach(b=>{if(unlocked(b.x,b.y))L.push([b.y*T+54,()=>drawBench(b,false)])});if(visTree())S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y))L.push([tr.y*T+58,()=>drawFruitTree(tr,false)])});activeCarts().forEach(c=>L.push([trackYOf(c)*T+T+4,()=>drawCart(c)]));S.helpers.forEach(h=>{if(!visHelper(h))return;const sy=(h.state==='sit'&&h.bench)?(h.bench.dir==='N'?h.bench.y*T+50:h.bench.y*T+57):h.y;L.push([sy,()=>drawHelper(h)])});S.chests.forEach(ch=>{if(visChest(ch)&&unlocked(ch.x,ch.y))L.push([ch.y*T+50,()=>drawChest(ch)])});for(let i=0;i<WORLD_PROPS.length;i++){const pr=WORLD_PROPS[i];if(inRect(Math.floor(pr.tx),Math.floor(pr.ty),r))continue;L.push([pr.y,()=>drawWorldProp(pr)])}for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.fall>=0&&t.fall>.8){TREES.splice(i,1);continue}if(t.fall<0&&inRect(t.tx,t.ty,r))continue;L.push([t.y,()=>treeDraw(t,.016)])}L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}drawPlotIcons();drawRipples();drawFx(FDT);drawFlies(FDT);drawWorldFlies();drawPops(FDT);g.setTransform(1,0,0,1,0,0);drawMotes(FDT);drawAtmos();
  if(S.bird){g.fillStyle='#fff';g.font='22px system-ui';g.fillText('🐦',S.bird.x,S.bird.y)}}
 
 /* player actions */
@@ -1299,7 +1565,7 @@ cv.addEventListener('pointerdown',e=>{if(e.button===2)return;const pt=canvasPt(e
  if(toolMode==='zone'){if(pinching)return;zoneDrag={x0:tx,y0:ty,x1:tx,y1:ty};down=true;lastKey=tx+','+ty;return}
  if(toolMode!=='play'){if(pinching)return;down=true;lastKey=tx+','+ty;useToolAt(tx,ty);ui();return}
  const h=helperAt(pt);if(h){held=h;heldOx=pt.x-h.x;heldOy=pt.y-h.y;if(h.task&&h.task.p)h.task.p.claim=null;if(h.task&&h.task.drop&&h.task.drop.claim===h)h.task.drop.claim=null;h.task=null;h.wpt=null;h.bench=null;h.state='held';h.dir='S';h.label='Wheee!';cv.style.cursor='grabbing';pop(h.x,h.y-56,'Wheee!','#e8c56b');ui();return}
- if(pinching)return;const pp=plotAt(e);if(!pp){if(isShoreSand(tx,ty)&&CROPS[S.sel]?.shore&&plantShoreAt(tx,ty)){down=true;lastKey=tx+','+ty;ui();return}pan={sx:e.clientX,sy:e.clientY,cx:CAM.x,cy:CAM.y};CAM.follow=false;cv.style.cursor='grabbing';return}
+ if(pinching)return;const pp=plotAt(e);if(!pp){if(!unlocked(tx,ty)&&tryClearWildAt(pt))return;if(isShoreSand(tx,ty)&&CROPS[S.sel]?.shore&&plantShoreAt(tx,ty)){down=true;lastKey=tx+','+ty;ui();return}pan={sx:e.clientX,sy:e.clientY,cx:CAM.x,cy:CAM.y};CAM.follow=false;cv.style.cursor='grabbing';return}
  down=true;lastKey=pp.x+','+pp.y;act(pp);ui()});
 cv.addEventListener('pointermove',e=>{if(pinching)return;if(pan){const r=cv.getBoundingClientRect(),k=cv.width/r.width/CAM.z;CAM.x=pan.cx-(e.clientX-pan.sx)*k;CAM.y=pan.cy-(e.clientY-pan.sy)*k;clampCam(CAM);CAM.tx=CAM.x;CAM.ty=CAM.y;return}
  const pt=canvasPt(e),tx=Math.floor(pt.x/T),ty=Math.floor(pt.y/T);hoverTile=(tx>=0&&tx<W&&ty>=0&&ty<H)?{tx,ty}:null;

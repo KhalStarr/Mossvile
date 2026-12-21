@@ -791,7 +791,8 @@ function _dnInit(){
  _dn=_dnLoad();
  _dnSyncOpen();
  _dnRender();
- if($('btn-notes'))$('btn-notes').onclick=()=>{_dn.open=!_dn.open;_dnSyncOpen();_dnSave(true);};
+ if($('btn-zones')){const _bz=$('btn-zones'),_syncZ=()=>{const m=typeof zoneView==='string'?zoneView:'subtle';_bz.textContent=m==='off'?'Zones: Off':m==='full'?'Zones: Full':'Zones';_bz.classList.toggle('open',m!=='off')};_syncZ();_bz.onclick=()=>{zoneView=zoneView==='subtle'?'full':zoneView==='full'?'off':'subtle';try{localStorage.setItem('mossville_zoneview_v1',zoneView)}catch(_){}_syncZ()}}
+if($('btn-notes'))$('btn-notes').onclick=()=>{_dn.open=!_dn.open;_dnSyncOpen();_dnSave(true);};
  if($('dn-hide'))$('dn-hide').onclick=()=>{_dn.open=false;_dnSyncOpen();_dnSave(true);};
  if($('dn-form'))$('dn-form').onsubmit=e=>{
   e.preventDefault();

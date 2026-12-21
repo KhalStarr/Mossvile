@@ -1990,12 +1990,15 @@ body.ui-hidden #dev-notes{display:none!important}
 #m-shop.rw-dock .sbuy-unlock{padding:5px 9px;font-size:11px}
 
 /* Helpers compact bottom bar */
+#m-helpers.rw-dock .modal-card{
+  max-height:276px!important;
+}
 #m-helpers.rw-dock .modal-body{
   display:grid!important;
-  grid-template-columns:300px 1fr;
+  grid-template-columns:308px 1fr;
   grid-template-rows:auto 1fr;
-  gap:6px 10px!important;
-  padding:9px 10px!important;
+  gap:5px 10px!important;
+  padding:8px 10px 10px!important;
   overflow:hidden!important;
 }
 #m-helpers.rw-dock .h-sec-head{margin:0!important}
@@ -2005,9 +2008,9 @@ body.ui-hidden #dev-notes{display:none!important}
   grid-template-columns:repeat(2,1fr);
   gap:6px;
   align-content:start;
-  overflow-y:auto;
+  overflow:visible!important;
 }
-#m-helpers.rw-dock .hire-card{padding:7px;gap:5px}
+#m-helpers.rw-dock .hire-card{padding:6px;gap:4px}
 #m-helpers.rw-dock .hire-ico{width:30px;height:30px;flex:0 0 30px;border-radius:8px}
 #m-helpers.rw-dock .hire-meta b{font-size:11.5px}
 #m-helpers.rw-dock .hire-meta small{font-size:10px}
