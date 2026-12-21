@@ -946,15 +946,48 @@ const WORLD_FLIES=[];
   im.src='world_assets/'+k+'.png?v='+art;
  });
 })();
+function worldPonds(){
+ return [
+  {id:'west',cx:9.55*T,cy:7.15*T,rx:1.68*T,ry:1.22*T},
+  {id:'east',cx:22.05*T,cy:10.05*T,rx:1.28*T,ry:0.94*T}
+ ];
+}
 function worldPondRect(){
- // Nestled naturally in the upper-west meadow outside the starter clearing
- return {cx:9.55*T,cy:7.15*T,rx:1.68*T,ry:1.22*T,tx0:8,tx1:11,ty0:5,ty1:8};
+ return worldPonds()[0];
 }
 function inWorldPond(tx,ty,pad=0){
- const p=worldPondRect();
- const dx=(tx*T+T/2-p.cx)/(p.rx+pad*T);
- const dy=(ty*T+T/2-p.cy)/(p.ry+pad*T);
- return dx*dx+dy*dy<1;
+ return worldPonds().some(p=>{
+  const dx=(tx*T+T/2-p.cx)/(p.rx+pad*T);
+  const dy=(ty*T+T/2-p.cy)/(p.ry+pad*T);
+  return dx*dx+dy*dy<1;
+ });
+}
+function nearestWaterSource(hx,hy){
+ let best=null,bestD=1e9;
+ // 1. Player-placed custom pond tiles (preferred whenever closer!)
+ if(S.water){
+  for(const k in S.water){
+   if(!S.water[k])continue;
+   const parts=k.split(',');
+   const tx=+parts[0],ty=+parts[1];
+   if(!unlocked(tx,ty))continue;
+   const px=tx*T+T/2,py=ty*T+T/2;
+   const d=Math.hypot(px-hx,py-hy);
+   if(d<bestD){bestD=d;best={x:px,y:py}}
+  }
+ }
+ // 2. Natural woodland ponds around the starter valley
+ const r=rectOf(S.land);
+ if(S.land===0&&!inR(9,7,r)){
+  for(const p of worldPonds()){
+   const ang=Math.atan2(hy-p.cy,hx-p.cx);
+   const px=p.cx+Math.cos(ang)*(p.rx-6);
+   const py=p.cy+Math.sin(ang)*(p.ry-6);
+   const d=Math.hypot(px-hx,py-hy);
+   if(d<bestD){bestD=d;best={x:px,y:py}}
+  }
+ }
+ return best;
 }
 function viewBounds(){
  const r=rectOf(S.land);
@@ -1025,6 +1058,11 @@ function clearLand(){
   addProp('fl_1',10.2,8.45,1.05,true,0,0);
   addProp('wf_2',11.0,8.1,0.95,false,0,0);
   addProp('mush_1',7.85,8.2,1.45,false,0,0);
+  // East spring pond bank dressing
+  addProp('reed_1',20.95,9.35,0.68,false,0,2);
+  addProp('reed_0',23.05,10.55,0.62,true,0,0);
+  addProp('rock_moss_3',22.85,9.2,0.38,true,0,0);
+  addProp('wf_1',21.2,10.95,0.92,false,0,0);
   // Butterflies drifting around the pond & wildflower glades
   WORLD_FLIES.push(
    {type:'blue',bx:p.cx+24,by:p.cy-26,ax:54,ay:28,sp:0.62,ph:0.2},
@@ -1074,23 +1112,17 @@ function clearLand(){
   addProp(flKeys[idx%flKeys.length],fx,fy,0.95,idx%2===0,0,0);
  });
 }
-function drawWorldPond(){
- const r=rectOf(S.land);
- if(S.land!==0||inR(9,7,r))return;
- const p=worldPondRect();
+function drawOneNaturalPond(p){
  g.save();
- // Soft mossy shoreline shadow
  g.beginPath();
  g.ellipse(p.cx,p.cy+2,p.rx+12,p.ry+10,0,0,Math.PI*2);
  g.fillStyle='rgba(46,72,38,0.48)';
  g.fill();
- // Earthy pebble rim
  g.beginPath();
  g.ellipse(p.cx,p.cy,p.rx+5,p.ry+4,0,0,Math.PI*2);
  g.fillStyle='#5c6348';
  g.fill();
- // Deep woodland water
- const grad=g.createRadialGradient(p.cx-12,p.cy-10,12,p.cx,p.cy,Math.max(p.rx,p.ry));
+ const grad=g.createRadialGradient(p.cx-12,p.cy-10,10,p.cx,p.cy,Math.max(p.rx,p.ry));
  grad.addColorStop(0,'#4e9896');
  grad.addColorStop(0.55,'#35747b');
  grad.addColorStop(1,'#24525a');
@@ -1098,25 +1130,20 @@ function drawWorldPond(){
  g.ellipse(p.cx,p.cy,p.rx,p.ry,0,0,Math.PI*2);
  g.fillStyle=grad;
  g.fill();
- // Subtle sunlit water shimmer ripples
  g.strokeStyle='rgba(205,244,238,0.28)';
  g.lineWidth=1.6;
- for(let i=0;i<4;i++){
-  const ph=NOW*0.75+i*1.6;
-  const rx=p.cx+(i%2===0?-22:26)+Math.sin(ph)*12;
-  const ry=p.cy-22+i*16;
+ const ripN=p.id==='west'?4:3;
+ for(let i=0;i<ripN;i++){
+  const ph=NOW*0.75+i*1.6+(p.id==='east'?1.2:0);
+  const rx=p.cx+(i%2===0?-18:20)+Math.sin(ph)*10;
+  const ry=p.cy-18+i*16;
   g.beginPath();
-  g.ellipse(rx,ry,16+Math.sin(ph*1.3)*5,4.2,0,0,Math.PI*2);
+  g.ellipse(rx,ry,14+Math.sin(ph*1.3)*4,3.8,0,0,Math.PI*2);
   g.stroke();
  }
- // Floating lily pads from world_assets
- const lilies=[
-  ['lily_0',p.cx-38,p.cy-18,1.15],
-  ['lily_1',p.cx+28,p.cy+16,1.2],
-  ['lily_2',p.cx-14,p.cy+26,1.08],
-  ['lily_3',p.cx+38,p.cy-22,1.1],
-  ['lily_4',p.cx-52,p.cy+10,1.05]
- ];
+ const lilies=p.id==='west'
+  ?[['lily_0',p.cx-38,p.cy-18,1.15],['lily_1',p.cx+28,p.cy+16,1.2],['lily_2',p.cx-14,p.cy+26,1.08],['lily_3',p.cx+38,p.cy-22,1.1],['lily_4',p.cx-52,p.cy+10,1.05]]
+  :[['lily_1',p.cx-24,p.cy-12,1.08],['lily_3',p.cx+20,p.cy+14,1.05],['lily_0',p.cx+8,p.cy-18,0.98]];
  lilies.forEach(([k,lx,ly,sc],i)=>{
   const im=WIM[k];if(!im)return;
   const bob=Math.sin(NOW*1.2+i*1.4)*1.6;
@@ -1124,6 +1151,42 @@ function drawWorldPond(){
   g.drawImage(im,lx-w/2,ly-h/2+bob,w,h);
  });
  g.restore();
+}
+function drawWorldPond(){
+ const r=rectOf(S.land);
+ // 1. Natural meadow ponds
+ if(S.land===0&&!inR(9,7,r)){
+  for(const p of worldPonds())drawOneNaturalPond(p);
+ }
+ // 2. Player-placed custom pond tiles (S.water) with merged mossy shoreline & shimmer
+ if(S.water){
+  g.save();
+  for(const k in S.water){
+   if(!S.water[k])continue;
+   const parts=k.split(',');
+   const tx=+parts[0],ty=+parts[1];
+   if(!unlocked(tx,ty))continue;
+   const px=tx*T,py=ty*T;
+   const n=waterAt(tx,ty-1),so=waterAt(tx,ty+1),w=waterAt(tx-1,ty),e=waterAt(tx+1,ty);
+   const padN=n?0:4,padS=so?0:4,padW=w?0:4,padE=e?0:4;
+   // Earthy rim on exposed edges
+   g.fillStyle='#5c6348';
+   g.fillRect(px+Math.max(0,padW-2),py+Math.max(0,padN-2),T-Math.max(0,padW-2)-Math.max(0,padE-2),T-Math.max(0,padN-2)-Math.max(0,padS-2));
+   // Shimmering teal-blue pond water
+   g.fillStyle='#357a82';
+   g.fillRect(px+padW,py+padN,T-padW-padE,T-padN-padS);
+   g.fillStyle='#4a9999';
+   g.fillRect(px+padW+4,py+padN+4,Math.max(0,T-padW-padE-8),Math.max(0,T-padN-padS-8));
+   // Gentle animated ripple highlight
+   const ph=NOW*0.9+(tx*1.3+ty*0.9);
+   g.strokeStyle='rgba(205,244,238,0.34)';
+   g.lineWidth=1.5;
+   g.beginPath();
+   g.ellipse(px+T/2+Math.sin(ph)*7,py+T/2+Math.cos(ph*0.8)*4,11+Math.sin(ph*1.4)*3,3.2,0,0,Math.PI*2);
+   g.stroke();
+  }
+  g.restore();
+ }
 }
 function drawWorldProp(pr){
  const im=WIM[pr.k];if(!im)return;

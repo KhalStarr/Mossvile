@@ -176,7 +176,14 @@ function farmerThink(h){
  }
  if(canWater){
   const dry=P.filter(p=>p.till&&!p.shore&&p.crop&&p.p<1&&!p.wet);
-  if(dry.length){const p=nearestPlot(h,dry);return {t:'water',p,pt:plotPt(p),d:.55}}
+  if(dry.length){
+   const wLeft=(typeof h.water==='number')?h.water:4;
+   if(wLeft<=0&&typeof nearestWaterSource==='function'){
+    const src=nearestWaterSource(h.x,h.y);
+    if(src)return {t:'refill',pt:src,d:.45};
+   }
+   const p=nearestPlot(h,dry);return {t:'water',p,pt:plotPt(p),d:.55};
+  }
  }
  if(canPlant){
   const empty=P.filter(p=>p.till&&!p.shore&&!p.crop);
@@ -269,7 +276,8 @@ function finishTask(h,tk){
    if(--h.cs.n<=0)h.cs=null;
   }else{if(typeof SND!=='undefined')SND.plant();shock(p.x*T+T/2,p.y*T+T/2,44,.5);p.crop=h.cs.crop;p.p=0;p.wet=false;p.v=null;if(--h.cs.n<=0)h.cs=null}
  }
- else if(tk.t==='water'){p.wet=true;if(typeof SND!=='undefined')SND.water();shock(p.x*T+T/2,p.y*T+T/2,50,.6);burst(p.x*T+T/2,p.y*T+26,'#63b3ed',7,40,30)}
+ else if(tk.t==='refill'){h.water=4;if(typeof SND!=='undefined')SND.water();shock(h.x,h.y+6,46,.55);burst(h.x,h.y-8,'#63b3ed',8,46,34);pop(h.x,h.y-30,'+4 water','#63b3ed')}
+ else if(tk.t==='water'){h.water=Math.max(0,((typeof h.water==='number')?h.water:4)-1);p.wet=true;if(typeof SND!=='undefined')SND.water();shock(p.x*T+T/2,p.y*T+T/2,50,.6);burst(p.x*T+T/2,p.y*T+26,'#63b3ed',7,40,30)}
  else if(tk.t==='harvest'){
   const c=p.crop,s=rollSeeds();
   S.seeds[c]+=s;
