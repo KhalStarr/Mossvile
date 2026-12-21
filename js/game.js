@@ -1,12 +1,12 @@
 
 const SHOW_SHORE=false;
-const visHelper=h=>{if(!SHOW_SHORE&&h.job==='shore')return false;if(h.job==='orchard')return false;if(S.map==='orchard'&&h.job==='waterer')return false;return true;};
-const visCrop=c=>{if(!SHOW_SHORE&&c&&CROPS[c]?.shore)return false;if(S.map==='crop'&&c&&(CROPS[c]?.isTree||CROPS[c]?.flower))return false;if(S.map==='orchard'&&c&&!CROPS[c]?.isTree)return false;if(S.map==='flower'&&c&&!CROPS[c]?.flower)return false;return true;};
+const visHelper=h=>{if(!SHOW_SHORE&&h.job==='shore')return false;if(h.job==='orchard')return false;return true;};
+const visCrop=c=>{if(!SHOW_SHORE&&c&&CROPS[c]?.shore)return false;return true;};
 const visChest=ch=>!(ch&&ch.crop&&!visCrop(ch.crop));
-const visTree=()=>S.map==='orchard';
-const T=64,W=34,H=28,cv=document.getElementById('c'),g=cv.getContext('2d');let VW=12,VX=0;
+const visTree=()=>true;
+const T=64,W=60,H=44,cv=document.getElementById('c'),g=cv.getContext('2d');let VW=12,VX=0;
 var GAME_READY=false;
-const CAM={x:0,y:0,z:1,tx:0,ty:0,tz:1,follow:false},MINZ=.35,MAXZ=2.2;
+const CAM={x:0,y:0,z:1,tx:0,ty:0,tz:1,follow:false},MINZ=.19,MAXZ=2.2;
 function setView(){const port=innerWidth<600||innerWidth<innerHeight*.9,vw=port?7:12;if(vw!==VW||!cv.dataset.set){VW=vw;VX=0;cv.width=VW*T;cv.dataset.set=1;if(GAME_READY)frameFarm(true)}g.imageSmoothingEnabled=false}
 setView();
 const CROPS={
@@ -63,16 +63,20 @@ function fmtNum(n){
  return String(Math.round(n));
 }
 // Locked chest sits at top center (16, 6); unlocked land grows left, right, and downward
-const CX=16,TOP_Y=6;
+const CX=30,TOP_Y=15,SX=CX-16,SY=TOP_Y-6;
 const AREA_SIZES=[[8,7],[10,9],[12,11],[16,11],[20,11],[24,11]];
 const LAND_COST=[350,1200,3500,9500,24000,55000];
 const MAX_CARTS=10,CART_COSTS=[0,4000,12000,32000,75000,165000,350000,720000,1450000,2900000],CART_BONUS=1.25,CART_FULL_BONUS=1.15;
 const MAX_CART_CAP_LV=10;
 const cartCapEach=()=>25+(Math.min(MAX_CART_CAP_LV,S.cartCapLv||0)*15);
 const cartCapCost=()=>Math.round(5000*Math.pow(1.58,S.cartCapLv||0));
-const rectOf=i=>{const [w,h]=AREA_SIZES[Math.min(i,AREA_SIZES.length-1)],x0=CX-Math.floor(w/2);return [x0,TOP_Y,x0+w-1,TOP_Y+h-1]};
+const HOME=[CX-7,TOP_Y,CX+6,TOP_Y+10];
+const rectOf=()=>HOME;
 const inR=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
-const unlocked=(x,y)=>inR(x,y,rectOf(S.land));
+const BLK=new Uint8Array(W*H);/* 1 = clutter (tree/prop), 2 = water, 4 = beach */
+const inWorld=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+const unlocked=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!(BLK[y*W+x]&3);
+const isBeachT=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&!!(BLK[y*W+x]&4);
 const LAND=AREA_SIZES.slice(1).map((s,k)=>({g:'L'+(k+1),name:'Expand to '+s[0]+'×'+s[1],dir:s[1]>AREA_SIZES[k][1]?'East, West & South':'East & West only',cost:LAND_COST[k],more:s[0]*s[1]-AREA_SIZES[k][0]*AREA_SIZES[k][1]}));
 const isOn=p=>unlocked(p.x,p.y);
 const cleared=()=>rectOf(S.land);
@@ -88,7 +92,7 @@ const GOALS=[
 ];
 const HELP={planter:{n:'Planter',base:65,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:95,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:140,img:'harvester',col:'#e8c56b'},orchard:{n:'Tree Mossling',base:220,img:'orchard',col:'#d47a96'},shore:{n:'Shore Mossling',base:320,img:'shore',col:'#5ac8b8'},hauler:{n:'Hauler',base:120,img:'hauler',col:'#d98855'}};
 const emptyRoleUp=()=>Object.fromEntries(Object.keys(HELP).map(k=>[k,{spd:0,cap:0}]));
-const S={map:'crop',coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','shore','hauler']),roleUp:emptyRoleUp(),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,cartCapLv:0,track2:false,groups:new Set(['base']),fences:{},zones:{},paths:{},sand:{},water:{},unlockedTrees:new Set(),benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
+const S={map:'crop',coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','shore','hauler']),roleUp:emptyRoleUp(),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,cartCapLv:0,track2:false,groups:new Set(['base']),fences:{},zones:{},paths:{},sand:{},water:{},unlockedTrees:new Set(),benches:[],trees:[],chests:[{x:30,y:15,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
 const plots=[];
 const PM=new Map();
 const PL=new Map();
@@ -155,7 +159,7 @@ const deco=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=Math.sin(x*91.7+y
 function viewRect(m=0){const vw=cv.width/CAM.z,vh=cv.height/CAM.z;return [CAM.x-m,CAM.y-m,CAM.x+vw+m,CAM.y+vh+m]}
 let GRASS=null,_baseCv=null,_soilCv=null,_soilKey='';
 function _computeSoilKey(){
- let h=plots.length*131+S.land*997+(S.map==='flower'?3:(S.map==='orchard'?7:11));
+ let h=plots.length*131+11;
  let pCnt=0,wCnt=0,sCnt=0;
  for(const k in S.paths)pCnt=(pCnt+k.length+S.paths[k].charCodeAt(0))|0;
  for(let i=0;i<plots.length;i++){const p=plots[i];if(p.till){h=(h+(p.x*31+p.y)*3)|0;if(p.wet){wCnt++;h=(h+(p.x*73+p.y*17))|0}}}
@@ -221,22 +225,13 @@ function drawGround(){
  }
  const bx=x0*T,by=y0*T,bw=(x1-x0+1)*T,bh=(y1-y0+1)*T;
  if(_baseCv)g.drawImage(_baseCv,bx,by,bw,bh,bx,by,bw,bh);
- drawTufts(vr);if(S.map==='flower')drawMeadow(vr);drawYard();
+ drawTufts(vr);drawYard();
  g.imageSmoothingEnabled=false;
  const sk=_computeSoilKey();
  if(sk!==_soilKey&&sw){_soilKey=sk;_rebuildSoilCache(tile)}
  if(_soilCv)g.drawImage(_soilCv,bx,by,bw,bh,bx,by,bw,bh);
  // Open-world meadow pond (drawn under props, crops & mosslings)
  drawWorldPond();
- // Gentle dappled woodland edge shading instead of hard box borders
- const r=rectOf(S.land),rx=r[0]*T,ry=r[1]*T,rw=(r[2]-r[0]+1)*T,rh=(r[3]-r[1]+1)*T;
- const cx=rx+rw/2,cy=ry+rh/2,rad=Math.max(rw,rh)*0.95;
- const vig=g.createRadialGradient(cx,cy,Math.min(rw,rh)*0.45,cx,cy,rad*1.35);
- vig.addColorStop(0,'rgba(16,28,12,0)');
- vig.addColorStop(0.68,'rgba(16,28,12,0.12)');
- vig.addColorStop(1,'rgba(16,28,12,0.42)');
- g.fillStyle=vig;
- g.fillRect(0,0,W*T,H*T);
  g.imageSmoothingEnabled=CAM.z<.99;
 }
 function drawYard(){}
@@ -258,7 +253,7 @@ function applyZoneRect(x0,y0,x1,y1,crop){
  if(!S.zones)S.zones={};
  let changed=0;
  for(let ty=ay;ty<=by;ty++)for(let tx=ax;tx<=bx;tx++){
-  if(!unlocked(tx,ty)||chestAt(tx,ty))continue;
+  if(!unlocked(tx,ty)||chestAt(tx,ty)||(isBeachT(tx,ty)&&crop&&crop!=='any'))continue;
   const k=tx+','+ty;
   if(!crop||crop==='any'){if(S.zones[k]){delete S.zones[k];changed++}}
   else if(S.zones[k]!==crop){S.zones[k]=crop;changed++}
@@ -273,7 +268,7 @@ function applyZoneRect(x0,y0,x1,y1,crop){
 let zoneView='subtle';
 try{const zv=localStorage.getItem('mossville_zoneview_v1');if(zv==='subtle'||zv==='full'||zv==='off')zoneView=zv}catch(_){}
 function drawZones(){
- const inZoneTool=toolMode==='zone';
+ const inZoneTool=toolMode==='zone'||toolMode==='clear';
  if(!inZoneTool&&zoneView==='off')return;
  const vr=viewRect(T);
  const x0=Math.max(0,Math.floor(vr[0]/T)),x1=Math.min(W-1,Math.floor(vr[2]/T));
@@ -303,12 +298,12 @@ function drawZones(){
  if(zoneDrag){
   const ax=Math.min(zoneDrag.x0,zoneDrag.x1),bx=Math.max(zoneDrag.x0,zoneDrag.x1);
   const ay=Math.min(zoneDrag.y0,zoneDrag.y1),by=Math.max(zoneDrag.y0,zoneDrag.y1);
-  const col=zoneCrop==='any'?'#ffffff':(ZONE_COLS[zoneCrop]||'#7dd38a');
+  const col=zoneDrag.clear?'#ff9a8a':(zoneCrop==='any'?'#ffffff':(ZONE_COLS[zoneCrop]||'#7dd38a'));
   const rx=ax*T,ry=ay*T,rw=(bx-ax+1)*T,rh=(by-ay+1)*T;
   g.globalAlpha=0.22;g.fillStyle=col;g.fillRect(rx,ry,rw,rh);
   g.globalAlpha=0.95;g.strokeStyle=col;g.lineWidth=3;g.setLineDash([8,6]);
   g.strokeRect(rx+1.5,ry+1.5,rw-3,rh-3);g.setLineDash([]);
-  const lbl=(bx-ax+1)+'×'+(by-ay+1)+' · '+(zoneCrop==='any'?'Clear':CROPS[zoneCrop].n);
+  const lbl=(bx-ax+1)+'×'+(by-ay+1)+' · '+(zoneDrag.clear?'Clear land':(zoneCrop==='any'?'Clear':CROPS[zoneCrop].n));
   g.font='700 12px -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif';
   const tw=g.measureText(lbl).width,pw=tw+16,ph=22,lx=rx+rw/2,ly=ry-14;
   g.globalAlpha=0.95;g.fillStyle='rgba(15,20,17,0.92)';
@@ -322,7 +317,7 @@ function drawZones(){
 const TREE_TYPES=['apple','orange','lemon','peach','cherry','pear','plum','lime','fig','olive','pomegranate'];
 const SHORE_TYPES=['sugarcane','mint','cranberry','ginger','rhubarb'];
 const FINAL_CROP='pumpkin';
-const treesUnlocked=()=>S.map==='orchard'||S.crops.has(FINAL_CROP)||S.trees.length>0;
+const treesUnlocked=()=>S.crops.has(FINAL_CROP)||S.trees.length>0||(S.unlockedTrees&&S.unlockedTrees.size>0);
 const treeUnlocked=c=>{const i=TREE_TYPES.indexOf(c);if(i<0||!treesUnlocked())return false;if(i===0)return true;const prev=TREE_TYPES[i-1];return (S.unlockedTrees&&S.unlockedTrees.has(prev))||S.trees.some(tr=>tr.type===prev);};
 const allTreesUnlocked=()=>TREE_TYPES.every(c=>(S.unlockedTrees&&S.unlockedTrees.has(c))||S.trees.some(tr=>tr.type===c));
 const shoreUnlocked=()=>allTreesUnlocked()||SHORE_TYPES.some(c=>S.crops.has(c));
@@ -362,8 +357,8 @@ function isFreeOrchardGrass(tx,ty){
  return unlocked(tx,ty)&&canBuildAt(tx,ty)&&!PM.has(k)&&!S.fences[k]&&!S.paths[k]&&!S.sand[k]&&!waterAt(tx,ty)&&!benchAt(tx,ty)&&!chestAt(tx,ty)&&!treeAt(tx,ty)&&!S.helpers.some(h=>h.task&&h.task.t==='replant_tree'&&h.task.tx===tx&&h.task.ty===ty);
 }
 function freeOrchardGrassTiles(){
- const r=rectOf(S.land),out=[];
- for(let ty=r[1];ty<=r[3];ty++)for(let tx=r[0];tx<=r[2];tx++)if(isFreeOrchardGrass(tx,ty))out.push({x:tx,y:ty});
+ const out=[];
+ for(const k in S.zones){const z=S.zones[k];if(!CROPS[z]||!CROPS[z].isTree)continue;const [tx,ty]=k.split(',').map(Number);if(isFreeOrchardGrass(tx,ty)&&!isBeachT(tx,ty))out.push({x:tx,y:ty})}
  return out;
 }
 function pickSapling(requireChest=true){
@@ -861,8 +856,7 @@ function spawnDrop(crop,x,y,auto){
  ITEM_DROPS.push({crop,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.65,z:12,vz:125+Math.random()*38,rot:(Math.random()-.5)*.4,vr:(Math.random()-.5)*4,age:0,bounces:0,auto:!!auto,claim:null});
 }
 function stepDrops(dt){
- const r=rectOf(S.land);
- const x0=(r[0]+.25)*T,x1=(r[2]+.75)*T,y0=(r[1]+.25)*T,y1=(r[3]+.75)*T;
+ const x0=.5*T,x1=(W-.5)*T,y0=.5*T,y1=(H-.5)*T;
  for(let i=ITEM_DROPS.length-1;i>=0;i--){
   const d=ITEM_DROPS[i];
   if(!visCrop(d.crop))continue;
@@ -989,17 +983,10 @@ function nearestWaterSource(hx,hy){
  }
  return best;
 }
-function viewBounds(){
- const r=rectOf(S.land);
- return [(r[0]-3.4)*T,(r[1]-2.1)*T,(r[2]+3.4)*T,(r[3]+2.35)*T];
-}
-function fitZoom(){
- const [,y0,,y1]=viewBounds();
- return Math.max(MINZ,Math.min(MAXZ,cv.height/(y1-y0)));
-}
-function minZoom(){
- return fitZoom();
-}
+function viewBounds(){return [0,0,W*T,H*T]}
+function homeBounds(){const r=HOME;return [(r[0]-3.4)*T,(r[1]-2.1)*T,(r[2]+3.4)*T,(r[3]+2.35)*T]}
+function fitZoom(){const [x0,y0,x1,y1]=homeBounds();return Math.max(MINZ,Math.min(MAXZ,Math.min(cv.height/(y1-y0),cv.width/(x1-x0))))}
+function minZoom(){return Math.max(MINZ,cv.width/(W*T),cv.height/(H*T))}
 function clearLand(){
  TREES.length=0;
  WORLD_PROPS.length=0;
@@ -1289,7 +1276,7 @@ function clampCam(c){
 }
 function camStep(){
  if(!started&&GAME_READY){
-  const [bx0,by0,bx1,by1]=viewBounds(),bw=bx1-bx0,bh=by1-by0;
+  const [bx0,by0,bx1,by1]=homeBounds(),bw=bx1-bx0,bh=by1-by0;
   const z=Math.min(MAXZ,Math.max(fitZoom(),innerWidth<=820?fitZoom()*1.45:fitZoom()*1.18));
   const vw=cv.width/z,vh=cv.height/z;
   const cx=(bx0+bx1-vw)/2,cy=(by0+by1-vh)/2;
@@ -1303,8 +1290,8 @@ function camStep(){
   if(Math.abs(CAM.tz-CAM.z)<.002&&Math.abs(CAM.tx-CAM.x)<.5&&Math.abs(CAM.ty-CAM.y)<.5)CAM.follow=false}
  clampCam(CAM);VX=CAM.x}
 function frameFarm(inst){
- const [x0,y0,x1,y1]=viewBounds();
- let z=minZoom();
+ const [x0,y0,x1,y1]=homeBounds();
+ let z=fitZoom();
  if(innerWidth<=820)z=Math.min(MAXZ,Math.max(z,fitZoom()*1.45));
  const r=rectOf(S.land);
  const fx=innerWidth<=820?(r[0]+r[2]+1)*T/2:(x0+x1)/2;
@@ -1463,7 +1450,7 @@ function drawCart(c=CART){
  g.restore();
 }
 function render(){{const now=performance.now()/1000;FDT=Math.min(.05,Math.max(.001,now-NOW));NOW=now}const MV=movers(FDT);trackPlots();camStep();g.setTransform(1,0,0,1,0,0);g.fillStyle='#1d2e17';g.fillRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=CAM.z<.99;g.setTransform(CAM.z,0,0,CAM.z,-CAM.x*CAM.z,-CAM.y*CAM.z);drawGround();drawFloor(.016);drawTrack();drawPlots();drawZones();
- {const r=cleared();const L=[];stepDrops(FDT);pushCrops(L,MV);pushDrops(L);pushFences(L);S.benches.forEach(b=>{if(unlocked(b.x,b.y))L.push([b.y*T+54,()=>drawBench(b,false)])});if(visTree())S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y))L.push([tr.y*T+58,()=>drawFruitTree(tr,false)])});activeCarts().forEach(c=>L.push([trackYOf(c)*T+T+4,()=>drawCart(c)]));S.helpers.forEach(h=>{if(!visHelper(h))return;const sy=(h.state==='sit'&&h.bench)?(h.bench.dir==='N'?h.bench.y*T+50:h.bench.y*T+57):h.y;L.push([sy,()=>drawHelper(h)])});S.chests.forEach(ch=>{if(visChest(ch)&&unlocked(ch.x,ch.y))L.push([ch.y*T+50,()=>drawChest(ch)])});for(let i=0;i<WORLD_PROPS.length;i++){const pr=WORLD_PROPS[i];if(inRect(Math.floor(pr.tx),Math.floor(pr.ty),r))continue;L.push([pr.y,()=>drawWorldProp(pr)])}for(let i=TREES.length-1;i>=0;i--){const t=TREES[i];if(t.fall>=0&&t.fall>.8){TREES.splice(i,1);continue}if(t.fall<0&&inRect(t.tx,t.ty,r))continue;L.push([t.y,()=>treeDraw(t,.016)])}L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}drawPlotIcons();drawRipples();drawFx(FDT);drawFlies(FDT);drawWorldFlies();drawPops(FDT);g.setTransform(1,0,0,1,0,0);drawMotes(FDT);drawAtmos();
+ {const r=cleared();const L=[];stepDrops(FDT);pushCrops(L,MV);pushDrops(L);pushFences(L);S.benches.forEach(b=>{if(unlocked(b.x,b.y))L.push([b.y*T+54,()=>drawBench(b,false)])});if(visTree())S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y))L.push([tr.y*T+58,()=>drawFruitTree(tr,false)])});activeCarts().forEach(c=>L.push([trackYOf(c)*T+T+4,()=>drawCart(c)]));S.helpers.forEach(h=>{if(!visHelper(h))return;const sy=(h.state==='sit'&&h.bench)?(h.bench.dir==='N'?h.bench.y*T+50:h.bench.y*T+57):h.y;L.push([sy,()=>drawHelper(h)])});S.chests.forEach(ch=>{if(visChest(ch)&&unlocked(ch.x,ch.y))L.push([ch.y*T+50,()=>drawChest(ch)])});pushWorld(L);L.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]())}drawPlotIcons();drawRipples();drawFx(FDT);drawFlies(FDT);drawWorldFlies();drawPops(FDT);g.setTransform(1,0,0,1,0,0);drawMotes(FDT);drawAtmos();
  if(S.bird){g.fillStyle='#fff';g.font='22px system-ui';g.fillText('🐦',S.bird.x,S.bird.y)}}
 
 /* player actions */
@@ -1559,6 +1546,7 @@ function useToolAt(tx,ty){
   if(!PM.has(k)&&!S.fences[k]&&!benchAt(tx,ty)&&!treeAt(tx,ty)&&!chestAt(tx,ty)&&!S.water[k]){S.water[k]=1;if(typeof SND!=='undefined')SND.build();burst(tx*T+T/2,ty*T+T/2,'#63b3ed',5,36,24);saveGame()}
  }else if(toolMode==='soil'){
   if(S.fences[k]||waterAt(tx,ty)||sandAt(tx,ty))return;
+  if(isBeachT(tx,ty)){pop(tx*T+T/2,ty*T+26,'Too sandy to farm','#e8c56b');return}
   if(!PM.has(k)){ensurePlot(tx,ty);if(typeof SND!=='undefined')SND.build();pop(tx*T+T/2,ty*T+30,'Soil placed','#e0c08c')}
  }else if(toolMode==='dirt'||toolMode==='cobble'){
   if(S.paths[k]!==toolMode){S.paths[k]=toolMode;if(typeof SND!=='undefined')SND.build();burst(tx*T+T/2,ty*T+T/2,toolMode==='dirt'?'#c49a66':'#b8b0a8',4,32,22);saveGame()}
@@ -1625,10 +1613,10 @@ let down=false,lastKey=null,held=null,heldOx=0,heldOy=0,pan=null,pinching=false;
 cv.addEventListener('pointerleave',()=>{hoverTile=null});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();const {tx,ty}=tileAt(e);eraseAt(tx,ty);ui()});
 cv.addEventListener('pointerdown',e=>{if(e.button===2)return;const pt=canvasPt(e),tx=Math.floor(pt.x/T),ty=Math.floor(pt.y/T);const _hitC=toolMode==='play'?cartAt(pt):null;if(_hitC&&sendCart(true)){ui();return}const _hitTr=toolMode==='play'?fruitTreeAtPt(pt):null;if(_hitTr&&harvestTree(_hitTr)){ui();return}const _hitCh=chestAt(tx,ty);if(_hitCh&&toolMode!=='erase'&&toolMode!=='dirt'&&toolMode!=='cobble'){openChest(_hitCh);return}
- if(toolMode==='zone'){if(pinching)return;zoneDrag={x0:tx,y0:ty,x1:tx,y1:ty};down=true;lastKey=tx+','+ty;return}
+ if(toolMode==='zone'||toolMode==='clear'){if(pinching)return;zoneDrag={x0:tx,y0:ty,x1:tx,y1:ty,clear:toolMode==='clear'};down=true;lastKey=tx+','+ty;return}
  if(toolMode!=='play'){if(pinching)return;down=true;lastKey=tx+','+ty;useToolAt(tx,ty);ui();return}
  const h=helperAt(pt);if(h){held=h;heldOx=pt.x-h.x;heldOy=pt.y-h.y;if(h.task&&h.task.p)h.task.p.claim=null;if(h.task&&h.task.drop&&h.task.drop.claim===h)h.task.drop.claim=null;h.task=null;h.wpt=null;h.bench=null;h.state='held';h.dir='S';h.label='Wheee!';cv.style.cursor='grabbing';pop(h.x,h.y-56,'Wheee!','#e8c56b');ui();return}
- if(pinching)return;const pp=plotAt(e);if(!pp){if(!unlocked(tx,ty)&&tryClearWildAt(pt))return;if(isShoreSand(tx,ty)&&CROPS[S.sel]?.shore&&plantShoreAt(tx,ty)){down=true;lastKey=tx+','+ty;ui();return}pan={sx:e.clientX,sy:e.clientY,cx:CAM.x,cy:CAM.y};CAM.follow=false;cv.style.cursor='grabbing';return}
+ if(pinching)return;const pp=plotAt(e);if(!pp){if(tryClearWildAt(pt))return;if(isShoreSand(tx,ty)&&CROPS[S.sel]?.shore&&plantShoreAt(tx,ty)){down=true;lastKey=tx+','+ty;ui();return}pan={sx:e.clientX,sy:e.clientY,cx:CAM.x,cy:CAM.y};CAM.follow=false;cv.style.cursor='grabbing';return}
  down=true;lastKey=pp.x+','+pp.y;act(pp);ui()});
 cv.addEventListener('pointermove',e=>{if(pinching)return;if(pan){const r=cv.getBoundingClientRect(),k=cv.width/r.width/CAM.z;CAM.x=pan.cx-(e.clientX-pan.sx)*k;CAM.y=pan.cy-(e.clientY-pan.sy)*k;clampCam(CAM);CAM.tx=CAM.x;CAM.ty=CAM.y;return}
  const pt=canvasPt(e),tx=Math.floor(pt.x/T),ty=Math.floor(pt.y/T);hoverTile=(tx>=0&&tx<W&&ty>=0&&ty<H)?{tx,ty}:null;
@@ -1640,7 +1628,7 @@ cv.addEventListener('pointermove',e=>{if(pinching)return;if(pan){const r=cv.getB
  if(k===lastKey)return;lastKey=k;
  if(toolMode!=='play'){if(toolMode!=='bench'&&toolMode!=='tree')useToolAt(tx,ty);ui();return}
  const p=PM.get(k);if(p&&isOn(p)){act(p);ui()}else if(isShoreSand(tx,ty)&&CROPS[S.sel]?.shore){plantShoreAt(tx,ty);ui()}});
-addEventListener('pointerup',()=>{if(zoneDrag){const d=zoneDrag;zoneDrag=null;applyZoneRect(d.x0,d.y0,d.x1,d.y1,zoneCrop);down=false;lastKey=null;ui();return}if(pan){pan=null;cv.style.cursor='pointer'}if(held){held.state='idle';held.t=.15;held.wt=.8+Math.random()*1.2;held.dropT=.26;pop(held.x,held.y-42,'Plop!','#7dd38a');held=null;cv.style.cursor='pointer';ui()}down=false;lastKey=null});
+addEventListener('pointerup',()=>{if(zoneDrag){const d=zoneDrag;zoneDrag=null;if(d.clear)clearWildRect(d.x0,d.y0,d.x1,d.y1);else applyZoneRect(d.x0,d.y0,d.x1,d.y1,zoneCrop);down=false;lastKey=null;ui();return}if(pan){pan=null;cv.style.cursor='pointer'}if(held){held.state='idle';held.t=.15;held.wt=.8+Math.random()*1.2;held.dropT=.26;pop(held.x,held.y-42,'Plop!','#7dd38a');held=null;cv.style.cursor='pointer';ui()}down=false;lastKey=null});
 /* camera input: wheel, pinch, keys, buttons */
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY<0?1.12:1/1.12)},{passive:false});
 const PTS=new Map();let pinchD=0;

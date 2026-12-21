@@ -15,7 +15,8 @@ const FILES = [
   './js/game.js',
   './js/helpers.js',
   './js/save.js',
-  './js/ui.js'
+  './js/ui.js',
+  './js/world.js'
 ];
 
 self.addEventListener('install', e => {

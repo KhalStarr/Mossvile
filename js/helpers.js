@@ -11,9 +11,9 @@ const roleSpdCost=job=>Math.round(120*Math.pow(1.65,roleLv(job,'spd')));
 const roleCapCost=job=>Math.round(150*Math.pow(1.70,roleLv(job,'cap')));
 const hSpdCost=h=>roleSpdCost(h.job);
 const hCapCost=h=>roleCapCost(h.job);
-const STORE={x:16*T+32,y:6*T+50,tx:16,ty:6},STAND={x:16*T+32,y:6*T+70};
+const STORE={x:CX*T+32,y:TOP_Y*T+50,tx:CX,ty:TOP_Y},STAND={x:CX*T+32,y:TOP_Y*T+70};
 function spawnHelper(job,paid){
- const hx=[[14,7],[18,7],[14,9],[18,9]][S.hired%4];S.hired++;
+ const hx=[[14+SX,7+SY],[18+SX,7+SY],[14+SX,9+SY],[18+SX,9+SY]][S.hired%4];S.hired++;
  S.helpers.push({name:NAMES[(S.hired-1)%NAMES.length],on:true,job,paid:paid??0,spd:0,cap:0,x:hx[0]*T+T/2,y:hx[1]*T+T/2,state:'idle',dir:'S',anim:0,tgt:null,wp:0,t:0});
 }
 const ccNorm=cc=>!cc?[]:(Array.isArray(cc)?cc.filter(e=>e&&e.crop&&e.n>0):(cc.crop&&cc.n>0?[cc]:[]));
@@ -53,16 +53,12 @@ function findShoreSpots(){
  }
  return out;
 }
-function farmerThink(h){
- const job=h.job,P=plots.filter(p=>isOn(p)&&!p.claim),cc=h.cc,cs=h.cs;
- const canHarvest=job==='harvester';
- const canOrchard=job==='orchard';
- const canShore=job==='shore';
- const canWater=job==='waterer';
- const canPlant=job==='planter';
 
+function treeThink(h){
+ const job=h.job,cc=h.cc,cs=h.cs;
+ const canHarvest=job==='harvester',canPlant=job==='planter';
  const chestStand=ch=>({x:ch.x*T+32,y:ch.y*T+70});
- if(S.map==='orchard'&&canHarvest){
+ if(canHarvest){
   const nearDrop=(list)=>{let b=null,bd=1e9;for(const d of list){const dd=dist(h.x,h.y,d);if(dd<bd){bd=dd;b=d}}return b};
   const fruitDrops=ITEM_DROPS.filter(d=>!d.claim&&!d.auto&&CROPS[d.crop]?.isTree&&chestFor(d.crop));
   const tot=ccTotal(cc),cf=ccFirst(cc);
@@ -82,7 +78,7 @@ function farmerThink(h){
   }
   return null;
  }
- if(S.map==='orchard'&&canPlant){
+ if(canPlant){
   const tiles=freeOrchardGrassTiles();
   if(tiles.length){
    const zTiles=tiles.filter(tl=>{const z=zoneOf(tl.x,tl.y);return z&&treeUnlocked(z)&&((S.seeds[z]||0)>0||(S.chests.some(ch=>ch.crop===z&&ch.autobuy)&&S.coins>=CROPS[z].seed))});
@@ -90,17 +86,26 @@ function farmerThink(h){
     const tl=zTiles[Math.floor(Math.random()*zTiles.length)],z=zoneOf(tl.x,tl.y);
     return {t:'replant_tree',tx:tl.x,ty:tl.y,crop:z,pt:{x:tl.x*T+32,y:tl.y*T+66},d:.45};
    }
-   const freeTiles=tiles.filter(tl=>!zoneOf(tl.x,tl.y));
-   if(freeTiles.length){
-    const sap=pickSapling(true)||pickSapling(false);
-    if(sap){
-     const tl=freeTiles[Math.floor(Math.random()*freeTiles.length)];
-     return {t:'replant_tree',tx:tl.x,ty:tl.y,crop:sap,pt:{x:tl.x*T+32,y:tl.y*T+66},d:.45};
-    }
-   }
   }
   return null;
  }
+ 
+ return null;
+}
+function farmerThink(h){
+ const t=farmerThinkCore(h);
+ if(t)return t;
+ return treeThink(h);
+}
+function farmerThinkCore(h){
+ const job=h.job,P=plots.filter(p=>isOn(p)&&!p.claim),cc=h.cc,cs=h.cs;
+ const canHarvest=job==='harvester';
+ const canOrchard=job==='orchard';
+ const canShore=job==='shore';
+ const canWater=job==='waterer';
+ const canPlant=job==='planter';
+
+ const chestStand=ch=>({x:ch.x*T+32,y:ch.y*T+70});
  if(canOrchard){
   const nearDrop=(list)=>{let b=null,bd=1e9;for(const d of list){const dd=dist(h.x,h.y,d);if(dd<bd){bd=dd;b=d}}return b};
   const fruitDrops=ITEM_DROPS.filter(d=>!d.claim&&!d.auto&&CROPS[d.crop]?.isTree&&chestFor(d.crop));
@@ -428,12 +433,12 @@ function idleLabel(h){
  }
  if((h.job==='harvester'||h.job==='orchard'||h.job==='shore')&&ccFirst(h.cc)&&!chestFor(ccFirst(h.cc).crop))return 'Need '+CROPS[ccFirst(h.cc).crop].n+' chest!';
  if((h.job==='planter'||h.job==='shore')&&h.cs&&h.cs.n>0&&!chestFor(h.cs.crop))return 'Need '+CROPS[h.cs.crop].n+' chest!';
- if(S.map==='orchard'&&h.job==='planter'){
+ if(h.job==='planter'&&!plots.some(p=>isOn(p)&&p.till&&!p.crop)&&Object.values(S.zones||{}).some(z=>CROPS[z]&&CROPS[z].isTree)){
   const openGrass=freeOrchardGrassTiles().length>0;
   if(openGrass&&!TREE_TYPES.some(c=>treeUnlocked(c)&&(S.seeds[c]||0)>0)&&!S.chests.some(ch=>ch.crop&&CROPS[ch.crop]?.isTree&&ch.autobuy))return 'Out of saplings';
   return openGrass?'Planting trees':'Orchard full';
  }
- if(S.map==='orchard'&&h.job==='harvester'){
+ if(h.job==='harvester'&&S.trees.length&&!plots.some(p=>isOn(p)&&p.crop&&p.p>=1)){
   return S.trees.some(tr=>unlocked(tr.x,tr.y)&&!tr.empty&&tr.p>=1)?'Need matching chest':'Waiting for fruit';
  }
  const emptyN=h.job==='planter'&&plots.some(p=>isOn(p)&&p.till&&!p.crop);
