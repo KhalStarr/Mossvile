@@ -73,6 +73,7 @@ function captureMapState() {
         layout: 2,
         autobuy: S.autobuy,
         autosell: S.autosell,
+        speed: S.speed === 2 ? 2 : 1,
         tutDone: !!S.tutDone,
         tutStep: S.tutStep || 0,
         cartsItems: (typeof CARTS !== 'undefined' && Array.isArray(CARTS)) ? CARTS.map(c => c.items.map(it => ({ crop: it.crop, n: it.n }))) : [],
@@ -221,6 +222,7 @@ function applyMapState(data, mapId, migrated = false) {
     S.track2 = S.carts >= 2;
     S.autobuy = data.autobuy ?? false;
     S.autosell = data.autosell ?? false;
+    S.speed = data.speed === 2 ? 2 : 1;
     S.tutDone = typeof data.tutDone === 'boolean' ? data.tutDone : (isOrchard || isFlower || S.land > 0 || (data.helpers || []).length > 1);
     S.tutStep = Math.max(0, Math.min(5, data.tutStep || 0));
 
@@ -352,6 +354,7 @@ function saveGame() {
         }
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    window._lastSaveTime = Date.now();
 }
 
 function loadGame() {
