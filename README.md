@@ -2,7 +2,7 @@
 
 A cozy HTML5 Canvas idle-farming game.
 
-- **Current version:** `v108` (`?v=art130` / `mossvile-v108`)
+- **Current version:** `v109` (`?v=art131` / `mossvile-v109`)
 
 ## Folder Layout
 
