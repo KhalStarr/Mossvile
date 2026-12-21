@@ -13,11 +13,12 @@ function buildToggle(v){
 }
 function setTool(t){
   if(!SHOW_SHORE&&(t==='sand'||t==='water'))t='play';
+  if(S.map==='orchard'&&t==='soil')t='play';
   toolMode=toolMode===t?'play':t;
   document.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===toolMode));
   const bb=$('btn-build'),bp=$('build-pop');
   if(bb){
-    const lbl={clear:'Clear land',soil:'Build · Soil',zone:'Zone · '+(zoneCrop==='any'?'Clear':CROPS[zoneCrop].n),sand:'Build · Sand',water:'Build · Water',dirt:'Build · Dirt',cobble:'Build · Cobble',fence:'Build · Fence',bench:'Build · Bench',tree:'Plant · '+CROPS[treeType].n+' Tree',chest:'Build · Chest',erase:'Build · Erase'};
+    const lbl={soil:'Build · Soil',zone:'Zone · '+(zoneCrop==='any'?'Clear':CROPS[zoneCrop].n),sand:'Build · Sand',water:'Build · Water',dirt:'Build · Dirt',cobble:'Build · Cobble',fence:'Build · Fence',bench:'Build · Bench',tree:'Plant · '+CROPS[treeType].n+' Tree',chest:'Build · Chest',erase:'Build · Erase'};
     bb.textContent=lbl[toolMode]||'Build';
     bb.classList.toggle('open',toolMode!=='play'||(bp&&bp.classList.contains('open')));
   }
@@ -69,14 +70,14 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
    ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${fmtNum(CROPS[c].sell)}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
- const mapJobs=['planter','waterer','harvester','hauler'];
+ const mapJobs=S.map==='orchard'?['planter','harvester','hauler']:['planter','waterer','harvester','hauler'];
  $('hire').innerHTML=mapJobs.filter(j=>S.jobs.has(j)&&(SHOW_SHORE||j!=='shore')).map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);const sp=ASSETS['mossling_'+HELP[j].img+'.png']||ASSETS[HELP[j].img+'.png']||'';
   return `<div class="hire-card"><div class="hire-top"><div class="hire-ico" style="background-image:url('${sp}')"></div><div class="hire-meta"><b><i class="rdot ${j}"></i>${HELP[j].n}</b><small>${n} hired</small></div></div><button class="sbuy-hire" data-j="${j}" ${S.coins<c?'disabled':''}>Hire · <span>${fmtNum(c)}c</span></button></div>`}).join('');
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Cap · 10 items';
  mapBarUpdate();
  const visHelpers=S.helpers.filter(visHelper),activeN=visHelpers.filter(h=>h.on).length,hsum=$('hsummary');
  if(hsum)hsum.textContent=visHelpers.length?`${activeN}/${visHelpers.length} working`:'None yet';
- const roleOrder=(['planter','waterer','harvester','shore','hauler']).filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
+ const roleOrder=(S.map==='orchard'?['planter','harvester','hauler']:['planter','waterer','harvester','shore','hauler']).filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
  $('hl').innerHTML=roleOrder.length?roleOrder.map(j=>{
   const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
   const onN=list.filter(e=>e.h.on).length;
@@ -88,16 +89,19 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  }).join(''):'<div class="h-empty dim">No mosslings hired yet — pick a role above to get help on the farm.</div>';
  $('hl').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
  $('hl').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
- const wildLeft=CLUT.reduce((n,o)=>n+(o?1:0),0),wildDone=Object.keys(S.clearedTrees||{}).length+Object.keys(S.clearedProps||{}).length,wildTot=wildLeft+wildDone;
+ const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
  const nextCart=cartCount()+1,cartCost=CART_COSTS[cartCount()]||0,cpEach=cartCapEach(),cpCost=cartCapCost();
  const ord=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
- const pct=Math.min(100,Math.round(wildDone/Math.max(1,wildTot)*100));
- const landSum=`<div class="land-sum"><div class="land-sum-top"><b>Wilderness cleared</b><span class="scard-own">${wildDone} / ${wildTot}</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="land-pills"><span>Soil <b>${plots.length}</b></span><span>Carts <b>${cartCount()}/${MAX_CARTS}</b></span><span>Cap <b>${cpEach}/cart</b></span></div></div>`;
+ const pct=Math.min(100,Math.round(area/Math.max(1,maxArea)*100));
+ const landSum=`<div class="land-sum"><div class="land-sum-top"><b>Farm Size</b><span class="scard-own">${area} / ${maxArea} tiles</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="land-pills"><span>Soil <b>${plots.length}</b></span><span>Carts <b>${cartCount()}/${MAX_CARTS}</b></span><span>Cap <b>${cpEach}/cart</b></span></div></div>`;
  const cartCard=cartCount()>=MAX_CARTS?'':`<div class="lcard train"><div class="lcard-top"><div class="lcard-info"><b>${ord[nextCart]||nextCart+'th'} Minecart</b><small>Hitches car #${nextCart} · +25% bonus (+15% full)</small></div><span class="lcard-badge gold">${nextCart*cpEach} cap</span></div><button class="lcard-btn gold" data-cart="1" ${S.coins<cartCost?'disabled':''}>Buy · <span>${fmtNum(cartCost)}c</span></button></div>`;
  const capLv=Math.min(MAX_CART_CAP_LV,S.cartCapLv||0);
  const capCard=capLv>=MAX_CART_CAP_LV?`<div class="lcard train max"><div class="lcard-top"><div class="lcard-info"><b>Cart Capacity Lv.${MAX_CART_CAP_LV}</b><small>${cpEach} items per cart · ${cartCount()*cpEach} total cap</small></div><span class="lcard-badge">MAX</span></div></div>`:`<div class="lcard train"><div class="lcard-top"><div class="lcard-info"><b>Cart Capacity Lv.${capLv+1}</b><small>${cpEach} → ${cpEach+15} per cart · ${cartCount()*(cpEach+15)} total</small></div><span class="lcard-badge gold">+15/cart</span></div><button class="lcard-btn gold" data-cartcap="1" ${S.coins<cpCost?'disabled':''}>Upgrade · <span>${fmtNum(cpCost)}c</span></button></div>`;
- $('land').innerHTML=landSum+`<h3 class="m-sub land-sub">Minecart Train</h3>`+cartCard+capCard;
-  $('land').querySelectorAll('button[data-cart]').forEach(b=>b.onclick=()=>buyCart());
+ const availLand=LAND.map((L,i)=>({L,i})).filter(({i})=>S.land<=i);
+ const landCards=availLand.length?availLand.map(({L,i})=>{const lock=S.land<i;return `<div class="lcard${lock?' locked':''}"><div class="lcard-top"><div class="lcard-info"><b>${L.name}</b><small>${L.dir||'East &amp; West'}</small></div><span class="lcard-badge">+${L.more} tiles</span></div><button class="lcard-btn" data-l="${i}" ${lock||S.coins<L.cost?'disabled':''}>${lock?'Buy previous first':'Buy · <span>'+fmtNum(L.cost)+'c</span>'}</button></div>`}).join(''):'<div class="shop-note ok">All land expansions unlocked!</div>';
+ $('land').innerHTML=landSum+`<h3 class="m-sub land-sub">Land Expansions</h3>`+landCards+`<h3 class="m-sub land-sub">Minecart Train</h3>`+cartCard+capCard;
+ $('land').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>buyLand());
+ $('land').querySelectorAll('button[data-cart]').forEach(b=>b.onclick=()=>buyCart());
  $('land').querySelectorAll('button[data-cartcap]').forEach(b=>b.onclick=()=>buyCartCap());
  $('hire').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=hireCost(b.dataset.j);if(S.coins>=c){S.coins-=c;spawnHelper(b.dataset.j,c);ui(true)}});
 }
@@ -123,17 +127,26 @@ const SEEDC=ALLC.filter(c=>!CROPS[c].isTree&&!CROPS[c].shore&&!CROPS[c].flower);
 const FLOWERC=ALLC.filter(c=>CROPS[c].flower);
 let invSig='',shopSig='',chestSig='',activeChest=null,shopTab='seeds';
 function mapBarUpdate(){
- const mb=$('map-bar');if(mb)mb.style.display='none';
- const shopBtn=$('btn-shop');if(shopBtn)shopBtn.textContent='Shop';
+ const isO=S.map==='orchard',isF=S.map==='flower',oUn=typeof isOrchardUnlocked==='function'&&isOrchardUnlocked(),fUn=typeof isFlowerUnlocked==='function'&&isFlowerUnlocked();
+ document.querySelectorAll('#map-bar .map-pill[data-map]').forEach(b=>{
+  const m=b.dataset.map;
+  b.classList.toggle('on',m===S.map);
+  if(m==='orchard'){b.textContent=oUn?'Orchard':'Orchard 🔒';b.classList.toggle('locked',!oUn);b.title=oUn?'Switch to the Orchard map':'Unlock all soil crops on Crop Farm to open the Orchard';}
+  if(m==='flower'){b.textContent=fUn?'Flower Meadow':'Flower Meadow · '+fmtNum(FLOWER_UNLOCK_COST)+'c 🔒';b.classList.toggle('locked',!fUn);b.title=fUn?'Switch to Flower Meadow':'Unlock all 11 fruit trees + pay '+fmtNum(FLOWER_UNLOCK_COST)+'c to open Flower Meadow';}
+ });
+ const soilBtn=document.querySelector('.tool-btn[data-tool="soil"]');
+ if(soilBtn)soilBtn.style.display=isO?'none':'';
+ const shopBtn=$('btn-shop');if(shopBtn)shopBtn.textContent=isO?'Trees':(isF?'Flowers':'Seeds');
 }
 function syncShopTabs(){
- const tUn=treesUnlocked(),sUn=shoreUnlocked();
+ const isO=S.map==='orchard',tUn=treesUnlocked(),sUn=shoreUnlocked();
+ if(isO&&shopTab==='seeds')shopTab='trees';
+ if(!isO&&shopTab==='trees')shopTab='seeds';
  document.querySelectorAll('.shop-tab').forEach(b=>{
   const st=b.dataset.stab;
-  if(st==='seeds'){b.style.display='';b.textContent='Seeds'}
-  if(st==='flowers'){b.style.display='';b.textContent='Flowers'}
-  if(st==='trees'){b.style.display='';b.textContent=tUn?'Trees':'Trees 🔒'}
-  if(st==='shore'){b.style.display=SHOW_SHORE?'':'none';b.textContent=sUn?'Shore':'Shore 🔒'}
+  if(st==='seeds'){b.style.display=isO?'none':'';b.textContent=S.map==='flower'?'Flowers':'Seeds';}
+  if(st==='trees'){b.style.display=isO?'':'none';b.textContent=tUn?'Trees':'Trees 🔒';}
+  if(st==='shore'){b.style.display=SHOW_SHORE&&!isO?'':'none';b.textContent=sUn?'Shore':'Shore 🔒';}
   const on=st===shopTab;
   b.classList.toggle('on',on);
   b.setAttribute('aria-selected',on?'true':'false');
@@ -194,8 +207,8 @@ function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
   $('invs').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const c=b.dataset.u,k=CROPS[c];if(!S.crops.has(c)&&S.coins>=k.u){S.coins-=k.u;S.crops.add(c);if(typeof SND!=='undefined')SND.unlock();pop(VX+110,70,k.n+' unlocked!','#7dd38a');invSig='';shopSig='';syncShopTabs();ui(true)}});
   return;
  }
- const listC=shopTab==='flowers'?FLOWERC:SEEDC;
- const sg=(shopTab==='flowers'?'flowers|':'seeds|')+listC.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+S.coins;if(sg===shopSig)return;shopSig=sg;
+ const listC=S.map==='flower'?FLOWERC:SEEDC;
+ const sg=(S.map==='flower'?'flowers|':'seeds|')+listC.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+S.coins;if(sg===shopSig)return;shopSig=sg;
  $('invs').innerHTML=listC.map(c=>{const k=CROPS[c];
   const mx=Math.min(999,Math.floor(S.coins/Math.max(1,k.seed)));
   if(S.crops.has(c))return `<div class="scard"><div class="scard-top"><div class="scard-ico"><img src="${ASSETS[c+'_seed.png']}"></div><div class="scard-info"><div class="scard-name"><b>${k.n}</b><span class="scard-own">${S.seeds[c]} seeds</span></div><small>${k.t}s grow · sells ${fmtNum(k.sell)}c</small></div></div>${_shopBuyGrid('data-b',c,k,mx)}</div>`;
@@ -214,7 +227,7 @@ function renderChestModal(){
  const ch=activeChest;
  if(!S.chests.includes(ch)){closeModals();activeChest=null;return}
  const cur=ch.crop,k=cur?CROPS[cur]:null,cnt=cur?(S.b[cur]||0):0,ref=Math.round((ch.paid||0)*.75),pv=chestSellPreview(ch),total=ref+pv.val;
- const unlockedList=[...[...S.crops].filter(visCrop),...TREE_TYPES.filter(treeUnlocked)].filter(c=>SHOW_SHORE||!CROPS[c]?.shore);
+ const unlockedList=(S.map==='orchard'?TREE_TYPES.filter(treeUnlocked):[...S.crops].filter(visCrop)).filter(c=>SHOW_SHORE||!CROPS[c]?.shore);
  const cg=[S.chests.indexOf(ch),cur||'',cnt,ch.autosell?1:0,ch.autobuy?1:0,S.chests.length,pv.val,unlockedList.join()].join('|');
  if(cg===chestSig)return;chestSig=cg;
  $('chest-title').textContent=k?k.n+' Chest':'Unassigned Chest';
@@ -248,7 +261,8 @@ function invUpdate(){shopUpdate();renderChestModal();renderChestsMgr();if(!$('in
 
 function closeModals(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));['btn-shop','btn-helpers','btn-land'].forEach(id=>{const b=$(id);if(b)b.classList.remove('open')})}
 function openModal(id){const was=$(id).classList.contains('open');closeModals();seedToggle(false);buildToggle(false);if(!was){$(id).classList.add('open');const _mb={'m-shop':'btn-shop','m-helpers':'btn-helpers','m-land':'btn-land'}[id];if(_mb&&$(_mb))$(_mb).classList.add('open');}if(id==='inv'){invSig='';invUpdate()}else if(id==='m-shop'){shopSig='';shopUpdate()}else if(id==='m-chest'){chestSig='';renderChestModal()}else ui(true)}
-$('btn-shop').onclick=()=>{if(!shopTab)shopTab='seeds';shopSig='';openModal('m-shop');shopUpdate()};
+$('btn-shop').onclick=()=>{shopTab=S.map==='orchard'?'trees':'seeds';shopSig='';openModal('m-shop');shopUpdate()};
+document.querySelectorAll('#map-bar .map-pill[data-map]').forEach(b=>b.onclick=()=>{if(typeof switchMap==='function')switchMap(b.dataset.map)});
 $('btn-helpers').onclick=()=>openModal('m-helpers');
 $('btn-land').onclick=()=>openModal('m-land');
 if($('btn-settings'))$('btn-settings').onclick=()=>{syncSndBtn();syncDevBtn();syncSpeedBtns();syncSaveStatus();openModal('m-settings')};
@@ -567,7 +581,7 @@ function renderStatsModal(){
   const treeSet=new Set([...((allMaps.orchard&&allMaps.orchard.unlockedTrees)||[]),...((allMaps.orchard&&allMaps.orchard.trees)||[]).map(t=>t.type)]);
   const treeUn=TREE_TYPES.filter(c=>treeSet.has(c)).length;
   const flowUn=FLOWERC.filter(c=>(allMaps.flower&&allMaps.flower.crops&&allMaps.flower.crops.includes(c))).length;
-  const area=Object.keys(S.clearedTrees||{}).length+Object.keys(S.clearedProps||{}).length,maxArea=area+CLUT.reduce((n,o)=>n+(o?1:0),0);
+  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
   const helpersN=S.helpers.filter(visHelper).length;
   const bar=(n,max)=>`<div class="bar"><i style="width:${Math.round((n/Math.max(1,max))*100)}%"></i></div>`;
   body.innerHTML=`
@@ -579,10 +593,10 @@ function renderStatsModal(){
     </div>
     <h3 class="m-sub" style="margin-top:8px">Collection</h3>
     <div class="set-card">
-      <div class="stat-row"><span>Crop seeds</span><b class="num">${cropUn} / ${SEEDC.length}</b></div>${bar(cropUn,SEEDC.length)}
-      <div class="stat-row"><span>Fruit trees</span><b class="num">${treeUn} / ${TREE_TYPES.length}</b></div>${bar(treeUn,TREE_TYPES.length)}
-      <div class="stat-row"><span>Flower blooms</span><b class="num">${flowUn} / ${FLOWERC.length}</b></div>${bar(flowUn,FLOWERC.length)}
-      <div class="stat-row"><span>Wilderness cleared</span><b class="num">${area} / ${maxArea}</b></div>${bar(area,maxArea)}
+      <div class="stat-row"><span>Crop Farm seeds</span><b class="num">${cropUn} / ${SEEDC.length}</b></div>${bar(cropUn,SEEDC.length)}
+      <div class="stat-row"><span>Orchard fruit trees</span><b class="num">${treeUn} / ${TREE_TYPES.length}</b></div>${bar(treeUn,TREE_TYPES.length)}
+      <div class="stat-row"><span>Flower Meadow blooms</span><b class="num">${flowUn} / ${FLOWERC.length}</b></div>${bar(flowUn,FLOWERC.length)}
+      <div class="stat-row"><span>Current farm land</span><b class="num">${area} / ${maxArea} tiles</b></div>${bar(area,maxArea)}
     </div>
   `;
 }
@@ -687,7 +701,7 @@ function syncZonePop(){
  el.classList.toggle('open',show);
  const h=$('hint');if(h)h.classList.toggle('lift2',show);
  if(!show)return;
- const list=[...[...S.crops].filter(c=>visCrop(c)&&!CROPS[c].shore),...TREE_TYPES.filter(treeUnlocked)];
+ const list=S.map==='orchard'?TREE_TYPES.filter(treeUnlocked):[...S.crops].filter(c=>visCrop(c)&&!CROPS[c].shore);
  if(zoneCrop!=='any'&&!list.includes(zoneCrop))zoneCrop=list[0]||'any';
  const icoOf=c=>CROPS[c].isTree?ASSETS['tree_'+c+'.png']:ASSETS[c+'_item.png'];
  wrap.innerHTML=`<button type="button" class="zp-btn${zoneCrop==='any'?' on':''}" data-zc="any">Clear</button>`
@@ -777,8 +791,7 @@ function _dnInit(){
  _dn=_dnLoad();
  _dnSyncOpen();
  _dnRender();
- if($('btn-zones')){const _bz=$('btn-zones'),_syncZ=()=>{const m=typeof zoneView==='string'?zoneView:'subtle';_bz.textContent=m==='off'?'Zones: Off':m==='full'?'Zones: Full':'Zones';_bz.classList.toggle('open',m!=='off')};_syncZ();_bz.onclick=()=>{zoneView=zoneView==='subtle'?'full':zoneView==='full'?'off':'subtle';try{localStorage.setItem('mossville_zoneview_v1',zoneView)}catch(_){}_syncZ()}}
-if($('btn-notes'))$('btn-notes').onclick=()=>{_dn.open=!_dn.open;_dnSyncOpen();_dnSave(true);};
+ if($('btn-notes'))$('btn-notes').onclick=()=>{_dn.open=!_dn.open;_dnSyncOpen();_dnSave(true);};
  if($('dn-hide'))$('dn-hide').onclick=()=>{_dn.open=false;_dnSyncOpen();_dnSave(true);};
  if($('dn-form'))$('dn-form').onsubmit=e=>{
   e.preventDefault();
