@@ -94,7 +94,7 @@ function makeStarterOrchard() {
         chests: [{ x: 16, y: 6, crop: 'apple', autosell: false, autobuy: false, paid: 0 }],
         goal: 0,
         sel: 'apple',
-        hired: 0,
+        hired: 1,
         land: 0,
         carts: 1,
         cartCapLv: 0,
@@ -105,7 +105,7 @@ function makeStarterOrchard() {
         tutDone: true,
         tutStep: 0,
         cartsItems: [],
-        helpers: [],
+        helpers: [{ name: 'Daisy', on: true, job: 'orchard', paid: 0, spd: 0, cap: 0, x: 14 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null }],
         plots: []
     };
 }

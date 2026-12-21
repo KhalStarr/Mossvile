@@ -193,7 +193,15 @@ function drawFruitTree(tr,preview){
  }
 }
 function harvestTree(tr){
- if(!tr||tr.p<1)return false;
+ if(!tr)return false;
+ if(tr.p<1){
+  tr.p=Math.min(1,tr.p+0.12);
+  tr._b=.25;
+  if(typeof SND!=='undefined')SND.water();
+  burst(tr.x*T+T/2,tr.y*T+12,'#7dd38a',4,42,34);
+  pop(tr.x*T+T/2,tr.y*T-6,tr.p>=1?'Ready!':'+12%','#7dd38a');
+  return true;
+ }
  const c=tr.type;
  if(!chestFor(c)){S.missingChest=c;pop(tr.x*T+T/2,tr.y*T+10,'Need '+CROPS[c].n+' chest!','#e8c56b');return false}
  const qty=2+Math.floor(Math.random()*2);
@@ -205,7 +213,7 @@ function harvestTree(tr){
 }
 function fruitTreeAtPt(pt){if(!visTree())return null;
  let best=null;
- for(const tr of S.trees){if(!unlocked(tr.x,tr.y)||tr.p<1)continue;const cx=tr.x*T+T/2,by=tr.y*T+T-12;if(Math.abs(pt.x-cx)<=36&&pt.y>=by-92&&pt.y<=by+6){if(!best||tr.y>best.y)best=tr}}
+ for(const tr of S.trees){if(!unlocked(tr.x,tr.y))continue;const cx=tr.x*T+T/2,by=tr.y*T+T-12;if(Math.abs(pt.x-cx)<=36&&pt.y>=by-92&&pt.y<=by+6){if(!best||tr.y>best.y)best=tr}}
  return best;
 }
 const BENCH_DIRS=['S','E','N','W'];
