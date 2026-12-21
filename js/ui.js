@@ -381,10 +381,12 @@ async function applyLiveUpdate(){
     }
     if('serviceWorker' in navigator){
       const regs=await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r=>r.update().catch(()=>{})));
+      await Promise.all(regs.map(r=>r.unregister().catch(()=>{})));
     }
   }catch(_){}
-  location.reload();
+  const u=new URL(location.href);
+  u.searchParams.set('u',(_liveVer||'v')+'-'+Date.now());
+  location.replace(u.toString());
 }
 if($('ver-badge')){
   $('ver-badge').onclick=()=>{if(_liveVer&&_liveVer!==APP_VER)applyLiveUpdate();else checkLiveUpdate(true)};
