@@ -91,9 +91,10 @@ const emptyRoleUp=()=>Object.fromEntries(Object.keys(HELP).map(k=>[k,{spd:0,cap:
 const S={map:'crop',coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','shore','hauler']),roleUp:emptyRoleUp(),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,cartCapLv:0,track2:false,groups:new Set(['base']),fences:{},paths:{},sand:{},water:{},unlockedTrees:new Set(),benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
 const plots=[];
 const PM=new Map();
+const PL=new Map();
 const ITEM_DROPS=[];
 function resetStarterPlots(){
- plots.length=0;PM.clear();ITEM_DROPS.length=0;if(typeof PL!=='undefined')PL.clear();
+ plots.length=0;PM.clear();PL.clear();ITEM_DROPS.length=0;
  for(let y=TOP_Y+1;y<=TOP_Y+3;y++)for(let x=CX-1;x<=CX+1;x++){
   const pl={x,y,g:'base',till:true,crop:null,p:0,wet:false,claim:null};
   plots.push(pl);PM.set(x+','+y,pl);
@@ -404,7 +405,7 @@ function drawPlotIcons(){
  }
 }
 /* ---------- polish layer: living crops ---------- */
-const PL=new Map(),PTR={x:0,y:0,on:false};
+const PTR={x:0,y:0,on:false};
 let FDT=.016,chestT=0;
 const hash=(a,b,c)=>{const v=Math.sin(a*127.1+b*311.7+c*74.7)*43758.5453;return v-Math.floor(v)};
 const LEAFC={wheat:'#d9b84e',carrot:'#5fa84a',tomato:'#4f9a3d',potato:'#6aa84f',corn:'#9cc24c',onion:'#a9c76a',beetroot:'#8a3b55',cucumber:'#5fa84a',greenbean:'#6aa84f',cabbage:'#8fc46a',sweetpotato:'#8a5a6e',pumpkin:'#e0902a',sugarcane:'#7db855',mint:'#45a86b',cranberry:'#c4364a',ginger:'#c49a5a',rhubarb:'#c94f62'};
