@@ -56,6 +56,7 @@ function captureMapState() {
         roleUp: JSON.parse(JSON.stringify(S.roleUp || emptyRoleUp())),
         groups: [...S.groups],   // Set -> Array
         fences: { ...(S.fences || {}) },
+        zones: { ...(S.zones || {}) },
         paths: { ...(S.paths || {}) },
         sand: { ...(S.sand || {}) },
         water: { ...(S.water || {}) },
@@ -228,6 +229,7 @@ function applyMapState(data, mapId, migrated = false) {
 
     const layoutV2 = data.layout === 2;
     S.fences = layoutV2 && data.fences && typeof data.fences === 'object' ? { ...data.fences } : {};
+    S.zones = {}; if (data.zones && typeof data.zones === 'object') { for (const [k, v] of Object.entries(data.zones)) if (validCrop(v)) S.zones[k] = v; }
     S.paths = layoutV2 && data.paths && typeof data.paths === 'object' ? { ...data.paths } : {};
     S.sand = layoutV2 && data.sand && typeof data.sand === 'object' ? { ...data.sand } : {};
     S.water = layoutV2 && data.water && typeof data.water === 'object' ? { ...data.water } : {};
@@ -477,6 +479,7 @@ function resetGameState() {
     S.track2 = false;
     S.groups = new Set(['base']);
     S.fences = {};
+    S.zones = {};
     S.paths = {};
     S.sand = {};
     S.water = {};

@@ -85,10 +85,18 @@ function farmerThink(h){
  if(S.map==='orchard'&&canPlant){
   const tiles=freeOrchardGrassTiles();
   if(tiles.length){
-   const sap=pickSapling(true)||pickSapling(false);
-   if(sap){
-    const tl=tiles[Math.floor(Math.random()*tiles.length)];
-    return {t:'replant_tree',tx:tl.x,ty:tl.y,crop:sap,pt:{x:tl.x*T+32,y:tl.y*T+66},d:.45};
+   const zTiles=tiles.filter(tl=>{const z=zoneOf(tl.x,tl.y);return z&&treeUnlocked(z)&&((S.seeds[z]||0)>0||(S.chests.some(ch=>ch.crop===z&&ch.autobuy)&&S.coins>=CROPS[z].seed))});
+   if(zTiles.length){
+    const tl=zTiles[Math.floor(Math.random()*zTiles.length)],z=zoneOf(tl.x,tl.y);
+    return {t:'replant_tree',tx:tl.x,ty:tl.y,crop:z,pt:{x:tl.x*T+32,y:tl.y*T+66},d:.45};
+   }
+   const freeTiles=tiles.filter(tl=>!zoneOf(tl.x,tl.y));
+   if(freeTiles.length){
+    const sap=pickSapling(true)||pickSapling(false);
+    if(sap){
+     const tl=freeTiles[Math.floor(Math.random()*freeTiles.length)];
+     return {t:'replant_tree',tx:tl.x,ty:tl.y,crop:sap,pt:{x:tl.x*T+32,y:tl.y*T+66},d:.45};
+    }
    }
   }
   return null;
@@ -172,19 +180,34 @@ function farmerThink(h){
  }
  if(canPlant){
   const empty=P.filter(p=>p.till&&!p.shore&&!p.crop);
+  const canGrow=c=>c&&!CROPS[c].isTree&&!CROPS[c].shore&&chestFor(c)&&((S.seeds[c]||0)>0||S.chests.some(ch=>ch.crop===c&&ch.autobuy&&S.coins>=CROPS[c].seed));
   if(cs&&cs.n>0&&!CROPS[cs.crop]?.shore){
-   if(empty.length){const p=nearestPlot(h,empty);return {t:'plant',p,pt:plotPt(p),d:.4}}
+   const zMatch=empty.filter(p=>zoneOf(p.x,p.y)===cs.crop);
+   if(zMatch.length){const p=nearestPlot(h,zMatch);return {t:'plant',p,pt:plotPt(p),d:.4}}
+   const unzoned=empty.filter(p=>!zoneOf(p.x,p.y));
+   if(unzoned.length){const p=nearestPlot(h,unzoned);return {t:'plant',p,pt:plotPt(p),d:.4}}
    const rch=chestFor(cs.crop);
    if(!rch){S.missingChest=cs.crop;return null}
    return {t:'return_seeds',chest:rch,crop:cs.crop,pt:chestStand(rch),d:.4};
   }
   if(job==='planter'&&!cs){
    if(empty.length){
-    const sc=pickSeed(true,false);
-    if(sc){const fch=chestFor(sc);return {t:'fetch',crop:sc,chest:fch,pt:chestStand(fch),d:.45,need:empty.length}}
-    const anyS=pickSeed(false,false);
-    if(anyS&&!chestFor(anyS))S.missingChest=anyS;
-    else if(!anyS&&checkSafetyNet()){const rc=pickSeed(true,false);if(rc){const fch=chestFor(rc);return {t:'fetch',crop:rc,chest:fch,pt:chestStand(fch),d:.6,need:empty.length}}}
+    const zMap=new Map();
+    for(const p of empty){const z=zoneOf(p.x,p.y);if(z)zMap.set(z,(zMap.get(z)||0)+1)}
+    const zReady=[...zMap.keys()].filter(canGrow);
+    if(zReady.length){
+     const zc=zReady[Math.floor(Math.random()*zReady.length)];
+     const fch=chestFor(zc);
+     return {t:'fetch',crop:zc,chest:fch,pt:chestStand(fch),d:.45,need:zMap.get(zc)};
+    }
+    const unzoned=empty.filter(p=>!zoneOf(p.x,p.y));
+    if(unzoned.length){
+     const sc=pickSeed(true,false);
+     if(sc){const fch=chestFor(sc);return {t:'fetch',crop:sc,chest:fch,pt:chestStand(fch),d:.45,need:unzoned.length}}
+     const anyS=pickSeed(false,false);
+     if(anyS&&!chestFor(anyS))S.missingChest=anyS;
+     else if(!anyS&&checkSafetyNet()){const rc=pickSeed(true,false);if(rc){const fch=chestFor(rc);return {t:'fetch',crop:rc,chest:fch,pt:chestStand(fch),d:.6,need:unzoned.length}}}
+    }
    }
   }
  }

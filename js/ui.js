@@ -17,10 +17,11 @@ function setTool(t){
   document.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===toolMode));
   const bb=$('btn-build'),bp=$('build-pop');
   if(bb){
-    const lbl={soil:'Build · Soil',sand:'Build · Sand',water:'Build · Water',dirt:'Build · Dirt',cobble:'Build · Cobble',fence:'Build · Fence',bench:'Build · Bench',tree:'Plant · '+CROPS[treeType].n+' Tree',chest:'Build · Chest',erase:'Build · Erase'};
+    const lbl={soil:'Build · Soil',zone:'Zone · '+(zoneCrop==='any'?'Clear':CROPS[zoneCrop].n),sand:'Build · Sand',water:'Build · Water',dirt:'Build · Dirt',cobble:'Build · Cobble',fence:'Build · Fence',bench:'Build · Bench',tree:'Plant · '+CROPS[treeType].n+' Tree',chest:'Build · Chest',erase:'Build · Erase'};
     bb.textContent=lbl[toolMode]||'Build';
     bb.classList.toggle('open',toolMode!=='play'||(bp&&bp.classList.contains('open')));
   }
+  if(typeof syncZonePop==='function')syncZonePop();
   hint();
 }
 function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
@@ -29,6 +30,7 @@ function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  const ripeMiss=P.find(p=>p.crop&&visCrop(p.crop)&&p.p>=1&&!chestFor(p.crop));
  const miss=carryMiss?carryMiss.cc.crop:(S.missingChest&&visCrop(S.missingChest)&&!chestFor(S.missingChest)?S.missingChest:(ripeMiss?ripeMiss.crop:null));
  if(toolMode==='soil')t='Click or drag unlocked grass to place soil';
+ else if(toolMode==='zone')t='Drag a rectangle to paint '+(zoneCrop==='any'?'Any (clear zone)':CROPS[zoneCrop].n+' growing zone')+' · Esc to finish';
  else if(SHOW_SHORE&&toolMode==='sand')t='Click or drag unlocked grass to paint shoreline sand';
  else if(SHOW_SHORE&&toolMode==='water')t='Click or drag unlocked grass or sand to paint water';
  else if(toolMode==='dirt')t='Click or drag to paint dirt paths';
@@ -694,3 +696,32 @@ function renderChestsMgr(){
   body.querySelectorAll('input[data-cmab]').forEach(cb=>cb.onchange=()=>{const ch=S.chests[+cb.dataset.cmab];if(ch){ch.autobuy=cb.checked;saveGame();_cmSig='';renderChestsMgr();ui(true)}});
 }
 if($('btn-chests-mgr'))$('btn-chests-mgr').onclick=()=>{_cmSig='';openModal('m-chests');renderChestsMgr()};
+
+/* ---------- v143: RimWorld-style Growing Zone picker ---------- */
+function syncZonePop(){
+ const el=$('zone-pop'),wrap=$('zone-crops');
+ if(!el||!wrap)return;
+ const show=toolMode==='zone';
+ el.classList.toggle('open',show);
+ const h=$('hint');if(h)h.classList.toggle('lift2',show);
+ if(!show)return;
+ const list=S.map==='orchard'?TREE_TYPES.filter(treeUnlocked):[...S.crops].filter(c=>visCrop(c)&&!CROPS[c].shore);
+ if(zoneCrop!=='any'&&!list.includes(zoneCrop))zoneCrop=list[0]||'any';
+ const icoOf=c=>CROPS[c].isTree?ASSETS['tree_'+c+'.png']:ASSETS[c+'_item.png'];
+ wrap.innerHTML=`<button type="button" class="zp-btn${zoneCrop==='any'?' on':''}" data-zc="any">Clear</button>`
+  +list.map(c=>{
+   const col=ZONE_COLS[c]||'#7dd38a';
+   return `<button type="button" class="zp-btn${zoneCrop===c?' on':''}" data-zc="${c}" style="--zc:${col}"><img src="${icoOf(c)||''}" alt=""><span>${CROPS[c].n}</span></button>`;
+  }).join('');
+ wrap.querySelectorAll('button[data-zc]').forEach(b=>b.onclick=()=>{
+  zoneCrop=b.dataset.zc;
+  const bb=$('btn-build');if(bb&&toolMode==='zone')bb.textContent='Zone · '+(zoneCrop==='any'?'Clear':CROPS[zoneCrop].n);
+  syncZonePop();hint();
+ });
+}
+if($('zone-clear'))$('zone-clear').onclick=()=>{
+ const n=Object.keys(S.zones||{}).length;
+ if(!n)return;
+ if(!confirm('Clear all '+n+' zone tile'+(n===1?'':'s')+' on this farm?'))return;
+ S.zones={};saveGame();pop(CAM.x+cv.width/CAM.z/2,CAM.y+72/CAM.z,'Zones cleared','#cfd7cf');
+};
