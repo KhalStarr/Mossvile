@@ -256,7 +256,7 @@ function checkSafetyNet(){
  saveGame();
  return true;
 }
-const LBL={plant:['Going to plant','Planting'],water:['Going to water','Watering'],harvest:['Going to harvest','Harvesting'],harvest_tree:['Going to tree','Picking fruit'],tend_tree:['Going to tend','Tending tree'],replant_tree:['Going to replant','Replanting tree'],tend_shore:['Going to mist','Misting crop'],pickup:['Picking up crop','Grabbing crop'],deliver:['Heading to storage','Dropping off'],fetch:['Going for seeds','Taking seeds'],return_seeds:['Returning seeds','Storing seeds'],to_cart_pick:['Heading to chest','Loading bundle'],to_cart_drop:['Hauling to cart','Loading cart']};
+const LBL={plant:['Going to plant','Planting'],water:['Going to water','Watering'],harvest:['Going to harvest','Harvesting'],harvest_tree:['Going to tree','Picking fruit'],tend_tree:['Going to tend','Tending tree'],replant_tree:['Going to replant','Replanting tree'],refill:['Going to the pond','Refilling'],tend_shore:['Going to mist','Misting crop'],pickup:['Picking up crop','Grabbing crop'],deliver:['Heading to storage','Dropping off'],fetch:['Going for seeds','Taking seeds'],return_seeds:['Returning seeds','Storing seeds'],to_cart_pick:['Heading to chest','Loading bundle'],to_cart_drop:['Hauling to cart','Loading cart']};
 function validTask(tk){
  if(tk.t==='to_cart_pick')return !!(tk.chest&&S.chests.includes(tk.chest)&&tk.chest.crop===tk.crop&&tk.chest.autosell&&(S.b[tk.crop]||0)>0&&tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
  if(tk.t==='to_cart_drop')return !!(tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
