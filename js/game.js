@@ -42,7 +42,7 @@ function fmtNum(n){
 }
 // Locked chest sits at top center (16, 6); unlocked land grows left, right, and downward
 const CX=16,TOP_Y=6;
-const AREA_SIZES=[[8,7],[10,9],[12,11],[16,11],[20,11],[24,11],[28,11]];
+const AREA_SIZES=[[8,7],[10,9],[12,11],[16,11],[20,11],[24,11]];
 const LAND_COST=[350,1200,3500,9500,24000,55000];
 const MAX_CARTS=10,CART_COSTS=[0,4000,12000,32000,75000,165000,350000,720000,1450000,2900000],CART_BONUS=1.25,CART_FULL_BONUS=1.15;
 const MAX_CART_CAP_LV=10;
