@@ -68,7 +68,7 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
  const mapJobs=S.map==='orchard'?['planter','harvester','hauler']:['planter','waterer','harvester','hauler'];
- $('hire').innerHTML=mapJobs.filter(j=>S.jobs.has(j)&&(SHOW_SHORE||j!=='shore')).map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);const sp=ASSETS[HELP[j].img+'.png']||'';
+ $('hire').innerHTML=mapJobs.filter(j=>S.jobs.has(j)&&(SHOW_SHORE||j!=='shore')).map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);const sp=ASSETS['mossling_'+HELP[j].img+'.png']||ASSETS[HELP[j].img+'.png']||'';
   return `<div class="hire-card"><div class="hire-top"><div class="hire-ico" style="background-image:url('${sp}')"></div><div class="hire-meta"><b><i class="rdot ${j}"></i>${HELP[j].n}</b><small>${n} hired</small></div></div><button class="sbuy-hire" data-j="${j}" ${S.coins<c?'disabled':''}>Hire · <span>${fmtNum(c)}c</span></button></div>`}).join('');
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Role Upgrades';
  mapBarUpdate();
