@@ -169,12 +169,15 @@ function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
  syncShopTabs();
  const trOpen=treesUnlocked();
  if(shopTab==='trees'){
-  const sg='trees|'+(trOpen?1:0)+'|'+S.coins+'|'+S.trees.length+'|'+[...(S.unlockedTrees||[])].join()+'|'+treeType;if(sg===shopSig)return;shopSig=sg;
+  const sg='trees|'+(trOpen?1:0)+'|'+S.coins+'|'+S.trees.length+'|'+TREE_TYPES.map(c=>S.seeds[c]||0).join()+'|'+[...(S.unlockedTrees||[])].join()+'|'+treeType;if(sg===shopSig)return;shopSig=sg;
   const note=trOpen?'':`<div class="dim" style="font-size:12px;padding:8px 10px;margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.04);text-align:center">Unlock <b style="color:#f3c969">Pumpkin</b> in the Seeds tab to start planting fruit trees.</div>`;
-  $('invs').innerHTML=note+TREE_TYPES.map((c,i)=>{const k=CROPS[c],cnt=S.trees.filter(tr=>tr.type===c).length,open=treeUnlocked(c);
+  $('invs').innerHTML=note+TREE_TYPES.map((c,i)=>{const k=CROPS[c],cnt=S.trees.filter(tr=>tr.type===c).length,sap=S.seeds[c]||0,open=treeUnlocked(c);
    if(!open){const req=i===0?'Pumpkin':CROPS[TREE_TYPES[i-1]].n+' Tree';return `<div class="srow tree-row locked" style="opacity:.62"><img src="${ASSETS['tree_'+c+'.png']}" style="filter:grayscale(.75) brightness(.8)"><span><b>${k.n} Tree</b> <span class="dim">· plant ${req} first · sells ${fmtNum(k.sell)}c/fruit</span></span><button disabled>Locked</button></div>`;}
-   return `<div class="srow tree-row"><img src="${ASSETS['tree_'+c+'.png']}"><span><b>${k.n} Tree</b> <span class="dim">· ${cnt} planted · ${k.t}s · sells ${fmtNum(k.sell)}c/fruit</span></span><button data-tr="${c}" ${S.coins<k.treeCost?'disabled':''}>Plant · ${fmtNum(k.treeCost)}c</button></div>`}).join('');
-  if(trOpen)$('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(!treeUnlocked(c)||S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
+   return `<div class="srow tree-row"><img src="${ASSETS['tree_'+c+'.png']}"><span><b>${k.n} Tree</b> <span class="dim">· ${cnt} planted · ${sap} saplings · ${k.t}s · sells ${fmtNum(k.sell)}c/fruit</span></span><button data-sap="${c}" data-n="1" ${S.coins<k.seed?'disabled':''} title="Buy 1 ${k.n} sapling for replanting">+1 · ${fmtNum(k.seed)}c</button><button data-sap="${c}" data-n="5" ${S.coins<k.seed*5?'disabled':''} title="Buy 5 ${k.n} saplings for replanting">+5 · ${fmtNum(k.seed*5)}c</button><button data-tr="${c}" ${S.coins<k.treeCost?'disabled':''} title="Place a new ${k.n} tree spot">Spot · ${fmtNum(k.treeCost)}c</button></div>`}).join('');
+  if(trOpen){
+   $('invs').querySelectorAll('button[data-sap]').forEach(b=>b.onclick=()=>{const c=b.dataset.sap,n=+b.dataset.n,cost=CROPS[c].seed*n;if(treeUnlocked(c)&&S.coins>=cost){S.coins-=cost;S.seeds[c]=(S.seeds[c]||0)+n;if(typeof SND!=='undefined')SND.plant();shopSig='';ui(true)}});
+   $('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(!treeUnlocked(c)||S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
+  }
   return;
  }
  if(shopTab==='shore'&&!SHOW_SHORE){shopTab='seeds';syncShopTabs();}
@@ -349,7 +352,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v121';
+const APP_VER = 'mossvile-v122';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
