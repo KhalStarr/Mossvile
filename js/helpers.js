@@ -15,6 +15,23 @@ function spawnHelper(job,paid){
  const hx=[[14,7],[18,7],[14,9],[18,9]][S.hired%4];S.hired++;
  S.helpers.push({name:NAMES[(S.hired-1)%NAMES.length],on:true,job,paid:paid??0,spd:0,cap:0,x:hx[0]*T+T/2,y:hx[1]*T+T/2,state:'idle',dir:'S',anim:0,tgt:null,wp:0,t:0});
 }
+const ccNorm=cc=>!cc?[]:(Array.isArray(cc)?cc.filter(e=>e&&e.crop&&e.n>0):(cc.crop&&cc.n>0?[cc]:[]));
+const ccTotal=cc=>ccNorm(cc).reduce((s,e)=>s+e.n,0);
+const ccFirst=cc=>ccNorm(cc)[0]||null;
+function ccAdd(h,crop,n){
+ if(!crop||n<=0)return;
+ const arr=ccNorm(h.cc).map(e=>({crop:e.crop,n:e.n}));
+ const ex=arr.find(e=>e.crop===crop);
+ if(ex)ex.n+=n;else arr.push({crop,n});
+ h.cc=arr.length?arr:null;
+}
+function ccPopCrop(h,crop){
+ const arr=ccNorm(h.cc);
+ let taken=0;const keep=[];
+ for(const e of arr){if(e.crop===crop)taken+=e.n;else keep.push(e);}
+ h.cc=keep.length?keep:null;
+ return taken;
+}
 const dist=(x,y,q)=>Math.hypot(q.x-x,q.y-y);
 function nearestPlot(h,l){let b=null,bd=1e9;for(const p of l){const d=dist(h.x,h.y,plotPt(p));if(d<bd){bd=d;b=p}}return b}
 function nearestOpenCart(h){let b=null,bd=1e9;for(const c of activeCarts()){if(c.state==='idle'&&cartLoadCount(c)<c.cap){const d=dist(h.x,h.y,cartStandOf(c));if(d<bd){bd=d;b=c}}}return b}
@@ -46,14 +63,14 @@ function farmerThink(h){
  if(canOrchard){
   const nearDrop=(list)=>{let b=null,bd=1e9;for(const d of list){const dd=dist(h.x,h.y,d);if(dd<bd){bd=dd;b=d}}return b};
   const fruitDrops=ITEM_DROPS.filter(d=>!d.claim&&!d.auto&&CROPS[d.crop]?.isTree&&chestFor(d.crop));
-  if(cc){
-   const ch=chestFor(cc.crop);
-   if(!ch){S.missingChest=cc.crop;return null}
-   const matchDrops=fruitDrops.filter(d=>d.crop===cc.crop);
-   if(cc.n<hCap(h)&&matchDrops.length){const dr=nearDrop(matchDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
-   const moreTr=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.type===cc.crop&&tr.p>=1);
-   if(cc.n<hCap(h)&&moreTr.length){const tr=moreTr.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'harvest_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.8}}
-   return {t:'deliver',chest:ch,pt:chestStand(ch),d:.5};
+  const tot=ccTotal(cc),cf=ccFirst(cc);
+  if(tot>0){
+   if(tot<hCap(h)&&fruitDrops.length){const dr=nearDrop(fruitDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
+   const moreTr=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&chestFor(tr.type)&&tr.p>=1);
+   if(tot<hCap(h)&&moreTr.length){const tr=moreTr.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'harvest_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.8}}
+   const ch=chestFor(cf.crop);
+   if(!ch){S.missingChest=cf.crop;return null}
+   return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.5};
   }else{
    if(fruitDrops.length){const dr=nearDrop(fruitDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const readyTrees=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.p>=1);
@@ -65,14 +82,14 @@ function farmerThink(h){
  if(canShore){
   const nearDrop=(list)=>{let b=null,bd=1e9;for(const d of list){const dd=dist(h.x,h.y,d);if(dd<bd){bd=dd;b=d}}return b};
   const shoreDrops=ITEM_DROPS.filter(d=>!d.claim&&!d.auto&&CROPS[d.crop]?.shore&&chestFor(d.crop));
-  if(cc){
-   const ch=chestFor(cc.crop);
-   if(!ch){S.missingChest=cc.crop;return null}
-   const matchDrops=shoreDrops.filter(d=>d.crop===cc.crop);
-   if(cc.n<hCap(h)&&matchDrops.length){const dr=nearDrop(matchDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
-   const more=P.filter(p=>p.shore&&p.crop===cc.crop&&p.p>=1);
-   if(cc.n<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.7}}
-   return {t:'deliver',chest:ch,pt:chestStand(ch),d:.5};
+  const tot=ccTotal(cc),cf=ccFirst(cc);
+  if(tot>0){
+   if(tot<hCap(h)&&shoreDrops.length){const dr=nearDrop(shoreDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
+   const more=P.filter(p=>p.shore&&p.crop&&chestFor(p.crop)&&p.p>=1);
+   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.7}}
+   const ch=chestFor(cf.crop);
+   if(!ch){S.missingChest=cf.crop;return null}
+   return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.5};
   }
   if(shoreDrops.length){const dr=nearDrop(shoreDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
   const shoreReady=P.filter(p=>p.shore&&p.crop&&p.p>=1);
@@ -91,14 +108,14 @@ function farmerThink(h){
  if(canHarvest){
   const nearDrop=(list)=>{let b=null,bd=1e9;for(const d of list){const dd=dist(h.x,h.y,d);if(dd<bd){bd=dd;b=d}}return b};
   const freeDrops=ITEM_DROPS.filter(d=>!d.claim&&!d.auto&&!CROPS[d.crop]?.isTree&&!CROPS[d.crop]?.shore&&chestFor(d.crop));
-  if(cc){
-   const ch=chestFor(cc.crop);
-   if(!ch){S.missingChest=cc.crop;return null}
-   const matchDrops=freeDrops.filter(d=>d.crop===cc.crop);
-   if(cc.n<hCap(h)&&matchDrops.length){const dr=nearDrop(matchDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
-   const more=P.filter(p=>p.till&&!p.shore&&p.crop===cc.crop&&p.p>=1);
-   if(cc.n<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.7}}
-   return {t:'deliver',chest:ch,pt:chestStand(ch),d:.5};
+  const tot=ccTotal(cc),cf=ccFirst(cc);
+  if(tot>0){
+   if(tot<hCap(h)&&freeDrops.length){const dr=nearDrop(freeDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
+   const more=P.filter(p=>p.till&&!p.shore&&p.crop&&chestFor(p.crop)&&p.p>=1);
+   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.7}}
+   const ch=chestFor(cf.crop);
+   if(!ch){S.missingChest=cf.crop;return null}
+   return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.5};
   }else{
    if(freeDrops.length){const dr=nearDrop(freeDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const allReady=P.filter(p=>p.till&&!p.shore&&p.crop&&p.p>=1);
@@ -125,16 +142,10 @@ function farmerThink(h){
   }
  }
  if(job==='hauler'){
-  if(cc){
-   const c=nearestOpenCart(h);
-   if(c)return {t:'to_cart_drop',cart:c,pt:cartStandOf(c),d:.35};
-   return null;
-  }
-  const c=nearestOpenCart(h);
-  if(c){
+  const c=nearestOpenCart(h),tot=ccTotal(cc);
+  if(c&&tot<hCap(h)&&tot<c.cap-cartLoadCount(c)){
    const autos=S.chests.filter(ch=>ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
    if(autos.length){
-    // Rotate across all auto-sell chests (preferring a different crop than last haul, then fullest chest, then nearest)
     let b=null,bestScore=-1e9;
     for(const ch of autos){
      const diff=(h._lastHaulCrop&&ch.crop!==h._lastHaulCrop)?1:0;
@@ -146,6 +157,7 @@ function farmerThink(h){
     return {t:'to_cart_pick',chest:b,crop:b.crop,cart:c,pt:chestStand(b),d:.35};
    }
   }
+  if(tot>0&&c)return {t:'to_cart_drop',cart:c,pt:cartStandOf(c),d:.35};
   return null;
  }
  return null;
@@ -156,7 +168,7 @@ function checkSafetyNet(){
  if(Object.values(S.b).some(n=>n>0))return false;
  if(ITEM_DROPS.length)return false;
  if(plots.some(p=>isOn(p)&&p.crop))return false;
- if(S.helpers.some(h=>(h.cc&&h.cc.n>0)||(h.cs&&h.cs.n>0)))return false;
+ if(S.helpers.some(h=>ccTotal(h.cc)>0||(h.cs&&h.cs.n>0)))return false;
  S.seeds.wheat=(S.seeds.wheat||0)+2;
  pop(STORE.x,STORE.y+40,'Gift: +2 Wheat seeds!','#7dd38a');
  saveGame();
@@ -208,18 +220,22 @@ function finishTask(h,tk){
   if(idx>=0){
    const c=tk.drop.crop;
    ITEM_DROPS.splice(idx,1);
-   if(h.cc&&h.cc.crop===c)h.cc.n++;else h.cc={crop:c,n:1};
+   ccAdd(h,c,1);
    burst(tk.drop.x,tk.drop.y-8,'#ffe27a',4,32,26);
    if(typeof SND!=='undefined')SND.plant();
   }
  }
- else if(tk.t==='deliver'&&h.cc){
-  const ch=tk.chest||chestFor(h.cc.crop);
-  if(!ch){S.missingChest=h.cc.crop;return}
-  S.b[h.cc.crop]+=h.cc.n;S.h[h.cc.crop]+=h.cc.n;
-  const cx=ch.x*T+32,cy=ch.y*T+50;
-  pop(cx,cy-30,'+'+h.cc.n+' '+CROPS[h.cc.crop].n,'#7dd38a');
-  h.cc=null;ch._b=.4;burst(cx,cy-22,'#ffe27a',10,75,65);
+ else if(tk.t==='deliver'&&ccTotal(h.cc)>0){
+  const cf=tk.crop||ccFirst(h.cc)?.crop;
+  const ch=tk.chest||chestFor(cf);
+  if(!ch||!ch.crop){S.missingChest=cf;return}
+  const amt=ccPopCrop(h,ch.crop);
+  if(amt>0){
+   S.b[ch.crop]+=amt;S.h[ch.crop]+=amt;
+   const cx=ch.x*T+32,cy=ch.y*T+50;
+   pop(cx,cy-30,'+'+amt+' '+CROPS[ch.crop].n,'#7dd38a');
+   ch._b=.4;burst(cx,cy-22,'#ffe27a',10,75,65);
+  }
  }
  else if(tk.t==='fetch'){
   const c=tk.crop&&chestFor(tk.crop)?tk.crop:pickSeed(true,h.job==='shore');
@@ -234,27 +250,31 @@ function finishTask(h,tk){
  }
  else if(tk.t==='to_cart_pick'&&tk.chest&&tk.crop){
   const c=tk.cart||CART;
-  const avail=S.b[tk.crop]||0,room=Math.max(0,c.cap-cartLoadCount(c));
-  const take=Math.min(hCap(h),avail,room);
+  const avail=S.b[tk.crop]||0,hRoom=Math.max(0,hCap(h)-ccTotal(h.cc)),cRoom=Math.max(0,c.cap-cartLoadCount(c)-ccTotal(h.cc));
+  const take=Math.min(hRoom,avail,cRoom);
   if(take>0){
    S.b[tk.crop]-=take;
-   h.cc={crop:tk.crop,n:take};
+   ccAdd(h,tk.crop,take);
    h._lastHaulCrop=tk.crop;
    tk.chest._b=.3;
    if(typeof SND!=='undefined')SND.plant();
   }
  }
- else if(tk.t==='to_cart_drop'&&h.cc){
+ else if(tk.t==='to_cart_drop'&&ccTotal(h.cc)>0){
   const c=tk.cart||CART;
-  const room=Math.max(0,c.cap-cartLoadCount(c));
-  const load=Math.min(h.cc.n,room);
-  if(load>0){
-   addToCart(c,h.cc.crop,load);
-   pop(c.x,trackYOf(c)*T-24,'+'+load+' '+CROPS[h.cc.crop].n,'#ffe27a');
+  let room=Math.max(0,c.cap-cartLoadCount(c)),loaded=0;
+  const keep=[];
+  for(const e of ccNorm(h.cc)){
+   if(room<=0){keep.push(e);continue;}
+   const take=Math.min(e.n,room);
+   if(take>0){addToCart(c,e.crop,take);room-=take;loaded+=take;}
+   if(e.n-take>0)keep.push({crop:e.crop,n:e.n-take});
+  }
+  h.cc=keep.length?keep:null;
+  if(loaded>0){
+   pop(c.x,trackYOf(c)*T-24,'+'+loaded+' loaded','#ffe27a');
    burst(c.x,trackYOf(c)*T-8,'#ffe27a',6,45,35);
    if(typeof SND!=='undefined')SND.build();
-   h.cc.n-=load;
-   if(h.cc.n<=0)h.cc=null;
   }
  }
 }
@@ -289,7 +309,7 @@ function idleLabel(h){
   if(!S.chests.some(ch=>ch.crop&&ch.autosell))return 'Set chest Auto-sell';
   return 'Waiting for crops';
  }
- if((h.job==='harvester'||h.job==='orchard'||h.job==='shore')&&h.cc&&!chestFor(h.cc.crop))return 'Need '+CROPS[h.cc.crop].n+' chest!';
+ if((h.job==='harvester'||h.job==='orchard'||h.job==='shore')&&ccFirst(h.cc)&&!chestFor(ccFirst(h.cc).crop))return 'Need '+CROPS[ccFirst(h.cc).crop].n+' chest!';
  const emptyN=h.job==='planter'&&plots.some(p=>isOn(p)&&p.till&&!p.crop);
  if(emptyN&&!h.cs){
   const sWith=pickSeed(true),sAny=pickSeed(false);

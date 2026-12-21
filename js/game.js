@@ -41,7 +41,9 @@ function fmtNum(n){
 const CX=16,TOP_Y=6;
 const AREA_SIZES=[[8,7],[10,9],[12,11],[16,11],[20,11],[24,11],[28,11]];
 const LAND_COST=[350,1200,3500,9500,24000,55000];
-const MAX_CARTS=5,CART_COSTS=[0,4000,12000,32000,75000],CART_BONUS=1.25,CART_FULL_BONUS=1.15;
+const MAX_CARTS=10,CART_COSTS=[0,4000,12000,32000,75000,165000,350000,720000,1450000,2900000],CART_BONUS=1.25,CART_FULL_BONUS=1.15;
+const cartCapEach=()=>25+((S.cartCapLv||0)*15);
+const cartCapCost=()=>Math.round(5000*Math.pow(1.95,S.cartCapLv||0));
 const rectOf=i=>{const [w,h]=AREA_SIZES[Math.min(i,AREA_SIZES.length-1)],x0=CX-Math.floor(w/2);return [x0,TOP_Y,x0+w-1,TOP_Y+h-1]};
 const inR=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
 const unlocked=(x,y)=>inR(x,y,rectOf(S.land));
@@ -60,7 +62,7 @@ const GOALS=[
 ];
 const HELP={planter:{n:'Planter',base:65,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:95,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:140,img:'harvester',col:'#e8c56b'},orchard:{n:'Tree Mossling',base:220,img:'orchard',col:'#d47a96'},shore:{n:'Shore Mossling',base:320,img:'shore',col:'#5ac8b8'},hauler:{n:'Hauler',base:120,img:'hauler',col:'#d98855'}};
 const emptyRoleUp=()=>Object.fromEntries(Object.keys(HELP).map(k=>[k,{spd:0,cap:0}]));
-const S={coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','shore','hauler']),roleUp:emptyRoleUp(),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,track2:false,groups:new Set(['base']),fences:{},paths:{},sand:{},water:{},unlockedTrees:new Set(),benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
+const S={coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','shore','hauler']),roleUp:emptyRoleUp(),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,cartCapLv:0,track2:false,groups:new Set(['base']),fences:{},paths:{},sand:{},water:{},unlockedTrees:new Set(),benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
 const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
@@ -469,10 +471,12 @@ function drawHelper(h){const im=IM[HELP[h.job].img]||IM.planter;if(!im)return;
  if(isWork){g.fillStyle='#fff';g.fillRect(h.x-14,h.y+4,28,4);g.fillStyle='#7fd48a';g.fillRect(h.x-14,h.y+4,28*h.wp,4)}
  const sway=h.state==='move'?Math.sin(h.anim*9)*2.5:(isHeld?Math.sin(NOW*16)*4:0);
  const carryY=dy-82+(h.state==='move'?Math.abs(Math.sin(h.anim*9))*1.5:0);
- if(h.cc&&(IM[h.cc.crop+'_item']||IM[h.cc.crop+'_4'])){
+ const _ccl=typeof ccNorm==='function'?ccNorm(h.cc):(h.cc?[h.cc]:[]);
+ const _ccf=_ccl[0],_cct=_ccl.reduce((s,e)=>s+e.n,0);
+ if(_ccf&&(IM[_ccf.crop+'_item']||IM[_ccf.crop+'_4'])){
   const cx=Math.round(dx+sway);
-  g.drawImage(IM[h.cc.crop+'_item']||IM[h.cc.crop+'_4'],cx-18,carryY-2,36,36);
-  g.font='bold 11px system-ui';g.lineWidth=3;g.strokeStyle='#000b';g.strokeText('x'+h.cc.n,cx+14,carryY+26);g.fillStyle='#fff';g.fillText('x'+h.cc.n,cx+14,carryY+26);
+  g.drawImage(IM[_ccf.crop+'_item']||IM[_ccf.crop+'_4'],cx-18,carryY-2,36,36);
+  g.font='bold 11px system-ui';g.lineWidth=3;g.strokeStyle='#000b';g.strokeText('x'+_cct,cx+14,carryY+26);g.fillStyle='#fff';g.fillText('x'+_cct,cx+14,carryY+26);
  }else if(h.cs){
   const cx=Math.round(dx+sway),sim=IM[h.cs.crop+'_seed']||IM[h.cs.crop+'_1'];
   if(sim)g.drawImage(sim,cx-15,carryY+1,30,30);
@@ -668,9 +672,10 @@ const CARTS=Array.from({length:MAX_CARTS},(_,i)=>({idx:i,x:0,state:'idle',items:
 CARTS.forEach(c=>c.x=cartParkX(c));
 const CART=CARTS[0];
 const activeCarts=()=>CARTS.slice(0,cartCount());
+const syncCartCaps=()=>{const cp=cartCapEach();CARTS.forEach(c=>c.cap=cp)};
 const cartLoadCount=(c=CART)=>c.items.reduce((s,it)=>s+it.n,0);
 const trainLoadCount=()=>activeCarts().reduce((s,c)=>s+cartLoadCount(c),0);
-const trainCap=()=>activeCarts().reduce((s,c)=>s+c.cap,0);
+const trainCap=()=>{syncCartCaps();return activeCarts().reduce((s,c)=>s+c.cap,0)};
 const cartValue=(c=CART)=>{const base=c.items.reduce((s,it)=>s+it.n*(CROPS[it.crop]?.sell||0),0);return Math.round(base*CART_BONUS*(c.full?CART_FULL_BONUS:1))};
 const trainValue=(full)=>{const base=activeCarts().reduce((s,c)=>s+c.items.reduce((t,it)=>t+it.n*(CROPS[it.crop]?.sell||0),0),0);return Math.round(base*CART_BONUS*(full?CART_FULL_BONUS:1))};
 function addToCart(c,crop,n){
@@ -695,6 +700,7 @@ function cartAt(pt){
  return null;
 }
 function stepCarts(dt){
+ syncCartCaps();
  const lead=CART,ac=activeCarts(),tail=ac[ac.length-1];
  ac.forEach(c=>{if(c._b>0)c._b=Math.max(0,c._b-dt)});
  const park=cartParkX(lead),off=cartOffX(),cy=trackYOf(lead)*T+T/2;
@@ -705,7 +711,7 @@ function stepCarts(dt){
   if(n>=trainCap()){sendCart();return}
   if(n>0){
    const moreAuto=S.chests.some(ch=>ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
-   const carryAuto=S.helpers.some(h=>h.job==='hauler'&&h.on&&h.cc);
+   const carryAuto=S.helpers.some(h=>h.job==='hauler'&&h.on&&ccTotal(h.cc)>0);
    if(!moreAuto&&!carryAuto){
     lead.waitT+=dt;
     if(lead.waitT>=5.5)sendCart();
@@ -995,7 +1001,7 @@ function update(dt){
  const grow=plots.filter(isOn).some(p=>p.crop),bask=Object.values(S.b).reduce((a,b)=>a+b,0);
  const minSeed=Math.min(...[...S.crops].filter(c=>!CROPS[c].isTree).map(c=>CROPS[c].seed));
  const seedN=Object.values(S.seeds).reduce((a,b)=>a+b,0);
- if(S.coins<minSeed&&seedN===0&&!grow&&bask===0&&!S.helpers.some(h=>h.cs||h.cc)){S.hideBirdT+=dt;if(S.hideBirdT>3&&!S.bird){S.bird={x:-30,y:90,give:true}}}else S.hideBirdT=0;
+ if(S.coins<minSeed&&seedN===0&&!grow&&bask===0&&!S.helpers.some(h=>h.cs||ccTotal(h.cc)>0)){S.hideBirdT+=dt;if(S.hideBirdT>3&&!S.bird){S.bird={x:-30,y:90,give:true}}}else S.hideBirdT=0;
  if(S.bird){S.bird.x+=220*dt;if(S.bird.give&&S.bird.x>300){S.bird.give=false;S.seeds.wheat+=3;pop(CAM.x+300/CAM.z,CAM.y+100/CAM.z,'Free seeds x3!','#f3c969')}if(S.bird.x>cv.width+40)S.bird=null}
  const gl=GOALS[S.goal];if(gl&&gl.chk(S)){gl.fx(S);S.goal++;ui(true)}
  stepCarts(dt);

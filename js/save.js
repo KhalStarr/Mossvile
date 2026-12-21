@@ -29,7 +29,8 @@ function saveGame() {
         sel: S.sel,
         hired: S.hired,
         land: S.land,
-        carts: Math.max(1, Math.min(5, S.carts || 1)),
+        carts: Math.max(1, Math.min(MAX_CARTS, S.carts || 1)),
+        cartCapLv: Math.max(0, S.cartCapLv || 0),
         track2: (S.carts || 1) >= 2,
         layout: 2,
         autobuy: S.autobuy,
@@ -83,7 +84,8 @@ function loadGame() {
     S.sel = validCrop(data.sel) ? data.sel : 'wheat';
     S.hired = data.hired ?? 0;
     S.land = Math.min(data.land ?? 0, AREA_SIZES.length - 1);
-    S.carts = Math.max(1, Math.min(5, typeof data.carts === 'number' ? data.carts : (data.track2 ? 2 : 1)));
+    S.carts = Math.max(1, Math.min(MAX_CARTS, typeof data.carts === 'number' ? data.carts : (data.track2 ? 2 : 1)));
+    S.cartCapLv = Math.max(0, Number(data.cartCapLv) || 0);
     S.track2 = S.carts >= 2;
     S.autobuy = data.autobuy ?? false;
     S.autosell = data.autosell ?? false;
@@ -114,7 +116,7 @@ function loadGame() {
             ...h,
             x: usePos ? h.x : hx[0] * T + T / 2,
             y: usePos ? h.y : hx[1] * T + T / 2,
-            cc: h.cc && validCrop(h.cc.crop) ? h.cc : null,
+            cc: (() => { const arr = Array.isArray(h.cc) ? h.cc.filter(e => e && validCrop(e.crop) && e.n > 0) : (h.cc && validCrop(h.cc.crop) && h.cc.n > 0 ? [h.cc] : []); return arr.length ? arr : null; })(),
             cs: h.cs && validCrop(h.cs.crop) ? h.cs : null,
             job: h.job === 'farmer' ? 'planter' : h.job,
             spd: h.spd ?? 0, cap: h.cap ?? 0,
@@ -189,6 +191,7 @@ function resetGameState() {
     S.autosell = false;
     S.land = 0;
     S.carts = 1;
+    S.cartCapLv = 0;
     S.track2 = false;
     S.groups = new Set(['base']);
     S.fences = {};
