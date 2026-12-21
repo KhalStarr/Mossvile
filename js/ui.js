@@ -55,7 +55,7 @@ function seedToggle(v){
 function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate();
  const nb=Object.values(S.b).reduce((a,b)=>a+b,0),sellVal=Object.entries(S.b).reduce((t,[c,n])=>t+n*CROPS[c].sell,0);
  const coinTxt=S.dev?'∞':fmtNum(S.coins);const ce=$('coins');if(ce&&ce.textContent!==coinTxt){ce.textContent=coinTxt;if(!S.dev){const pill=ce.closest('.pill');if(pill){pill.classList.remove('bump');void pill.offsetWidth;pill.classList.add('bump')}}}
- const sb=$('sell');if(sb){sb.disabled=nb===0;sb.textContent=sellVal>0?'Sell · '+fmtNum(sellVal)+'c':'Sell'}
+ const sb=$('sell'),sv=$('sell-val');if(sb){sb.disabled=nb===0;if(sv){sv.style.display=sellVal>0?'':'none';sv.textContent=sellVal>0?fmtNum(sellVal)+'c':''}}
  $('bask').textContent=Object.entries(S.b).filter(e=>e[1]).map(e=>CROPS[e[0]].n+' '+e[1]).join(', ')||'Empty';
  S.helpers.forEach((h,i)=>{const el=document.getElementById('ha'+i);if(el){const v=!h.on?'Resting':(h.label||'Looking for work');if(el.textContent!==v)el.textContent=v}});
  const stock=ownedSeeds();
@@ -63,7 +63,7 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  const hd=$('hdot');if(hd)hd.style.display='none';
  const key=[S.sel,[...S.crops].join(),[...S.jobs].join(),S.hired,S.coins,S.land,cartCount(),S.cartCapLv||0,plots.length,S.chests.length,Object.values(S.seeds).join(),Object.values(S.roleUp||{}).map(r=>`${r.spd}.${r.cap}`).join(','),S.helpers.map(h=>`${h.on?1:0}`).join('')].join('|');
  if(key===sig&&!force)return;sig=key;
- const cb=$('chest-btn');if(cb)cb.textContent='Chest · '+fmtNum(chestCost())+'c';
+ const cc=$('chest-cost');if(cc)cc.textContent=fmtNum(chestCost())+'c';
  const si=$('seedico');if(si)si.src=ASSETS[S.sel+'_seed.png']||'';
  $('crops').innerHTML=stock.length
    ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${fmtNum(CROPS[c].sell)}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
@@ -802,3 +802,28 @@ function _dnInit(){
  if($('dn-pad'))$('dn-pad').oninput=e=>{_dn.pad=e.target.value;_dnSave(false);};
 }
 _dnInit();
+
+/* ---------- v146: RimWorld-style Architect bar categories & description ---------- */
+let _rwCat='all';
+function _rwSyncCats(){
+ document.querySelectorAll('.rw-tab').forEach(b=>b.classList.toggle('on',b.dataset.bcat===_rwCat));
+ document.querySelectorAll('#build-pop .rw-tile[data-cat]').forEach(t=>{
+  const cat=t.dataset.cat;
+  const hide=_rwCat!=='all'&&cat!=='all'&&cat!==_rwCat;
+  t.classList.toggle('cat-hide',hide);
+ });
+ document.querySelectorAll('#build-pop .rw-sep[data-sep]').forEach(s=>s.classList.toggle('cat-hide',_rwCat!=='all'));
+}
+document.querySelectorAll('.rw-tab').forEach(b=>b.onclick=()=>{_rwCat=b.dataset.bcat;_rwSyncCats();});
+(function(){
+ const desc=$('rw-desc');
+ if(!desc)return;
+ const def='Pick a tool to shape your farm';
+ document.querySelectorAll('#build-pop .rw-tile').forEach(t=>{
+  t.addEventListener('pointerenter',()=>{if(t.title)desc.textContent=t.title;});
+  t.addEventListener('pointerleave',()=>{
+   const act=document.querySelector('#build-pop .rw-tile.on');
+   desc.textContent=(act&&act.title)?act.title:def;
+  });
+ });
+})();
