@@ -265,7 +265,6 @@ function applyMapState(data, mapId, migrated = false) {
             (data.plots || []).forEach(saved => {
                 const isSh = !!saved.shore;
                 if (!saved.till && !isSh) return;
-                if (saved.x === STORE.tx && saved.y === STORE.ty) return;
                 if (saved.x < 0 || saved.x >= W || saved.y < 0 || saved.y >= H) return;
                 const pl = {
                     x: saved.x, y: saved.y, g: isSh ? 'shore' : 'free', till: !!saved.till, shore: isSh,
