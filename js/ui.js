@@ -12,6 +12,7 @@ function buildToggle(v){
 }
 function setTool(t){
   if(!SHOW_SHORE&&(t==='sand'||t==='water'))t='play';
+  if(S.map==='orchard'&&t==='soil')t='play';
   toolMode=toolMode===t?'play':t;
   document.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===toolMode));
   const bb=$('btn-build'),bp=$('build-pop');
@@ -66,12 +67,14 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
    ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${fmtNum(CROPS[c].sell)}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
- $('hire').innerHTML=S.jobs.size?[...S.jobs].filter(j=>SHOW_SHORE||j!=='shore').map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
+ const mapJobs=S.map==='orchard'?['orchard','hauler']:['planter','waterer','harvester','hauler'];
+ $('hire').innerHTML=mapJobs.filter(j=>S.jobs.has(j)&&(SHOW_SHORE||j!=='shore')).map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
   return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${fmtNum(c)}c</button></div>`}).join(''):'';
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Role Upgrades';
+ mapBarUpdate();
  const visHelpers=S.helpers.filter(visHelper),activeN=visHelpers.filter(h=>h.on).length,hsum=$('hsummary');
  if(hsum)hsum.textContent=visHelpers.length?`${activeN}/${visHelpers.length} working`:'None yet';
- const roleOrder=['planter','waterer','harvester','orchard','shore','hauler'].filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
+ const roleOrder=(S.map==='orchard'?['orchard','hauler']:['planter','waterer','harvester','orchard','shore','hauler']).filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
  $('hl').innerHTML=roleOrder.length?roleOrder.map(j=>{
   const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
   const onN=list.filter(e=>e.h.on).length;
@@ -122,14 +125,29 @@ const _ob=$('optbuy');if(_ob)_ob.onchange=e=>S.autobuy=e.target.checked;
 const ALLC=Object.keys(CROPS);
 const SEEDC=ALLC.filter(c=>!CROPS[c].isTree&&!CROPS[c].shore);
 let invSig='',shopSig='',chestSig='',activeChest=null,shopTab='seeds';
+function mapBarUpdate(){
+ const isO=S.map==='orchard',oUn=typeof isOrchardUnlocked==='function'&&isOrchardUnlocked();
+ document.querySelectorAll('#map-bar .map-pill[data-map]').forEach(b=>{
+  const m=b.dataset.map;
+  b.classList.toggle('on',m===S.map);
+  if(m==='orchard'){b.textContent=oUn?'Orchard':'Orchard 🔒';b.classList.toggle('locked',!oUn);b.title=oUn?'Switch to the Orchard map':'Unlock all soil crops on Crop Farm to open the Orchard';}
+ });
+ const soilBtn=document.querySelector('.tool-btn[data-tool="soil"]');
+ if(soilBtn)soilBtn.style.display=isO?'none':'';
+ const shopBtn=$('btn-shop');if(shopBtn)shopBtn.textContent=isO?'Trees':'Seeds';
+}
 function syncShopTabs(){
- const tUn=treesUnlocked(),sUn=shoreUnlocked();
+ const isO=S.map==='orchard',tUn=treesUnlocked(),sUn=shoreUnlocked();
+ if(isO&&shopTab==='seeds')shopTab='trees';
+ if(!isO&&shopTab==='trees')shopTab='seeds';
  document.querySelectorAll('.shop-tab').forEach(b=>{
-  const on=b.dataset.stab===shopTab;
+  const st=b.dataset.stab;
+  if(st==='seeds')b.style.display=isO?'none':'';
+  if(st==='trees'){b.style.display=isO?'':'none';b.textContent=tUn?'Trees':'Trees 🔒';}
+  if(st==='shore'){b.style.display=SHOW_SHORE&&!isO?'':'none';b.textContent=sUn?'Shore':'Shore 🔒';}
+  const on=st===shopTab;
   b.classList.toggle('on',on);
   b.setAttribute('aria-selected',on?'true':'false');
-  if(b.dataset.stab==='trees')b.textContent=tUn?'Trees':'Trees 🔒';
-  if(b.dataset.stab==='shore'){b.style.display=SHOW_SHORE?'':'none';b.textContent=sUn?'Shore':'Shore 🔒';}
  });
 }
 function sellHelper(i){
@@ -192,7 +210,7 @@ function renderChestModal(){
  const ch=activeChest;
  if(!S.chests.includes(ch)){closeModals();activeChest=null;return}
  const cur=ch.crop,k=cur?CROPS[cur]:null,cnt=cur?(S.b[cur]||0):0,ref=Math.round((ch.paid||0)*.75),pv=chestSellPreview(ch),total=ref+pv.val;
- const unlockedList=[...S.crops,...(treesUnlocked()?TREE_TYPES:[])].filter(c=>SHOW_SHORE||!CROPS[c]?.shore);
+ const unlockedList=(S.map==='orchard'?TREE_TYPES.filter(treeUnlocked):[...S.crops,...(cur&&CROPS[cur]?.isTree?[cur]:[])]).filter(c=>SHOW_SHORE||!CROPS[c]?.shore);
  const cg=[S.chests.indexOf(ch),cur||'',cnt,ch.autosell?1:0,ch.autobuy?1:0,S.chests.length,pv.val,unlockedList.join()].join('|');
  if(cg===chestSig)return;chestSig=cg;
  $('chest-title').textContent=k?k.n+' Chest':'Unassigned Chest';
@@ -226,7 +244,8 @@ function invUpdate(){shopUpdate();renderChestModal();if(!$('inv').classList.cont
 
 function closeModals(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'))}
 function openModal(id){const was=$(id).classList.contains('open');closeModals();seedToggle(false);buildToggle(false);if(!was)$(id).classList.add('open');if(id==='inv'){invSig='';invUpdate()}else if(id==='m-shop'){shopSig='';shopUpdate()}else if(id==='m-chest'){chestSig='';renderChestModal()}else ui(true)}
-$('btn-shop').onclick=()=>{shopSig='';openModal('m-shop');shopUpdate()};
+$('btn-shop').onclick=()=>{shopTab=S.map==='orchard'?'trees':'seeds';shopSig='';openModal('m-shop');shopUpdate()};
+document.querySelectorAll('#map-bar .map-pill[data-map]').forEach(b=>b.onclick=()=>{if(typeof switchMap==='function')switchMap(b.dataset.map)});
 $('btn-helpers').onclick=()=>openModal('m-helpers');
 $('btn-land').onclick=()=>openModal('m-land');
 if($('btn-settings'))$('btn-settings').onclick=()=>{syncSndBtn();syncDevBtn();openModal('m-settings')};
@@ -330,7 +349,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v109';
+const APP_VER = 'mossvile-v110';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

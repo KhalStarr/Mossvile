@@ -1027,3 +1027,23 @@ body.ui-hidden #footer{
 .set-card .switch-row small{font-size:11px}
 .set-menu-btn{width:100%;padding:8px 12px;font-size:12px;border-radius:8px;font-weight:500}
 .set-note{font-size:11px;color:var(--dim);margin:0}
+
+
+/* Map switcher bar (Crop Farm / Orchard / Flower Meadow soon) */
+#map-bar{
+  position:absolute;top:12px;left:12px;z-index:22;
+  display:flex;align-items:center;gap:6px;padding:4px;
+  background:rgba(16,22,18,.78);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.12);border-radius:999px;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);
+}
+.map-pill{
+  border:1px solid transparent;border-radius:999px;
+  padding:5px 11px;font-size:12px;font-weight:600;line-height:1;
+  color:rgba(235,244,232,.78);background:transparent;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.map-pill:hover:not(:disabled){color:#fff;background:rgba(255,255,255,.08)}
+.map-pill.on{color:#142214;background:#7dd38a;border-color:#7dd38a}
+.map-pill.locked{opacity:.72}
+.map-pill.soon{opacity:.5;cursor:default;font-size:11px;font-weight:500}

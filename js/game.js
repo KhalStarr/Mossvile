@@ -66,7 +66,7 @@ const GOALS=[
 ];
 const HELP={planter:{n:'Planter',base:65,img:'planter',col:'#7dd38a'},waterer:{n:'Waterer',base:95,img:'waterer',col:'#63b3ed'},harvester:{n:'Harvester',base:140,img:'harvester',col:'#e8c56b'},orchard:{n:'Tree Mossling',base:220,img:'orchard',col:'#d47a96'},shore:{n:'Shore Mossling',base:320,img:'shore',col:'#5ac8b8'},hauler:{n:'Hauler',base:120,img:'hauler',col:'#d98855'}};
 const emptyRoleUp=()=>Object.fromEntries(Object.keys(HELP).map(k=>[k,{spd:0,cap:0}]));
-const S={coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','shore','hauler']),roleUp:emptyRoleUp(),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,cartCapLv:0,track2:false,groups:new Set(['base']),fences:{},paths:{},sand:{},water:{},unlockedTrees:new Set(),benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
+const S={map:'crop',coins:20,b:emptyCrops(),h:emptyCrops(),crops:new Set(['wheat']),jobs:new Set(['planter','waterer','harvester','orchard','shore','hauler']),roleUp:emptyRoleUp(),plots:9,goal:0,sel:'wheat',helpers:[],hired:0,seeds:{...emptyCrops(),wheat:6},autobuy:false,autosell:false,land:0,carts:1,cartCapLv:0,track2:false,groups:new Set(['base']),fences:{},paths:{},sand:{},water:{},unlockedTrees:new Set(),benches:[],trees:[],chests:[{x:16,y:6,crop:'wheat',autosell:false,autobuy:false,paid:0}],speed:1,hideBirdT:0,missingChest:null,dev:false,devCoins:null,tutDone:false,tutStep:0};
 const plots=[];
 const PM=new Map();
 const ITEM_DROPS=[];
@@ -165,7 +165,7 @@ let toolMode='play',hoverTile=null,benchDir='S',treeType='apple';
 const TREE_TYPES=['apple','orange','lemon','peach','cherry'];
 const SHORE_TYPES=['sugarcane','mint','cranberry','ginger','rhubarb'];
 const FINAL_CROP='pumpkin';
-const treesUnlocked=()=>S.crops.has(FINAL_CROP)||S.trees.length>0;
+const treesUnlocked=()=>S.map==='orchard'||S.crops.has(FINAL_CROP)||S.trees.length>0;
 const treeUnlocked=c=>{const i=TREE_TYPES.indexOf(c);if(i<0||!treesUnlocked())return false;if(i===0)return true;const prev=TREE_TYPES[i-1];return (S.unlockedTrees&&S.unlockedTrees.has(prev))||S.trees.some(tr=>tr.type===prev);};
 const allTreesUnlocked=()=>TREE_TYPES.every(c=>(S.unlockedTrees&&S.unlockedTrees.has(c))||S.trees.some(tr=>tr.type===c));
 const shoreUnlocked=()=>allTreesUnlocked()||SHORE_TYPES.some(c=>S.crops.has(c));
@@ -1076,7 +1076,7 @@ function update(dt){
  const grow=plots.filter(isOn).some(p=>p.crop),bask=Object.values(S.b).reduce((a,b)=>a+b,0);
  const minSeed=Math.min(...[...S.crops].filter(c=>!CROPS[c].isTree).map(c=>CROPS[c].seed));
  const seedN=Object.values(S.seeds).reduce((a,b)=>a+b,0);
- if(S.coins<minSeed&&seedN===0&&!grow&&bask===0&&!S.helpers.some(h=>h.cs||ccTotal(h.cc)>0)){S.hideBirdT+=dt;if(S.hideBirdT>3&&!S.bird){S.bird={x:-30,y:90,give:true}}}else S.hideBirdT=0;
+ if(S.map!=='orchard'&&S.coins<minSeed&&seedN===0&&!grow&&bask===0&&!S.helpers.some(h=>h.cs||ccTotal(h.cc)>0)){S.hideBirdT+=dt;if(S.hideBirdT>3&&!S.bird){S.bird={x:-30,y:90,give:true}}}else S.hideBirdT=0;
  if(S.bird){S.bird.x+=220*dt;if(S.bird.give&&S.bird.x>300){S.bird.give=false;S.seeds.wheat+=3;pop(CAM.x+300/CAM.z,CAM.y+100/CAM.z,'Free seeds x3!','#f3c969')}if(S.bird.x>cv.width+40)S.bird=null}
  const gl=GOALS[S.goal];if(gl&&gl.chk(S)){gl.fx(S);S.goal++;ui(true)}
  stepCarts(dt);

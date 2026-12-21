@@ -1,30 +1,53 @@
 const SAVE_KEY = 'hollowbloom_save2';
 const OLD_KEY = 'hollowbloom_save'; // pre-map-expansion saves (migrated on load)
 
+let MAP_STORE = { crop: null, orchard: null };
+let ACTIVE_MAP = 'crop';
+let ORCHARD_UNLOCKED = false;
+
 function hasSave() {
     return localStorage.getItem(SAVE_KEY) !== null || localStorage.getItem(OLD_KEY) !== null;
 }
 
-function saveGame() {
-    const data = {
+function allSoilCropsOwned(cropSet) {
+    const soilKeys = Object.keys(CROPS).filter(k => !CROPS[k].isTree && !CROPS[k].shore);
+    if (!cropSet) return false;
+    return soilKeys.every(k => cropSet instanceof Set ? cropSet.has(k) : cropSet.includes(k));
+}
+
+function isOrchardUnlocked() {
+    if (ORCHARD_UNLOCKED) return true;
+    if (ACTIVE_MAP === 'crop' && allSoilCropsOwned(S.crops)) {
+        ORCHARD_UNLOCKED = true;
+        return true;
+    }
+    if (MAP_STORE.crop && allSoilCropsOwned(MAP_STORE.crop.crops || [])) {
+        ORCHARD_UNLOCKED = true;
+        return true;
+    }
+    return false;
+}
+
+function captureMapState() {
+    return {
         coins: S.dev && S.devCoins !== null ? S.devCoins : S.coins,
         dev: !!S.dev,
         devCoins: S.dev && S.devCoins !== null ? S.devCoins : null,
-        b: S.b,
-        h: S.h,
-        seeds: S.seeds,
+        b: { ...S.b },
+        h: { ...S.h },
+        seeds: { ...S.seeds },
         crops: [...S.crops],     // Set -> Array
         jobs: [...S.jobs],       // Set -> Array
-        roleUp: S.roleUp || emptyRoleUp(),
+        roleUp: JSON.parse(JSON.stringify(S.roleUp || emptyRoleUp())),
         groups: [...S.groups],   // Set -> Array
-        fences: S.fences,        // { 'x,y': 1 }
-        paths: S.paths,          // { 'x,y': 'dirt' | 'cobble' }
-        sand: S.sand || {},
-        water: S.water || {},
+        fences: { ...(S.fences || {}) },
+        paths: { ...(S.paths || {}) },
+        sand: { ...(S.sand || {}) },
+        water: { ...(S.water || {}) },
         unlockedTrees: [...(S.unlockedTrees || [])],
         benches: (S.benches || []).map(b => ({ x: b.x, y: b.y, dir: b.dir || 'S' })),
         trees: (S.trees || []).map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: tr.p ?? 0 })),
-        chests: S.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop || null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0 })),
+        chests: (S.chests || []).map(c => ({ x: c.x, y: c.y, crop: c.crop || null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0 })),
         goal: S.goal,
         sel: S.sel,
         hired: S.hired,
@@ -37,38 +60,79 @@ function saveGame() {
         autosell: S.autosell,
         tutDone: !!S.tutDone,
         tutStep: S.tutStep || 0,
-        cartsItems: (typeof CARTS!=='undefined'&&Array.isArray(CARTS))?CARTS.map(c=>c.items.map(it=>({crop:it.crop,n:it.n}))):[],
-        // Save only plain helper data (no circular targets)
-        helpers: S.helpers.map(h => ({
+        cartsItems: (typeof CARTS !== 'undefined' && Array.isArray(CARTS)) ? CARTS.map(c => c.items.map(it => ({ crop: it.crop, n: it.n }))) : [],
+        helpers: (S.helpers || []).map(h => ({
             name: h.name, on: h.on, job: h.job, paid: h.paid ?? 0, spd: h.spd ?? 0, cap: h.cap ?? 0,
             x: h.x, y: h.y, dir: h.dir,
             cc: h.cc || null, cs: h.cs || null
         })),
-        // Save tilled soil plots and active shoreline crop plots
         plots: plots.filter(p => p.till || p.shore).map(p => ({
             x: p.x, y: p.y, till: !!p.till, shore: !!p.shore, crop: p.crop, p: p.p, wet: p.wet
         }))
     };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
 }
 
-function loadGame() {
-    let raw = localStorage.getItem(SAVE_KEY), migrated = false;
-    if (!raw) { raw = localStorage.getItem(OLD_KEY); migrated = !!raw; }
-    if (!raw) return false;
-    const data = JSON.parse(raw);
+function makeStarterOrchard() {
+    return {
+        coins: 120,
+        dev: false,
+        devCoins: null,
+        b: emptyCrops(),
+        h: emptyCrops(),
+        seeds: emptyCrops(),
+        crops: [],
+        jobs: ['orchard', 'hauler'],
+        roleUp: emptyRoleUp(),
+        groups: ['base'],
+        fences: {},
+        paths: {},
+        sand: {},
+        water: {},
+        unlockedTrees: ['apple'],
+        benches: [],
+        trees: [{ x: 16, y: 10, type: 'apple', p: 0.45 }],
+        chests: [{ x: 16, y: 6, crop: 'apple', autosell: false, autobuy: false, paid: 0 }],
+        goal: 0,
+        sel: 'apple',
+        hired: 0,
+        land: 0,
+        carts: 1,
+        cartCapLv: 0,
+        track2: false,
+        layout: 2,
+        autobuy: false,
+        autosell: false,
+        tutDone: true,
+        tutStep: 0,
+        cartsItems: [],
+        helpers: [],
+        plots: []
+    };
+}
+
+function applyMapState(data, mapId, migrated = false) {
+    ACTIVE_MAP = mapId === 'orchard' ? 'orchard' : 'crop';
+    S.map = ACTIVE_MAP;
+    const isOrchard = ACTIVE_MAP === 'orchard';
+    const validCrop = k => Object.prototype.hasOwnProperty.call(CROPS, k);
 
     S.dev = !!data.dev;
-    S.devCoins = S.dev ? (data.devCoins ?? data.coins ?? 10) : null;
-    S.coins = S.dev ? 99999999 : (data.coins ?? 10);
-    const validCrop = k => Object.prototype.hasOwnProperty.call(CROPS, k);
+    S.devCoins = S.dev ? (data.devCoins ?? data.coins ?? (isOrchard ? 120 : 10)) : null;
+    S.coins = S.dev ? 99999999 : (data.coins ?? (isOrchard ? 120 : 10));
     S.b = emptyCrops(); for (const [k, v] of Object.entries(data.b || {})) if (validCrop(k)) S.b[k] = v;
     S.h = emptyCrops(); for (const [k, v] of Object.entries(data.h || {})) if (validCrop(k)) S.h[k] = v;
     S.seeds = emptyCrops(); for (const [k, v] of Object.entries(data.seeds || {})) if (validCrop(k)) S.seeds[k] = v;
-    const savedCrops = (data.crops || []).filter(validCrop);
-    S.crops = new Set(savedCrops.length ? savedCrops : ['wheat']);
-    if (!savedCrops.length && !Object.values(S.seeds).some(v => v > 0)) S.seeds.wheat = 4;
-    S.jobs = new Set(['planter', 'waterer', 'harvester', 'orchard', 'shore', 'hauler', ...(data.jobs || []).filter(j => j !== 'plower')]);
+
+    if (isOrchard) {
+        S.crops = new Set((data.crops || []).filter(validCrop));
+        S.jobs = new Set(['orchard', 'hauler']);
+    } else {
+        const savedCrops = (data.crops || []).filter(validCrop);
+        S.crops = new Set(savedCrops.length ? savedCrops : ['wheat']);
+        if (!savedCrops.length && !Object.values(S.seeds).some(v => v > 0)) S.seeds.wheat = 4;
+        S.jobs = new Set(['planter', 'waterer', 'harvester', 'orchard', 'shore', 'hauler', ...(data.jobs || []).filter(j => j !== 'plower')]);
+    }
+
     S.roleUp = emptyRoleUp();
     if (data.roleUp && typeof data.roleUp === 'object') {
         for (const k of Object.keys(S.roleUp)) {
@@ -80,8 +144,8 @@ function loadGame() {
     }
     S.groups = new Set(data.groups || ['base']);
     S.goal = Math.min(data.goal ?? 0, GOALS.length);
-    if (!savedCrops.length) S.goal = 0;
-    S.sel = validCrop(data.sel) ? data.sel : 'wheat';
+    if (!isOrchard && !S.crops.size) S.goal = 0;
+    S.sel = validCrop(data.sel) ? data.sel : (isOrchard ? 'apple' : 'wheat');
     S.hired = data.hired ?? 0;
     S.land = Math.min(data.land ?? 0, AREA_SIZES.length - 1);
     S.carts = Math.max(1, Math.min(MAX_CARTS, typeof data.carts === 'number' ? data.carts : (data.track2 ? 2 : 1)));
@@ -89,7 +153,7 @@ function loadGame() {
     S.track2 = S.carts >= 2;
     S.autobuy = data.autobuy ?? false;
     S.autosell = data.autosell ?? false;
-    S.tutDone = typeof data.tutDone === 'boolean' ? data.tutDone : (S.land > 0 || (data.helpers || []).length > 1);
+    S.tutDone = typeof data.tutDone === 'boolean' ? data.tutDone : (isOrchard || S.land > 0 || (data.helpers || []).length > 1);
     S.tutStep = Math.max(0, Math.min(5, data.tutStep || 0));
 
     const layoutV2 = data.layout === 2;
@@ -100,15 +164,16 @@ function loadGame() {
     S.trees = layoutV2 && Array.isArray(data.trees)
         ? data.trees.filter(tr => tr && typeof tr.x === 'number' && typeof tr.y === 'number' && CROPS[tr.type] && CROPS[tr.type].isTree).map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: Math.max(0, Math.min(1, tr.p ?? 0)), claim: null, _b: 0 }))
         : [];
-    S.unlockedTrees = new Set([...(Array.isArray(data.unlockedTrees) ? data.unlockedTrees.filter(k => CROPS[k] && CROPS[k].isTree) : []), ...S.trees.map(tr => tr.type)]);
+    const baseUT = isOrchard ? ['apple'] : [];
+    S.unlockedTrees = new Set([...baseUT, ...(Array.isArray(data.unlockedTrees) ? data.unlockedTrees.filter(k => CROPS[k] && CROPS[k].isTree) : []), ...S.trees.map(tr => tr.type)]);
     S.benches = layoutV2 && Array.isArray(data.benches)
         ? data.benches.filter(b => b && typeof b.x === 'number' && typeof b.y === 'number').map(b => ({ x: b.x, y: b.y, dir: ['N','S','E','W'].includes(b.dir) ? b.dir : 'S' }))
         : [];
+    const defaultChestCrop = isOrchard ? 'apple' : 'wheat';
     S.chests = Array.isArray(data.chests) && data.chests.length
         ? data.chests.map(c => ({ x: c.x, y: c.y, crop: c.crop && validCrop(c.crop) ? c.crop : null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0, _b: 0 }))
-        : [{ x: 16, y: 6, crop: 'wheat', autosell: false, autobuy: false, paid: 0, _b: 0 }];
+        : [{ x: 16, y: 6, crop: defaultChestCrop, autosell: false, autobuy: false, paid: 0, _b: 0 }];
 
-    // Restore helpers (if migrating from pre-v2 layout, place them around the new starting field)
     S.helpers = (data.helpers || []).filter(h => h.job !== 'plower').map((h, i) => {
         const hx = [[14, 7], [18, 7], [14, 9], [18, 9]][i % 4];
         const usePos = layoutV2 && !migrated && typeof h.x === 'number' && typeof h.y === 'number';
@@ -124,35 +189,35 @@ function loadGame() {
         };
     });
 
-    // Restore dynamic tilled plots
-    if (layoutV2 && !migrated) {
-        plots.length = 0;
-        PM.clear();
-        (data.plots || []).forEach(saved => {
-            const isSh = !!saved.shore;
-            if (!saved.till && !isSh) return;
-            if (saved.x === STORE.tx && saved.y === STORE.ty) return;
-            if (saved.x < 0 || saved.x >= W || saved.y < 0 || saved.y >= H) return;
-            const pl = {
-                x: saved.x, y: saved.y, g: isSh ? 'shore' : 'free', till: !!saved.till, shore: isSh,
-                crop: validCrop(saved.crop) ? saved.crop : null,
-                p: validCrop(saved.crop) ? (saved.p ?? 0) : 0,
-                wet: isSh ? true : (validCrop(saved.crop) ? !!saved.wet : false),
-                claim: null, v: null, _off: null, _st: null
-            };
-            plots.push(pl);
-            PM.set(pl.x + ',' + pl.y, pl);
-        });
-        if (!plots.length) resetStarterPlots();
-    } else {
-        // One-time migration from old left-chest layout: keep crops neatly in the new starter 3×3 below the top chest
-        resetStarterPlots();
-        const oldCrops = (data.plots || []).filter(sp => sp.crop && validCrop(sp.crop));
-        oldCrops.slice(0, plots.length).forEach((sp, i) => {
-            plots[i].crop = sp.crop;
-            plots[i].p = sp.p ?? 0;
-            plots[i].wet = !!sp.wet;
-        });
+    plots.length = 0;
+    PM.clear();
+    if (!isOrchard) {
+        if (layoutV2 && !migrated) {
+            (data.plots || []).forEach(saved => {
+                const isSh = !!saved.shore;
+                if (!saved.till && !isSh) return;
+                if (saved.x === STORE.tx && saved.y === STORE.ty) return;
+                if (saved.x < 0 || saved.x >= W || saved.y < 0 || saved.y >= H) return;
+                const pl = {
+                    x: saved.x, y: saved.y, g: isSh ? 'shore' : 'free', till: !!saved.till, shore: isSh,
+                    crop: validCrop(saved.crop) ? saved.crop : null,
+                    p: validCrop(saved.crop) ? (saved.p ?? 0) : 0,
+                    wet: isSh ? true : (validCrop(saved.crop) ? !!saved.wet : false),
+                    claim: null, v: null, _off: null, _st: null
+                };
+                plots.push(pl);
+                PM.set(pl.x + ',' + pl.y, pl);
+            });
+            if (!plots.length) resetStarterPlots();
+        } else {
+            resetStarterPlots();
+            const oldCrops = (data.plots || []).filter(sp => sp.crop && validCrop(sp.crop));
+            oldCrops.slice(0, plots.length).forEach((sp, i) => {
+                plots[i].crop = sp.crop;
+                plots[i].p = sp.p ?? 0;
+                plots[i].wet = !!sp.wet;
+            });
+        }
     }
 
     if (typeof CARTS !== 'undefined' && Array.isArray(CARTS)) {
@@ -162,11 +227,82 @@ function loadGame() {
             c.items = arr.filter(it => it && validCrop(it.crop) && it.n > 0).map(it => ({ crop: it.crop, n: it.n }));
             c.state = 'idle';
             c.waitT = 0;
+            c.full = false;
+            c._b = 0;
             c.x = cartParkX(c);
         });
     }
-    if (S.land > 0) clearLand();
+    S.missingChest = null;
+    if (typeof ITEM_DROPS !== 'undefined') ITEM_DROPS.length = 0;
+    if (typeof fx !== 'undefined') fx.length = 0;
+    if (typeof pops !== 'undefined') pops.length = 0;
+    if (typeof syncCartCaps === 'function') syncCartCaps();
+    if (typeof clearLand === 'function') clearLand();
+}
+
+function saveGame() {
+    MAP_STORE[ACTIVE_MAP] = captureMapState();
+    const cur = MAP_STORE[ACTIVE_MAP];
+    const unlocked = isOrchardUnlocked();
+    const payload = {
+        ...cur, // keeps legacy top-level fields synced for Crop Farm safety
+        saveVersion: 3,
+        activeMap: ACTIVE_MAP,
+        orchardUnlocked: unlocked,
+        maps: {
+            crop: MAP_STORE.crop || null,
+            orchard: MAP_STORE.orchard || null
+        }
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+}
+
+function loadGame() {
+    let raw = localStorage.getItem(SAVE_KEY), migrated = false;
+    if (!raw) { raw = localStorage.getItem(OLD_KEY); migrated = !!raw; }
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+
+    if (data.maps && typeof data.maps === 'object') {
+        MAP_STORE.crop = data.maps.crop || null;
+        MAP_STORE.orchard = data.maps.orchard || null;
+        ORCHARD_UNLOCKED = !!data.orchardUnlocked || allSoilCropsOwned((MAP_STORE.crop && MAP_STORE.crop.crops) || []);
+        const target = (data.activeMap === 'orchard' && ORCHARD_UNLOCKED) ? 'orchard' : 'crop';
+        const src = target === 'orchard' ? (MAP_STORE.orchard || makeStarterOrchard()) : (MAP_STORE.crop || data);
+        applyMapState(src, target, false);
+        MAP_STORE[ACTIVE_MAP] = captureMapState();
+    } else {
+        // Seamless one-time migration from single-map save -> Crop Farm
+        MAP_STORE.crop = data;
+        MAP_STORE.orchard = null;
+        ORCHARD_UNLOCKED = allSoilCropsOwned(data.crops || []);
+        applyMapState(data, 'crop', migrated);
+        MAP_STORE.crop = captureMapState();
+    }
     return true;
+}
+
+function switchMap(target) {
+    const next = target === 'orchard' ? 'orchard' : 'crop';
+    if (next === ACTIVE_MAP) return;
+    if (next === 'orchard' && !isOrchardUnlocked()) {
+        pop(CAM.x + cv.width / CAM.z / 2, CAM.y + 76 / CAM.z, 'Unlock all soil crops on Crop Farm first!', '#f3c969');
+        return;
+    }
+    if (typeof closeModals === 'function') closeModals();
+    if (typeof buildToggle === 'function') buildToggle(false);
+    if (typeof seedToggle === 'function') seedToggle(false);
+    if (typeof setTool === 'function' && typeof toolMode !== 'undefined' && toolMode !== 'play') setTool('play');
+
+    MAP_STORE[ACTIVE_MAP] = captureMapState();
+    const nextData = MAP_STORE[next] || (next === 'orchard' ? makeStarterOrchard() : MAP_STORE.crop);
+    applyMapState(nextData, next, false);
+    MAP_STORE[next] = captureMapState();
+    if (typeof shopTab !== 'undefined') shopTab = next === 'orchard' ? 'trees' : 'seeds';
+    if (typeof frameFarm === 'function') frameFarm(true);
+    if (typeof ui === 'function') ui(true);
+    pop(CAM.x + cv.width / CAM.z / 2, CAM.y + 76 / CAM.z, next === 'orchard' ? 'Welcome to the Orchard!' : 'Back to Crop Farm!', '#7dd38a');
+    saveGame();
 }
 
 function deleteSave() {
@@ -175,6 +311,10 @@ function deleteSave() {
 }
 
 function resetGameState() {
+    MAP_STORE = { crop: null, orchard: null };
+    ACTIVE_MAP = 'crop';
+    ORCHARD_UNLOCKED = false;
+    S.map = 'crop';
     S.coins = 20;
     S.b = emptyCrops();
     S.h = emptyCrops();
@@ -213,6 +353,7 @@ function resetGameState() {
 
     resetStarterPlots();
     if (typeof PL !== 'undefined' && PL.clear) PL.clear();
+    if (typeof ITEM_DROPS !== 'undefined') ITEM_DROPS.length = 0;
     if (typeof fx !== 'undefined') fx.length = 0;
     if (typeof pops !== 'undefined') pops.length = 0;
     if (typeof CARTS !== 'undefined' && Array.isArray(CARTS)) {
@@ -227,4 +368,5 @@ function resetGameState() {
     }
     if (typeof clearLand === 'function') clearLand();
     if (typeof spawnHelper === 'function') spawnHelper('planter');
+    MAP_STORE.crop = captureMapState();
 }
