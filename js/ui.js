@@ -11,6 +11,7 @@ function buildToggle(v){
   if(!open&&toolMode!=='play')setTool('play');
 }
 function setTool(t){
+  if(!SHOW_SHORE&&(t==='sand'||t==='water'))t='play';
   toolMode=toolMode===t?'play':t;
   document.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===toolMode));
   const bb=$('btn-build'),bp=$('build-pop');
@@ -23,12 +24,12 @@ function setTool(t){
 }
 function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  const f=S.helpers.find(h=>h.on&&h.job==='planter'&&h.label==='Out of seeds');
- const carryMiss=S.helpers.find(h=>h.on&&h.cc&&!chestFor(h.cc.crop));
- const ripeMiss=P.find(p=>p.crop&&p.p>=1&&!chestFor(p.crop));
- const miss=carryMiss?carryMiss.cc.crop:(S.missingChest&&!chestFor(S.missingChest)?S.missingChest:(ripeMiss?ripeMiss.crop:null));
+ const carryMiss=S.helpers.find(h=>visHelper(h)&&h.on&&h.cc&&visCrop(h.cc.crop)&&!chestFor(h.cc.crop));
+ const ripeMiss=P.find(p=>p.crop&&visCrop(p.crop)&&p.p>=1&&!chestFor(p.crop));
+ const miss=carryMiss?carryMiss.cc.crop:(S.missingChest&&visCrop(S.missingChest)&&!chestFor(S.missingChest)?S.missingChest:(ripeMiss?ripeMiss.crop:null));
  if(toolMode==='soil')t='Click or drag unlocked grass to place soil';
- else if(toolMode==='sand')t='Click or drag unlocked grass to paint shoreline sand';
- else if(toolMode==='water')t='Click or drag unlocked grass or sand to paint water';
+ else if(SHOW_SHORE&&toolMode==='sand')t='Click or drag unlocked grass to paint shoreline sand';
+ else if(SHOW_SHORE&&toolMode==='water')t='Click or drag unlocked grass or sand to paint water';
  else if(toolMode==='dirt')t='Click or drag to paint dirt paths';
  else if(toolMode==='cobble')t='Click or drag to paint cobblestone paths';
  else if(toolMode==='fence')t='Click or drag to place auto-connecting wooden fences';
@@ -68,8 +69,8 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  $('hire').innerHTML=S.jobs.size?[...S.jobs].filter(j=>SHOW_SHORE||j!=='shore').map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
   return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${fmtNum(c)}c</button></div>`}).join(''):'';
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Role Upgrades';
- const activeN=S.helpers.filter(h=>h.on).length,hsum=$('hsummary');
- if(hsum)hsum.textContent=S.helpers.length?`${activeN}/${S.helpers.length} working`:'None yet';
+ const visHelpers=S.helpers.filter(visHelper),activeN=visHelpers.filter(h=>h.on).length,hsum=$('hsummary');
+ if(hsum)hsum.textContent=visHelpers.length?`${activeN}/${visHelpers.length} working`:'None yet';
  const roleOrder=['planter','waterer','harvester','orchard','shore','hauler'].filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
  $('hl').innerHTML=roleOrder.length?roleOrder.map(j=>{
   const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
@@ -326,7 +327,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v103';
+const APP_VER = 'mossvile-v104';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
