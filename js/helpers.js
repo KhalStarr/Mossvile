@@ -4,9 +4,9 @@ const NAMES=['Daisy','Fern','Basil','Poppy','Clover','Willow','Juniper','Ivy','R
 const hLvl=h=>1+(h.spd||0)+(h.cap||0);
 const MAX_ROLE_LV=10;
 const roleLv=(job,k)=>Math.min(MAX_ROLE_LV,(S.roleUp&&S.roleUp[job]&&S.roleUp[job][k])||0);
-const hSpeed=h=>72+roleLv(h.job,'spd')*20;
-const hCap=h=>10+roleLv(h&&h.job||'planter','cap')*5;
-const hWork=h=>1+roleLv(h.job,'spd')*(h.job==='waterer'?0.22:0.14);
+const hSpeed=()=>72;
+const hCap=()=>10;
+const hWork=()=>1;
 const roleSpdCost=job=>Math.round(120*Math.pow(1.65,roleLv(job,'spd')));
 const roleCapCost=job=>Math.round(150*Math.pow(1.70,roleLv(job,'cap')));
 const hSpdCost=h=>roleSpdCost(h.job);
