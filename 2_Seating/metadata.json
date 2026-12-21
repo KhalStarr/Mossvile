@@ -1,0 +1,51 @@
+{
+  "group_id": "faaf101e-a3ad-4669-ab54-98ff516e6473",
+  "objects": [
+    {
+      "id": "e11c5531-023c-435e-ba38-042fb3e13d43",
+      "name": "Couch",
+      "prompt": "A cozy two-seater wooden-framed sofa couch with warm walnut armrests and short legs, plush sage-green upholstered seat cushions and backrest, and two small cream throw pillows at the corners, cozy 16-bit pixel art, warm espresso brown outlines, soft top-left shading, clean readable silhouette",
+      "size": {
+        "width": 136,
+        "height": 136
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "dd7cc939-dfe3-491f-976f-e9065eb197b0",
+      "name": "Transform this cozy",
+      "prompt": "A cozy two-seater outdoor garden bench with warm walnut wooden armrests and short, solid legs, simple wooden seat slats, and a sturdy slatted wooden backrest with bare, smooth wood surfaces, cozy 16-bit pixel art, warm espresso brown outlines, soft top-left shading, clean readable silhouette",
+      "size": {
+        "width": 136,
+        "height": 136
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-20T15:14:25.687115"
+}

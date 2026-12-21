@@ -1,0 +1,22 @@
+{
+  "group_id": "87158727-2601-4135-a14c-0ef5e9f444dd",
+  "objects": [
+    {
+      "id": "bdb766c9-2c26-4072-8d9a-c0f1040451a9",
+      "name": "base",
+      "prompt": "Object: Object 0 (unknown)",
+      "size": {
+        "width": 84,
+        "height": 141
+      },
+      "directions": 1,
+      "view": "low top-down",
+      "rotations": {
+        "unknown": "rotations/Object_0_copy.png"
+      },
+      "animations": {}
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-07T16:09:51.816817"
+}

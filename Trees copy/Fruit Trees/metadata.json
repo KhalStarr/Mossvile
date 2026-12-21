@@ -1,0 +1,249 @@
+{
+  "group_id": "34896ddd-047a-403c-ab1c-fb843cf65bea",
+  "objects": [
+    {
+      "id": "339f4d70-2dcf-4d4a-a298-4a18a6c0a282",
+      "name": "Oak Tree V1",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, rounded lush olive and sage-green leafy canopy with soft top-left highlights, warm honey-brown wooden trunk, warm espresso brown outlines, clean readable silhouette, transparent background, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "ccd9f21e-1904-459b-aeb2-464b0ed1f8f0",
+      "name": "Oak Tree V2",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, wide open canopy made of several separate rounded olive and sage-green leaf clusters with small gaps between them, soft top-left highlights, a few subtle branches visible through the openings, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clear open spaces throughout the canopy, clean readable silhouette, transparent background, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "a9eeacac-0441-4701-b555-74c888e5a438",
+      "name": "Half Apple Tree",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, wide open canopy made of several separate rounded olive and sage-green leaf clusters with small gaps between them, ripe red apples tucked among the leaf clusters and in some of the gaps, each with a small green stem and subtle highlights, soft top-left highlights, a few subtle branches visible through the openings, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clear open spaces throughout the canopy, clean readable silhouette, transparent background, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "c7e53e5a-be70-4685-8c78-95960fb88df5",
+      "name": "Half Orange Tree",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, wide open canopy made of several separate rounded olive and sage-green leaf clusters with small gaps between them, a few ripe oranges tucked among the clusters and in some gaps, each in warm orange and golden-orange pixels with subtle highlights and tiny green stems, soft top-left highlights, a few subtle branches visible through the openings, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clear open spaces throughout the canopy, clean readable silhouette, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "89b0c8a7-2626-4464-ab18-0e7896808579",
+      "name": "Full Apple Tree",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, wide open canopy made of several separate rounded olive and sage-green leaf clusters with small gaps between them, many ripe red apples tucked among the leaf clusters and in most of the gaps, each with a small green stem and subtle highlights, soft top-left highlights, a few subtle branches visible through the openings, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clear open spaces throughout the canopy, clean readable silhouette, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "a0fe059f-42c1-42e5-8634-9efc17154569",
+      "name": "Full Orange Tree",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, wide open canopy made of several separate rounded olive and sage-green leaf clusters with small gaps between them, many ripe oranges tucked among the clusters and in most of the gaps, each in warm orange and golden-orange pixels with subtle highlights and tiny green stems, soft top-left highlights, a few subtle branches visible through the openings, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clear open spaces throughout the canopy, clean readable silhouette, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "d5dcc142-738c-43de-9805-5d4c68711a9f",
+      "name": "Cherry Tree",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, rounded lush olive and sage-green leafy canopy with soft top-left highlights and small clusters of ripe deep red and bright red cherries with tiny highlights and thin stems scattered naturally between the leaves, warm honey-brown wooden trunk, warm espresso brown outlines, clean readable silhouette, transparent background, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "4316bcc8-ab1f-4e5e-8eef-1abf9dafe96b",
+      "name": "Peach Tree",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, rounded lush olive and sage-green leafy canopy with soft top-left highlights, scattered ripe pears among the leaves in green, yellow-green, and a few warm golden tones, each slightly narrow with a gentle wider bottom, subtle highlights and small brown stems, warm honey-brown wooden trunk, warm espresso brown outlines, clean readable silhouette, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "3aedd2af-5a75-4128-a02f-0d62e86169c9",
+      "name": "Oak Tree V3",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, full softly rounded crown made of layered olive and sage-green leaf clusters with small gaps between them, soft top-left highlights, a few subtle branches hinted beneath the layered foliage, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clean readable silhouette, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "24770efa-ff44-4834-aef3-a25fa0f12183",
+      "name": "Peach Tree",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, full softly rounded crown made of layered olive and sage-green leaf clusters with small gaps between them, ripe peaches scattered throughout the canopy nestled naturally among the leaves, each with soft peach, coral, and warm pink-orange tones, subtle highlights, and small brown stems, soft top-left highlights, a few subtle branches hinted beneath the layered foliage, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clean readable silhouette, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "14b2e8f3-df2f-4f5f-9c41-a0e7494f5683",
+      "name": "Lemon Tree",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, full softly rounded crown made of layered olive and sage-green leaf clusters with small gaps between them, scattered ripe lemons with slightly elongated oval shapes in bright yellow and golden-yellow tones, subtle highlights and small green stems nestled naturally among the leaves, soft top-left highlights, a few subtle branches hinted beneath the layered foliage, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clean readable silhouette, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-05T19:39:18.520540"
+}

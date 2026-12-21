@@ -1,0 +1,29 @@
+{
+  "group_id": "c08d7a91-8150-4559-aa47-c84c898021ee",
+  "objects": [
+    {
+      "id": "5e96f775-1fdd-4e26-bc89-8f21f3091945",
+      "name": "base",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, rounded lush olive and sage-green leafy canopy with soft top-left highlights, warm honey-brown wooden trunk, warm espresso brown outlines, clean readable silhouette",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-05T06:51:43.192630"
+}

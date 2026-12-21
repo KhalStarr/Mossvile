@@ -1,0 +1,29 @@
+{
+  "group_id": "34896ddd-047a-403c-ab1c-fb843cf65bea",
+  "objects": [
+    {
+      "id": "339f4d70-2dcf-4d4a-a298-4a18a6c0a282",
+      "name": "base",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, rounded lush olive and sage-green leafy canopy with soft top-left highlights, warm honey-brown wooden trunk, warm espresso brown outlines, clean readable silhouette, transparent background, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-05T07:03:19.765520"
+}

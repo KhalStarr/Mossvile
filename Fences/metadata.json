@@ -1,0 +1,95 @@
+{
+  "group_id": "88968346-1705-4e5f-92b1-a89d251705a9",
+  "objects": [
+    {
+      "id": "5222fbbc-597f-4139-ac97-fedc2b5ab776",
+      "name": "Fence",
+      "prompt": "A standalone rustic wooden fence section for a cozy game, viewed from the same high top-down perspective as the other props. Show two sturdy warm-walnut posts connected by horizontal honey-oak rails, with evenly spaced vertical pickets. Use a muted warm wood palette, crisp dark espresso-brown outlines, subtle copper accents, soft top-left shading, and cozy 16-bit pixel art. Clean, readable silhouette, no gate.",
+      "size": {
+        "width": 68,
+        "height": 68
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "9e75592e-7b60-4bc1-a5be-887d06310829",
+      "name": "Fence Gate V2",
+      "prompt": "A standalone rustic wooden closed gate section for a cozy game, viewed from the same high top-down perspective as the other props. Show two sturdy warm-walnut posts connected by horizontal honey-oak rails, with evenly spaced horizontal boards filling the frame. Add sturdy copper hinges on one post and a simple copper latch on the opposite post. Use a muted warm wood palette, crisp dark espresso-brown outlines, subtle copper accents, soft top-left shading, and cozy 16-bit pixel art. Clean, readable silhouette, closed and sturdy.",
+      "size": {
+        "width": 68,
+        "height": 68
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "bdd3ad26-ad4b-485b-86db-2adb40ced514",
+      "name": "Fence Gate",
+      "prompt": "A standalone rustic wooden fence section for a cozy game, viewed from the same high top-down perspective as the other props. Show two sturdy warm-walnut posts connected by horizontal honey-oak rails, with evenly spaced vertical pickets forming a gate. Add two small copper hinges on the left post and a simple copper latch on the right post. Use a muted warm wood palette, crisp dark espresso-brown outlines, subtle copper accents, soft top-left shading, and cozy 16-bit pixel art. Clean, readable silhouette.",
+      "size": {
+        "width": 68,
+        "height": 68
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "e5bda236-5de7-4625-a8dd-5b2e0384cd58",
+      "name": "Keep the existing ga",
+      "prompt": "A standalone rustic wooden fence section for a cozy game, viewed from the same high top-down perspective as the other props. Show two sturdy warm-walnut posts connected by horizontal honey-oak rails, with evenly spaced vertical pickets forming a gate that is swung fully open, lying flat parallel to the fence on the hinge side. Add two small copper hinges on the left post and a simple copper latch on the right post. Use a muted warm wood palette, crisp dark espresso-brown outlines, subtle copper accents, soft top-left shading, and cozy 16-bit pixel art. Clean, readable silhouette.",
+      "size": {
+        "width": 68,
+        "height": 68
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-20T15:14:14.287706"
+}

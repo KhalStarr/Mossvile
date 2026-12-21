@@ -385,7 +385,7 @@ function pushCrops(L,MV){
    if(Math.abs(pl.v)>3.4&&Math.random()<.35){
     fx.push({x:gx+(Math.random()-.5)*10,y:gy-w0*hr*.5*Math.random(),vx:(pl.v>0?1:-1)*(14+Math.random()*26),vy:-14-Math.random()*20,c:LEAFC[p.crop]||'#7dd38a',sz:1.6+Math.random()*1.4,a:0,life:.6+Math.random()*.4,g:55})}
    const sc=p.crop==='beetroot'?.82:p.crop==='cabbage'?.7:1;
-   const w=48*o.sz*sc,h=Math.round(w*hr);
+   const w=48*o.sz*sc*(p.shore&&st<=2?1.22:1),h=Math.round(w*hr);
    const sh=tugH?Math.sin(NOW*34+k)*2*(.4+tugP*.8):0;
    const idle=(isWheat?Math.sin(NOW*1.9+gx*.045+gy*.03)*.065:Math.sin(NOW*1.5+o.ph)*.032)*(st>1?1:.5);
    const droop=thirsty?(o.fl?-.09:.09):0;
@@ -398,9 +398,10 @@ function pushCrops(L,MV){
    L.push([gy,()=>{
     if(isSh){
      if(CAM.z>.45){
-      const rw=Math.max(7,w0*o.sz*.56),rh=Math.max(3,w0*o.sz*.22);
-      g.fillStyle='rgba(76,48,20,.34)';g.beginPath();g.ellipse(bx,by+1.5,rw,rh,0,0,7);g.fill();
-      g.fillStyle='rgba(20,14,8,.28)';g.beginPath();g.ellipse(bx,by+1,rw*.72,rh*.68,0,0,7);g.fill();
+      const rw=Math.max(6,w0*o.sz*.44),rh=Math.max(2.5,w0*o.sz*.15);
+      g.fillStyle='rgba(120,88,48,.10)';g.beginPath();g.ellipse(bx,by+1,rw*1.5,rh*1.7,0,0,7);g.fill();
+      g.fillStyle='rgba(96,66,30,.16)';g.beginPath();g.ellipse(bx,by+1.5,rw,rh,0,0,7);g.fill();
+      g.fillStyle='rgba(60,40,16,.14)';g.beginPath();g.ellipse(bx,by+1,rw*.6,rh*.6,0,0,7);g.fill();
      }
     }else if(CAM.z>.65){g.fillStyle='rgba(0,0,0,.16)';g.beginPath();g.ellipse(bx,by+1,w0*o.sz*.48,w0*o.sz*.16,0,0,7);g.fill();}
     g.save();g.translate(bx,by);g.rotate(ang);g.scale(o.fl?-sx:sx,sy);g.drawImage(im,-w/2,-h+2,w,h);g.restore()}]);
@@ -1077,8 +1078,8 @@ function makeTerrainSheets(){
     if(!cp[i+3])continue;
     let r=cp[i],gr=cp[i+1],b=cp[i+2];
     const avg=(r+gr+b)/3;
-    r=avg+(r-avg)*1.24;gr=avg+(gr-avg)*1.24;b=avg+(b-avg)*1.24;
-    r=(r-128)*1.10+120;gr=(gr-128)*1.10+120;b=(b-128)*1.10+120;
+    r=avg+(r-avg)*1.08;gr=avg+(gr-avg)*1.08;b=avg+(b-avg)*1.08;
+    r=(r-128)*1.04+126;gr=(gr-128)*1.04+126;b=(b-128)*1.04+126;
     cp[i]=Math.max(0,Math.min(255,Math.round(r)));
     cp[i+1]=Math.max(0,Math.min(255,Math.round(gr)));
     cp[i+2]=Math.max(0,Math.min(255,Math.round(b)));

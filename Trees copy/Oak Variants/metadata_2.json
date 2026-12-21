@@ -1,0 +1,95 @@
+{
+  "group_id": "34896ddd-047a-403c-ab1c-fb843cf65bea",
+  "objects": [
+    {
+      "id": "339f4d70-2dcf-4d4a-a298-4a18a6c0a282",
+      "name": "Oak Tree Closed",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, rounded lush olive and sage-green leafy canopy with soft top-left highlights, warm honey-brown wooden trunk, warm espresso brown outlines, clean readable silhouette, transparent background, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "ccd9f21e-1904-459b-aeb2-464b0ed1f8f0",
+      "name": "Oak Tree Open",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, wide open canopy made of several separate rounded olive and sage-green leaf clusters with small gaps between them, soft top-left highlights, a few subtle branches visible through the openings, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clear open spaces throughout the canopy, clean readable silhouette, transparent background, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "a9eeacac-0441-4701-b555-74c888e5a438",
+      "name": "Add ripe red apples",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, wide open canopy made of several separate rounded olive and sage-green leaf clusters with small gaps between them, ripe red apples tucked among the leaf clusters and in some of the gaps, each with a small green stem and subtle highlights, soft top-left highlights, a few subtle branches visible through the openings, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clear open spaces throughout the canopy, clean readable silhouette, transparent background, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    },
+    {
+      "id": "c7e53e5a-be70-4685-8c78-95960fb88df5",
+      "name": "Add ripe oranges to",
+      "prompt": "Cozy 16-bit pixel art deciduous oak tree, high top-down view, wide open canopy made of several separate rounded olive and sage-green leaf clusters with small gaps between them, a few ripe oranges tucked among the clusters and in some gaps, each in warm orange and golden-orange pixels with subtle highlights and tiny green stems, soft top-left highlights, a few subtle branches visible through the openings, sturdy warm honey-brown wooden trunk, natural asymmetrical silhouette, warm espresso brown outlines, clear open spaces throughout the canopy, clean readable silhouette, matching cozy kitchen restaurant style",
+      "size": {
+        "width": 128,
+        "height": 128
+      },
+      "directions": 8,
+      "view": "high top-down",
+      "rotations": {
+        "south": "rotations/south.png",
+        "south-east": "rotations/south-east.png",
+        "east": "rotations/east.png",
+        "north-east": "rotations/north-east.png",
+        "north": "rotations/north.png",
+        "north-west": "rotations/north-west.png",
+        "west": "rotations/west.png",
+        "south-west": "rotations/south-west.png"
+      },
+      "animations": {}
+    }
+  ],
+  "export_version": "1.1",
+  "export_date": "2026-12-05T19:11:04.040516"
+}
