@@ -76,21 +76,24 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
   const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
   const onN=list.filter(e=>e.h.on).length;
   const sLv=roleLv(j,'spd'),cLv=roleLv(j,'cap'),sCost=roleSpdCost(j),cCost=roleCapCost(j);
-  const upBar=`<div class="h-up-bar"><button class="ghost sm" data-rup="${j}:spd" ${S.coins<sCost?'disabled':''} title="Boosts walk & work speed for every ${HELP[j].n}">Speed Lv.${sLv+1} · ${fmtNum(sCost)}c</button>${j==='waterer'?'':`<button class="ghost sm" data-rup="${j}:cap" ${S.coins<cCost?'disabled':''} title="Adds +5 carry capacity for every ${HELP[j].n} (now ${10+cLv*5})">Cap ${10+cLv*5}→${15+cLv*5} · ${fmtNum(cCost)}c</button>`}</div>`;
+  const spdBtn=sLv>=MAX_ROLE_LV?`<button class="ghost sm" disabled title="Speed maxed at Lv.${MAX_ROLE_LV}">Speed Lv.${MAX_ROLE_LV} · MAX</button>`:`<button class="ghost sm" data-rup="${j}:spd" ${S.coins<sCost?'disabled':''} title="Boosts walk & work speed for every ${HELP[j].n}">Speed Lv.${sLv+1} · ${fmtNum(sCost)}c</button>`;
+  const capBtn=j==='waterer'?'':(cLv>=MAX_ROLE_LV?`<button class="ghost sm" disabled title="Carry capacity maxed at ${10+MAX_ROLE_LV*5}">Cap ${10+MAX_ROLE_LV*5} · MAX</button>`:`<button class="ghost sm" data-rup="${j}:cap" ${S.coins<cCost?'disabled':''} title="Adds +5 carry capacity for every ${HELP[j].n} (now ${10+cLv*5})">Cap ${10+cLv*5}→${15+cLv*5} · ${fmtNum(cCost)}c</button>`);
+  const upBar=`<div class="h-up-bar">${spdBtn}${capBtn}</div>`;
   const rows=list.map(({h,i})=>{
    const ref=Math.round((h.paid||0)*.75);
    return `<div class="hcard"><div class="hrow"><div class="hinfo"><b>${h.name}</b><small id="ha${i}">${!h.on?'Resting':(h.label||'Looking for work')}</small></div><div class="hacts"><label class="switch-row" title="Working"><input type="checkbox" data-h="${i}" ${h.on?'checked':''}><i class="sw"></i></label><button class="danger-ghost sm" data-del="${i}" title="${ref?`Sell helper for ${fmtNum(ref)}c`:'Dismiss helper'}">${ref?`Sell ${fmtNum(ref)}c`:'Dismiss'}</button></div></div></div>`;
   }).join('');
   return `<div class="h-group"><div class="h-group-head"><span><i class="rdot ${j}"></i>${HELP[j].n}s</span><span class="dim">${onN}/${list.length} active</span></div>${upBar}${rows}</div>`;
  }).join(''):'<div class="h-empty dim">No mosslings hired yet — pick a role above to get help on the farm.</div>';
- $('hl').querySelectorAll('button[data-rup]').forEach(b=>b.onclick=()=>{const [job,kind]=b.dataset.rup.split(':');const cost=kind==='spd'?roleSpdCost(job):roleCapCost(job);if(S.coins<cost)return;S.coins-=cost;if(!S.roleUp)S.roleUp=emptyRoleUp();S.roleUp[job][kind]=(S.roleUp[job][kind]||0)+1;if(typeof SND!=='undefined')SND.unlock();pop(CAM.x+cv.width/CAM.z/2,CAM.y+72/CAM.z,HELP[job].n+' '+(kind==='spd'?'Speed':'Carry')+' upgraded!','#7dd38a');saveGame();ui(true)});
+ $('hl').querySelectorAll('button[data-rup]').forEach(b=>b.onclick=()=>{const [job,kind]=b.dataset.rup.split(':');if(roleLv(job,kind)>=MAX_ROLE_LV)return;const cost=kind==='spd'?roleSpdCost(job):roleCapCost(job);if(S.coins<cost)return;S.coins-=cost;if(!S.roleUp)S.roleUp=emptyRoleUp();S.roleUp[job][kind]=(S.roleUp[job][kind]||0)+1;if(typeof SND!=='undefined')SND.unlock();pop(CAM.x+cv.width/CAM.z/2,CAM.y+72/CAM.z,HELP[job].n+' '+(kind==='spd'?'Speed':'Carry')+' upgraded!','#7dd38a');saveGame();ui(true)});
  $('hl').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
  $('hl').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
  const nextCart=cartCount()+1,cartCost=CART_COSTS[cartCount()]||0,cpEach=cartCapEach(),cpCost=cartCapCost();
  const ord=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
  const cartCard=cartCount()>=MAX_CARTS?'':`<div class="lcard"><b>${ord[nextCart]||nextCart+'th'} Minecart (Train)</b><small>Hitches car #${nextCart} (${nextCart*cpEach} total cap) · +25% bonus (+15% full)</small><button data-cart="1" ${S.coins<cartCost?'disabled':''}>Buy · ${fmtNum(cartCost)}c</button></div>`;
- const capCard=`<div class="lcard"><b>Cart Capacity Lv.${(S.cartCapLv||0)+1}</b><small>+15 items per cart (${cpEach} → ${cpEach+15} each · ${cartCount()*(cpEach+15)} total)</small><button data-cartcap="1" ${S.coins<cpCost?'disabled':''}>Upgrade · ${fmtNum(cpCost)}c</button></div>`;
+ const capLv=Math.min(MAX_CART_CAP_LV,S.cartCapLv||0);
+ const capCard=capLv>=MAX_CART_CAP_LV?`<div class="lcard"><b>Cart Capacity Lv.${MAX_CART_CAP_LV} · MAX</b><small>${cpEach} items per cart · ${cartCount()*cpEach} total cap</small><button disabled>MAX</button></div>`:`<div class="lcard"><b>Cart Capacity Lv.${capLv+1}</b><small>+15 items per cart (${cpEach} → ${cpEach+15} each · ${cartCount()*(cpEach+15)} total)</small><button data-cartcap="1" ${S.coins<cpCost?'disabled':''}>Upgrade · ${fmtNum(cpCost)}c</button></div>`;
  const availLand=LAND.map((L,i)=>({L,i})).filter(({i})=>S.land<=i);
  const landCards=availLand.length?availLand.map(({L,i})=>{const lock=S.land<i;return `<div class="lcard"><b>${L.name}</b><small>+${L.more} tiles · ${L.dir||'East &amp; West'}</small><button data-l="${i}" ${lock||S.coins<L.cost?'disabled':''}>${lock?'Buy previous first':'Buy · '+fmtNum(L.cost)+'c'}</button></div>`}).join(''):'<div class="dim" style="font-size:12px;padding:8px 4px;text-align:center">All land expansions unlocked!</div>';
  $('land').innerHTML=landCards+cartCard+capCard+`<div class="dim" style="font-size:11px;padding:2px">Unlocked land: ${area} / ${maxArea} tiles · Soil: ${plots.length} · Carts: ${cartCount()}/${MAX_CARTS} (${cpEach}/cart)</div>`;
@@ -114,7 +117,7 @@ addEventListener('keydown',e=>{const i=+e.key-1;const l=ownedSeeds();if(l[i]){S.
 
 function buyLand(){const L=LAND[S.land];if(!L||S.coins<L.cost)return;S.coins-=L.cost;S.land++;S.groups.add(L.g);activeCarts().forEach(c=>{if(c.state==='idle')c.x=cartParkX(c)});clearLand();frameFarm(false);pop(STORE.x,STORE.y+80,'Land expanded!','#7dd38a');saveGame();ui(true)}
 function buyCart(){const n=cartCount();if(n>=MAX_CARTS)return;const cost=CART_COSTS[n];if(S.coins<cost)return;S.coins-=cost;S.carts=n+1;S.track2=S.carts>=2;syncCartCaps();const ac=activeCarts(),lead=CARTS[0];ac.forEach((c,i)=>{c.x=cartParkX(c);if(i===ac.length-1){c.state=lead.state;c.items=[];c.waitT=0}});if(typeof SND!=='undefined')SND.unlock();const last=ac[ac.length-1];pop(last.x,trackYOf(last)*T-24,'Minecart #'+S.carts+' hitched!','#7dd38a');saveGame();ui(true)}
-function buyCartCap(){const cost=cartCapCost();if(S.coins<cost)return;S.coins-=cost;S.cartCapLv=(S.cartCapLv||0)+1;syncCartCaps();if(typeof SND!=='undefined')SND.unlock();const lead=CARTS[0];pop(lead.x,trackYOf(lead)*T-28,'Cart Cap: '+cartCapEach()+' each!','#ffe27a');saveGame();ui(true)}
+function buyCartCap(){if((S.cartCapLv||0)>=MAX_CART_CAP_LV)return;const cost=cartCapCost();if(S.coins<cost)return;S.coins-=cost;S.cartCapLv=(S.cartCapLv||0)+1;syncCartCaps();if(typeof SND!=='undefined')SND.unlock();const lead=CARTS[0];pop(lead.x,trackYOf(lead)*T-28,'Cart Cap: '+cartCapEach()+' each!','#ffe27a');saveGame();ui(true)}
 const _ob=$('optbuy');if(_ob)_ob.onchange=e=>S.autobuy=e.target.checked;
 const ALLC=Object.keys(CROPS);
 const SEEDC=ALLC.filter(c=>!CROPS[c].isTree&&!CROPS[c].shore);
@@ -327,7 +330,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v105';
+const APP_VER = 'mossvile-v106';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

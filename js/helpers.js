@@ -2,7 +2,8 @@
 const plotPt=p=>({x:p.x*T+T/2,y:p.y*T+T-6});
 const NAMES=['Daisy','Fern','Basil','Poppy','Clover','Willow','Juniper','Ivy','Rowan','Sage','Hazel','Briar'];
 const hLvl=h=>1+(h.spd||0)+(h.cap||0);
-const roleLv=(job,k)=>(S.roleUp&&S.roleUp[job]&&S.roleUp[job][k])||0;
+const MAX_ROLE_LV=10;
+const roleLv=(job,k)=>Math.min(MAX_ROLE_LV,(S.roleUp&&S.roleUp[job]&&S.roleUp[job][k])||0);
 const hSpeed=h=>72+roleLv(h.job,'spd')*20;
 const hCap=h=>10+roleLv(h&&h.job||'planter','cap')*5;
 const hWork=h=>1+roleLv(h.job,'spd')*(h.job==='waterer'?0.22:0.14);
