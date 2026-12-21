@@ -1047,3 +1047,143 @@ body.ui-hidden #footer{
 .map-pill.on{color:#142214;background:#7dd38a;border-color:#7dd38a}
 .map-pill.locked{opacity:.72}
 .map-pill.soon{opacity:.5;cursor:default;font-size:11px;font-weight:500}
+
+/* ---------- v133: phone-friendly polish (desktop untouched) ---------- */
+html,body{height:100dvh}
+button{touch-action:manipulation}
+.map-pill{white-space:nowrap;flex:0 0 auto}
+#map-bar::-webkit-scrollbar,#build-pop::-webkit-scrollbar,#footer #dock::-webkit-scrollbar{display:none}
+#map-bar,#build-pop,#footer #dock{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+
+@media(max-width:820px){
+  /* Top map switcher: centered, safe-area aware, swipeable on narrow screens */
+  #map-bar{
+    top:calc(8px + env(safe-area-inset-top));
+    left:50%;
+    transform:translateX(-50%);
+    max-width:calc(100vw - 16px);
+    overflow-x:auto;
+    gap:4px;
+    padding:4px;
+  }
+  .map-pill{
+    padding:7px 10px;
+    font-size:11px;
+    min-height:30px;
+  }
+
+  /* Bottom dock: compact single row that fits on phones, icon-only Settings */
+  #footer{
+    padding:6px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  #footer #dock{
+    width:auto;
+    max-width:calc(100vw - 12px);
+    gap:4px;
+    padding:4px 6px!important;
+    flex-wrap:nowrap;
+  }
+  #dock .dock-sep{margin:0 1px;height:18px}
+  #dock .pill{padding:4px 8px 4px 6px;font-size:12px;min-height:34px;flex:0 0 auto}
+  #dock #hud-r button,#dock .build-btn{
+    padding:6px 10px!important;
+    font-size:12px!important;
+    min-height:34px;
+    flex:0 0 auto;
+  }
+  #dock .dock-set{
+    width:34px;height:34px;padding:0!important;
+    justify-content:center;flex:0 0 34px;
+  }
+  #dock .dock-set span:not(.badge-dot){display:none}
+  #dock .dock-eye{width:34px;height:34px;flex:0 0 34px}
+
+  /* Build toolbar: smooth horizontal scroll, non-squishing pill buttons */
+  #build-pop{
+    position:fixed;
+    left:50%;transform:translateX(-50%);
+    bottom:calc(62px + env(safe-area-inset-bottom))!important;
+    max-width:calc(100vw - 16px);
+    padding:6px 8px;gap:6px;
+    flex-wrap:nowrap;
+  }
+  #build-pop .tool-btn,#build-pop #sell,#build-pop .build-x{
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+  #build-pop .tool-btn,#build-pop #sell{
+    min-height:36px;padding:7px 12px;font-size:12px;
+  }
+  #build-pop .build-x{width:32px;height:32px;flex:0 0 32px}
+  #hint{
+    bottom:calc(64px + env(safe-area-inset-bottom))!important;
+  }
+  #hint.lift{
+    bottom:calc(120px + env(safe-area-inset-bottom))!important;
+  }
+
+  /* Zoom controls & tutorial card sit cleanly above the footer */
+  #camctl{
+    right:calc(10px + env(safe-area-inset-right));
+    bottom:calc(68px + env(safe-area-inset-bottom))!important;
+    gap:6px;
+  }
+  #camctl button{width:38px;height:38px;font-size:19px}
+  #tut-help{
+    left:calc(10px + env(safe-area-inset-left));
+    bottom:calc(68px + env(safe-area-inset-bottom));
+    width:36px;height:36px;font-size:15px;
+  }
+  #tut-card{
+    left:calc(10px + env(safe-area-inset-left));
+    bottom:calc(68px + env(safe-area-inset-bottom));
+    width:min(300px,calc(100vw - 68px));
+  }
+  #btn-showui{
+    width:38px;height:38px;
+    right:calc(10px + env(safe-area-inset-right));
+    bottom:calc(12px + env(safe-area-inset-bottom));
+  }
+
+  /* Modals: taller usable sheet height, easy-tap close & wrapped shop rows */
+  .modal,#inv{
+    padding:12px;
+    padding-top:calc(12px + env(safe-area-inset-top));
+    padding-bottom:calc(12px + env(safe-area-inset-bottom));
+  }
+  .modal-card,.modal-sm,.modal-md,#invc{
+    width:100%!important;
+    max-width:420px!important;
+    max-height:84dvh!important;
+    height:auto;
+  }
+  #invc{height:min(84dvh,560px)!important}
+  .modal-body,#invs,#invg{-webkit-overflow-scrolling:touch}
+  .icon-btn{width:34px;height:34px;font-size:20px}
+  .srow{
+    flex-wrap:wrap;
+    gap:6px;
+    padding:8px;
+  }
+  .srow span{
+    flex:1 1 calc(100% - 56px);
+    white-space:normal;
+    line-height:1.25;
+  }
+  .srow button{
+    flex:1 1 auto;
+    min-height:34px;
+    padding:6px 10px;
+    font-size:12px;
+  }
+  #m-shop .modal-head{flex-wrap:wrap}
+  .shop-tab{padding:7px 11px;min-height:32px}
+  .h-up-bar button,.hire-card button,.lcard button,.slot button,.chest-foot button{
+    min-height:34px;
+  }
+  #seedpop{
+    top:calc(52px + env(safe-area-inset-top));
+    max-height:60dvh;
+  }
+  body.ui-hidden #map-bar{opacity:0!important;pointer-events:none!important}
+}
