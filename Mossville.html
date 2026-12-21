@@ -7,15 +7,29 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mossville</title>
-<link rel="stylesheet" href="styles.css?v=art157">
+<link rel="stylesheet" href="styles.css?v=art158">
 </head><body>
 <div id="title">
+    <div class="title-motes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div id="title-box">
+        <div class="title-crest" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 36 36" fill="none">
+                <ellipse cx="18" cy="29.5" rx="9" ry="2.6" fill="#6b4a2b" opacity=".7"/>
+                <path d="M18 28.5V16.5" stroke="#5da85e" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M18 21C13 21 9.5 17.6 9.5 12.8C14.3 12.8 17.6 15.8 18 21Z" fill="url(#leafL)"/>
+                <path d="M18 18.2C22.6 18.2 26.2 14.8 26.2 10.2C21.6 10.2 18.4 13.4 18 18.2Z" fill="url(#leafR)"/>
+                <circle cx="18" cy="9.5" r="2.1" fill="#ffe49e" opacity=".95"/>
+                <defs>
+                    <linearGradient id="leafL" x1="9.5" y1="12.8" x2="18" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#9fe8a9"/><stop offset="1" stop-color="#4e9e5b"/></linearGradient>
+                    <linearGradient id="leafR" x1="26.2" y1="10.2" x2="18" y2="18.2" gradientUnits="userSpaceOnUse"><stop stop-color="#b4f0b4"/><stop offset="1" stop-color="#56aa63"/></linearGradient>
+                </defs>
+            </svg>
+        </div>
         <div class="brand">
-            <span class="brand-dot"></span>
             <h1>Mossville</h1>
         </div>
-        <p class="subtitle">Cozy idle herb garden</p>
+        <div class="title-divider" aria-hidden="true"><span></span><i></i><span></span></div>
+        <p class="subtitle">Cozy idle farm &amp; garden</p>
         <div class="title-actions">
             <button id="btn-continue" class="primary">Continue</button>
             <button id="btn-new">New Game</button>
@@ -141,11 +155,11 @@
     <div class="foot-right"><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v135</span></button></div>
 </footer>
 </div>
-<script src="js/assets.js?v=art157"></script>
-<script src="js/audio.js?v=art157"></script>
-<script src="js/game.js?v=art157"></script>
-<script src="js/helpers.js?v=art157"></script>
-<script src="js/save.js?v=art157"></script>
-<script src="js/ui.js?v=art157"></script>
+<script src="js/assets.js?v=art158"></script>
+<script src="js/audio.js?v=art158"></script>
+<script src="js/game.js?v=art158"></script>
+<script src="js/helpers.js?v=art158"></script>
+<script src="js/save.js?v=art158"></script>
+<script src="js/ui.js?v=art158"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>
