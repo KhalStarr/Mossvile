@@ -1,4 +1,5 @@
 
+const SHOW_SHORE=false;
 const T=64,W=34,H=28,cv=document.getElementById('c'),g=cv.getContext('2d');let VW=12,VX=0;
 var GAME_READY=false;
 const CAM={x:0,y:0,z:1,tx:0,ty:0,tz:1,follow:false},MINZ=.35,MAXZ=2.2;
@@ -92,7 +93,7 @@ function pathAllowed(x,y){if(unlocked(x,y))return true;const r=rectOf(S.land);if
 const pathAt=(x,y,k)=>pathAllowed(x,y)&&S.paths[x+','+y]===k?1:0;
 const sandAt=(x,y)=>S.sand&&S.sand[x+','+y]?1:0;
 const waterAt=(x,y)=>S.water&&S.water[x+','+y]?1:0;
-const isShoreSand=(x,y)=>unlocked(x,y)&&sandAt(x,y)&&!waterAt(x,y)&&(waterAt(x-1,y)||waterAt(x+1,y)||waterAt(x,y-1)||waterAt(x,y+1)||waterAt(x-1,y-1)||waterAt(x+1,y-1)||waterAt(x-1,y+1)||waterAt(x+1,y+1));
+const isShoreSand=(x,y)=>SHOW_SHORE&&unlocked(x,y)&&sandAt(x,y)&&!waterAt(x,y)&&(waterAt(x-1,y)||waterAt(x+1,y)||waterAt(x,y-1)||waterAt(x,y+1)||waterAt(x-1,y-1)||waterAt(x+1,y-1)||waterAt(x-1,y+1)||waterAt(x+1,y+1));
 const soilAt=(x,y)=>{const p=PM.get(x+','+y);return p&&isOn(p)&&p.till&&!p.shore?1:0};
 const wetAt=(x,y)=>{const p=PM.get(x+','+y);return !!(p&&isOn(p)&&p.till&&!p.shore&&p.wet)};
 const deco=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=Math.sin(x*91.7+y*37.3)*1e4;if(r-Math.floor(r)<.07&&!(x>=CX-2&&x<=CX+2&&y>=TOP_Y&&y<=TOP_Y+4))deco.push([x,y])}
@@ -107,7 +108,7 @@ function drawGround(){
  drawTufts(vr);drawYard();
  g.imageSmoothingEnabled=false;
  // Auto-tiled sand & water terrain
- if(IM.grassSandT){
+ if(SHOW_SHORE&&IM.grassSandT){
   for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
    const m=sandAt(x-1,y-1)|sandAt(x,y-1)<<1|sandAt(x-1,y)<<2|sandAt(x,y)<<3;
    if(!m)continue;const [px,py]=tile(TT[m]);
@@ -121,7 +122,7 @@ function drawGround(){
    g.fillStyle=rg;g.fillRect(x*T,y*T,T,T);
   }
  }
- if(IM.pondT||IM.sandWaterT){
+ if(SHOW_SHORE&&(IM.pondT||IM.sandWaterT)){
   for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
    const m=waterAt(x-1,y-1)|waterAt(x,y-1)<<1|waterAt(x-1,y)<<2|waterAt(x,y)<<3;
    if(!m)continue;
@@ -360,7 +361,7 @@ function trackPlots(){
 }
 function pushCrops(L,MV){
  const dt=FDT;
- const vr=viewRect(T*1.5);for(const p of plots){if(!isOn(p)||(!p.till&&!p.shore)||!p.crop)continue;
+ const vr=viewRect(T*1.5);for(const p of plots){if(!isOn(p)||(!p.till&&!p.shore)||!p.crop||(p.shore&&!SHOW_SHORE))continue;
   const st=stage(p),im=IM[p.crop+'_'+st];if(!im)continue;
   const cx=p.x*T,cy=p.y*T;if(cx<vr[0]||cx>vr[2]||cy<vr[1]||cy>vr[3]+T)continue;const offs=plantOffsets(p);
   const w0=[0,10,16,22,26][st],isWheat=p.crop==='wheat';
@@ -1009,7 +1010,7 @@ let started=false,paused=true,prev=0,NOW=0,saveT=0;
 function update(dt){
  if(S.dev)S.coins=99999999;
  stepWeather(dt);
- plots.forEach(p=>{if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt/CROPS[p.crop].t)}});
+ plots.forEach(p=>{if(p.shore&&!SHOW_SHORE)return;if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt/CROPS[p.crop].t)}});
  S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y)&&tr.p<1){const prev=tr.p;tr.p=Math.min(1,tr.p+dt/CROPS[tr.type].t);if(prev<1&&tr.p>=1){tr._b=.42;burst(tr.x*T+T/2,tr.y*T+T-54,'#ffe27a',6,48,38);}}});
  S.helpers.forEach(h=>stepHelper(h,dt));
  // safety net: broke bird

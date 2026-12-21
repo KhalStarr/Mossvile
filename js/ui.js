@@ -1,7 +1,7 @@
 /* ui */
 const $=id=>document.getElementById(id);let sig='';
 const hireCost=job=>Math.round(HELP[job].base*Math.pow(1.28,Math.max(0,S.hired-1)));
-const ownedSeeds=()=>Object.keys(CROPS).filter(c=>!CROPS[c].isTree&&(S.seeds[c]||0)>0);
+const ownedSeeds=()=>Object.keys(CROPS).filter(c=>!CROPS[c].isTree&&(SHOW_SHORE||!CROPS[c].shore)&&(S.seeds[c]||0)>0);
 function buildToggle(v){
   const el=$('build-pop');if(!el)return;
   const open=v===undefined?!el.classList.contains('open'):v;
@@ -65,12 +65,12 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
    ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${fmtNum(CROPS[c].sell)}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
- $('hire').innerHTML=S.jobs.size?[...S.jobs].map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
+ $('hire').innerHTML=S.jobs.size?[...S.jobs].filter(j=>SHOW_SHORE||j!=='shore').map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
   return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${fmtNum(c)}c</button></div>`}).join(''):'';
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Role Upgrades';
  const activeN=S.helpers.filter(h=>h.on).length,hsum=$('hsummary');
  if(hsum)hsum.textContent=S.helpers.length?`${activeN}/${S.helpers.length} working`:'None yet';
- const roleOrder=['planter','waterer','harvester','orchard','shore','hauler'].filter(j=>S.helpers.some(h=>h.job===j));
+ const roleOrder=['planter','waterer','harvester','orchard','shore','hauler'].filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
  $('hl').innerHTML=roleOrder.length?roleOrder.map(j=>{
   const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
   const onN=list.filter(e=>e.h.on).length;
@@ -125,7 +125,7 @@ function syncShopTabs(){
   b.classList.toggle('on',on);
   b.setAttribute('aria-selected',on?'true':'false');
   if(b.dataset.stab==='trees')b.textContent=tUn?'Trees':'Trees 🔒';
-  if(b.dataset.stab==='shore')b.textContent=sUn?'Shore':'Shore 🔒';
+  if(b.dataset.stab==='shore'){b.style.display=SHOW_SHORE?'':'none';b.textContent=sUn?'Shore':'Shore 🔒';}
  });
 }
 function sellHelper(i){
@@ -155,6 +155,7 @@ function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
   if(trOpen)$('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(!treeUnlocked(c)||S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
   return;
  }
+ if(shopTab==='shore'&&!SHOW_SHORE){shopTab='seeds';syncShopTabs();}
  if(shopTab==='shore'){
   const shOpen=shoreUnlocked();
   const sg='shore|'+(shOpen?1:0)+'|'+SHORE_TYPES.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+'|'+S.coins;if(sg===shopSig)return;shopSig=sg;
@@ -187,7 +188,7 @@ function renderChestModal(){
  const ch=activeChest;
  if(!S.chests.includes(ch)){closeModals();activeChest=null;return}
  const cur=ch.crop,k=cur?CROPS[cur]:null,cnt=cur?(S.b[cur]||0):0,ref=Math.round((ch.paid||0)*.75),pv=chestSellPreview(ch),total=ref+pv.val;
- const unlockedList=[...S.crops,...(treesUnlocked()?TREE_TYPES:[])];
+ const unlockedList=[...S.crops,...(treesUnlocked()?TREE_TYPES:[])].filter(c=>SHOW_SHORE||!CROPS[c]?.shore);
  const cg=[S.chests.indexOf(ch),cur||'',cnt,ch.autosell?1:0,ch.autobuy?1:0,S.chests.length,pv.val,unlockedList.join()].join('|');
  if(cg===chestSig)return;chestSig=cg;
  $('chest-title').textContent=k?k.n+' Chest':'Unassigned Chest';
@@ -214,7 +215,7 @@ function renderChestModal(){
 function invUpdate(){shopUpdate();renderChestModal();if(!$('inv').classList.contains('open'))return;
  const trOpen=treesUnlocked();
  const sig=ALLC.map(c=>S.b[c]+':'+S.h[c]+':'+(S.crops.has(c)||(CROPS[c].isTree&&trOpen))+':'+S.seeds[c]).join()+S.coins;if(sig===invSig)return;invSig=sig;
- let tot=0;$('invg').innerHTML=ALLC.map(c=>{const k=CROPS[c],n=S.b[c],un=S.crops.has(c)||(k.isTree&&(trOpen||n>0));tot+=n*k.sell;
+ let tot=0;$('invg').innerHTML=ALLC.filter(c=>SHOW_SHORE||!CROPS[c]?.shore).map(c=>{const k=CROPS[c],n=S.b[c],un=S.crops.has(c)||(k.isTree&&(trOpen||n>0));tot+=n*k.sell;
   return `<div class="slot ${un?(n?'':'empty'):'locked'}"><img src="${ASSETS[c+'_item.png']}"><span class="n">${un?n:''}</span><b>${un?k.n:'???'}</b><small>${un?fmtNum(k.sell)+'c · '+k.t+'s':'Locked'}</small>${un?`<button data-s="${c}" ${n?'':'disabled'}>${n?'Sell '+fmtNum(n*k.sell)+'c':'Empty'}</button>`:''}</div>`}).join('');
  $('invt').textContent=fmtNum(tot);$('sellall').disabled=!tot;
  $('invg').querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>sellCrop(b.dataset.s))}
@@ -325,7 +326,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v102';
+const APP_VER = 'mossvile-v103';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
