@@ -77,6 +77,8 @@ function farmerThink(h){
    const treesWithChest=readyTrees.filter(tr=>chestFor(tr.type));
    if(treesWithChest.length){const tr=treesWithChest.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'harvest_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.8}}
    if(readyTrees.length)S.missingChest=readyTrees[0].type;
+   const tendTrees=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.p<1&&(!tr._tendCd||NOW>=tr._tendCd));
+   if(tendTrees.length){const tr=tendTrees.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'tend_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.7}}
   }
  }
  if(canShore){
@@ -109,6 +111,8 @@ function farmerThink(h){
    const anySS=pickSeed(false,true);
    if(anySS&&!chestFor(anySS))S.missingChest=anySS;
   }
+  const tendShore=P.filter(p=>p.shore&&p.crop&&p.p<1&&(!p._tendCd||NOW>=p._tendCd));
+  if(tendShore.length){const p=nearestPlot(h,tendShore);return {t:'tend_shore',p,pt:plotPt(p),d:.65}}
  }
  if(canHarvest){
   const nearDrop=(list)=>{let b=null,bd=1e9;for(const d of list){const dd=dist(h.x,h.y,d);if(dd<bd){bd=dd;b=d}}return b};
@@ -184,7 +188,7 @@ function checkSafetyNet(){
  saveGame();
  return true;
 }
-const LBL={plant:['Going to plant','Planting'],water:['Going to water','Watering'],harvest:['Going to harvest','Harvesting'],harvest_tree:['Going to tree','Picking fruit'],pickup:['Picking up crop','Grabbing crop'],deliver:['Heading to storage','Dropping off'],fetch:['Going for seeds','Taking seeds'],return_seeds:['Returning seeds','Storing seeds'],to_cart_pick:['Heading to chest','Loading bundle'],to_cart_drop:['Hauling to cart','Loading cart']};
+const LBL={plant:['Going to plant','Planting'],water:['Going to water','Watering'],harvest:['Going to harvest','Harvesting'],harvest_tree:['Going to tree','Picking fruit'],tend_tree:['Going to tend','Tending tree'],tend_shore:['Going to mist','Misting crop'],pickup:['Picking up crop','Grabbing crop'],deliver:['Heading to storage','Dropping off'],fetch:['Going for seeds','Taking seeds'],return_seeds:['Returning seeds','Storing seeds'],to_cart_pick:['Heading to chest','Loading bundle'],to_cart_drop:['Hauling to cart','Loading cart']};
 function validTask(tk){
  if(tk.t==='to_cart_pick')return !!(tk.chest&&S.chests.includes(tk.chest)&&tk.chest.crop===tk.crop&&tk.chest.autosell&&(S.b[tk.crop]||0)>0&&tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
  if(tk.t==='to_cart_drop')return !!(tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
@@ -192,6 +196,8 @@ function validTask(tk){
  if(tk.t==='deliver')return !!(tk.chest&&S.chests.includes(tk.chest));
  if(tk.t==='pickup')return !!(tk.drop&&ITEM_DROPS.includes(tk.drop));
  if(tk.t==='harvest_tree')return !!(tk.tree&&S.trees.includes(tk.tree)&&tk.tree.p>=1);
+ if(tk.t==='tend_tree')return !!(tk.tree&&S.trees.includes(tk.tree)&&tk.tree.p<1);
+ if(tk.t==='tend_shore')return !!(tk.p&&PM.has(tk.p.x+','+tk.p.y)&&tk.p.crop&&tk.p.p<1);
  if(tk.t==='plant'&&tk.shore)return !PM.has(tk.tx+','+tk.ty)&&isShoreSand(tk.tx,tk.ty);
  const p=tk.p;if(!p)return true;if(!PM.has(p.x+','+p.y))return false;
  return tk.t==='plant'?p.till&&!p.crop:tk.t==='water'?p.crop&&p.p<1&&!p.wet:p.crop&&p.p>=1
@@ -216,6 +222,19 @@ function finishTask(h,tk){
   const qty=rollYield();
   for(let i=0;i<qty;i++)spawnDrop(c,p.x*T+T/2,p.y*T+T/2+8,false);
   if(p.shore){PM.delete(p.x+','+p.y);const idx=plots.indexOf(p);if(idx>=0)plots.splice(idx,1);}else{p.crop=null;p.p=0;p.wet=false;p.v=null;}
+ }
+ else if(tk.t==='tend_tree'&&tk.tree){
+  const tr=tk.tree;
+  tr.p=Math.min(1,tr.p+0.12);tr._tendCd=NOW+22;tr._b=.25;tr.claim=null;
+  burst(tr.x*T+32,tr.y*T+16,'#7dd38a',5,46,36);
+  pop(tr.x*T+32,tr.y*T-2,'+12%','#7dd38a');
+  if(typeof SND!=='undefined')SND.plant();
+ }
+ else if(tk.t==='tend_shore'&&p){
+  p.p=Math.min(1,p.p+0.12);p._tendCd=NOW+18;
+  burst(p.x*T+T/2,p.y*T+28,'#63b3ed',6,38,28);
+  pop(p.x*T+T/2,p.y*T+18,'+12%','#63b3ed');
+  if(typeof SND!=='undefined')SND.water();
  }
  else if(tk.t==='harvest_tree'&&tk.tree){
   const tr=tk.tree,c=tr.type;

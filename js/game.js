@@ -17,16 +17,16 @@ const CROPS={
  cabbage:{n:'Cabbage',t:245,seed:220,sell:315,u:65000},
  sweetpotato:{n:'Sweet Potato',t:290,seed:300,sell:445,u:115000},
  pumpkin:{n:'Pumpkin',t:340,seed:420,sell:640,u:200000},
- apple:{n:'Apple',t:460,seed:0,sell:580,u:0,treeCost:275000,isTree:true},
- orange:{n:'Orange',t:520,seed:0,sell:760,u:0,treeCost:425000,isTree:true},
- lemon:{n:'Lemon',t:580,seed:0,sell:980,u:0,treeCost:650000,isTree:true},
- peach:{n:'Peach',t:650,seed:0,sell:1260,u:0,treeCost:980000,isTree:true},
- cherry:{n:'Cherry',t:720,seed:0,sell:1620,u:0,treeCost:1500000,isTree:true},
- sugarcane:{n:'Sugar Cane',t:300,seed:1200,sell:1750,u:2200000,shore:true},
- mint:{n:'Mint',t:340,seed:1650,sell:2280,u:3200000,shore:true},
- cranberry:{n:'Cranberry',t:390,seed:2200,sell:2950,u:4600000,shore:true},
- ginger:{n:'Ginger',t:440,seed:2900,sell:3800,u:6500000,shore:true},
- rhubarb:{n:'Rhubarb',t:500,seed:3800,sell:4900,u:9200000,shore:true}
+ apple:{n:'Apple',t:160,seed:0,sell:205,u:0,treeCost:275000,isTree:true},
+ orange:{n:'Orange',t:180,seed:0,sell:265,u:0,treeCost:425000,isTree:true},
+ lemon:{n:'Lemon',t:200,seed:0,sell:340,u:0,treeCost:650000,isTree:true},
+ peach:{n:'Peach',t:225,seed:0,sell:440,u:0,treeCost:980000,isTree:true},
+ cherry:{n:'Cherry',t:250,seed:0,sell:565,u:0,treeCost:1500000,isTree:true},
+ sugarcane:{n:'Sugar Cane',t:115,seed:460,sell:670,u:2200000,shore:true},
+ mint:{n:'Mint',t:130,seed:630,sell:875,u:3200000,shore:true},
+ cranberry:{n:'Cranberry',t:150,seed:845,sell:1135,u:4600000,shore:true},
+ ginger:{n:'Ginger',t:170,seed:1120,sell:1470,u:6500000,shore:true},
+ rhubarb:{n:'Rhubarb',t:195,seed:1480,sell:1915,u:9200000,shore:true}
 };
 const emptyCrops=()=>Object.fromEntries(Object.keys(CROPS).map(k=>[k,0]));
 function fmtNum(n){
@@ -467,12 +467,12 @@ function drawHelper(h){const im=IM[HELP[h.job].img]||IM.planter;if(!im)return;
  g.save();g.translate(dx,dy-30);
  if(!isHeld&&!isWork&&h.state!=='move'&&!(h.dropT>0)&&!h.wpt){const br=Math.sin(NOW*2.2+h.x*.05)*.025;g.scale(1-br*.6,1+br)}
  if(isHeld)g.rotate(Math.sin(NOW*16)*.16);
- else if(tt==='harvest'){
+ else if(tt==='harvest'||tt==='tend_tree'){
   const dirS=h.dir==='W'?1:-1;
   g.rotate((tug*.12+yank*.28)*dirS);
   const sy=1+Math.max(0,tug)*.08+yank*.14;
   g.scale(1/sy,sy);
- }else if(tt==='water'){
+ }else if(tt==='water'||tt==='tend_shore'){
   g.rotate(Math.sin(NOW*9)*.09);
   if(Math.random()<.16)fx.push({x:h.x+(Math.random()-.5)*18,y:h.y-18,vx:(Math.random()-.5)*28,vy:-12-Math.random()*22,c:'#63b3ed',sz:2.2,a:0,life:.32});
  }else if(tt==='plant'){
