@@ -219,7 +219,7 @@ function renderChestModal(){
  $('chest-title').textContent=k?k.n+' Chest':'Unassigned Chest';
  $('chest-body').innerHTML=
   `<div class="chest-cur">${k?`<img src="${ASSETS[cur+'_item.png']}">`:''}<div class="cinfo"><b>${k?k.n:'Pick a crop'}</b><small>${k?`${cnt} stored · sells ${fmtNum(k.sell)}c each`:'Assign this chest so helpers know where to drop crops.'}</small></div>${k?`<button class="accent sm" id="chest-sell" ${cnt?'':'disabled'}>${cnt?'Sell '+fmtNum(cnt*k.sell)+'c':'Empty'}</button>`:''}</div>`
-  +(k?`<label class="switch-row" style="padding:6px 2px"><span>Auto-sell ${k.n} <small class="dim">${S.helpers.some(h=>h.job==='hauler'&&h.on)?'(+25% cart bonus)':'(needs Hauler)'}</small></span><input type="checkbox" id="chest-auto" ${ch.autosell?'checked':''}><i class="sw"></i></label>${k.isTree?'':`<label class="switch-row" style="padding:6px 2px"><span>Auto-buy ${k.n} seeds</span><input type="checkbox" id="chest-autobuy" ${ch.autobuy?'checked':''}><i class="sw"></i></label>`}`:'')
+  +(k?`<label class="switch-row" style="padding:6px 2px"><span>Auto-sell ${k.n} <small class="dim">${S.helpers.some(h=>h.job==='hauler'&&h.on)?'(+25% cart bonus)':'(needs Hauler)'}</small></span><input type="checkbox" id="chest-auto" ${ch.autosell?'checked':''}><i class="sw"></i></label><label class="switch-row" style="padding:6px 2px"><span>Auto-buy ${k.n} ${k.isTree?'saplings':'seeds'}</span><input type="checkbox" id="chest-autobuy" ${ch.autobuy?'checked':''}><i class="sw"></i></label>`:'')
   +`<h3 class="m-sub">Item frame</h3>`
   +`<div class="cpick">${unlockedList.map(c=>`<button class="${c===cur?'on':''}" data-cc="${c}" ${pv.val>0&&c!==cur?'disabled title="Sell or haul stored crops first"':''}><img src="${ASSETS[c+'_item.png']}"><b>${CROPS[c].n}</b></button>`).join('')}</div>`
   +`<div class="chest-foot"><span class="dim" style="font-size:11px">${pv.val>0?'Empty chest first to switch crops':(S.chests.length>1?'Only 1 crop per chest':'Keep at least 1 chest')}</span><button class="danger-ghost sm" id="chest-del" ${S.chests.length>1?'':'disabled'}>${total>0?'Remove (+'+fmtNum(total)+'c)':'Remove chest'}</button></div>`;
@@ -352,7 +352,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v122';
+const APP_VER = 'mossvile-v123';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

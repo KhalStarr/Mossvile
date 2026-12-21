@@ -210,8 +210,15 @@ function drawFruitTree(tr,preview){
 }
 function pickSapling(requireChest=true){
  const list=TREE_TYPES.filter(c=>treeUnlocked(c)&&(S.seeds[c]||0)>0&&(!requireChest||chestFor(c)));
- if(!list.length)return null;
- return list[Math.floor(Math.random()*list.length)];
+ if(list.length)return list[Math.floor(Math.random()*list.length)];
+ const auto=S.chests.filter(ch=>ch.crop&&CROPS[ch.crop]?.isTree&&treeUnlocked(ch.crop)&&ch.autobuy&&S.coins>=CROPS[ch.crop].seed).map(ch=>ch.crop);
+ if(auto.length){
+  const pick=auto[Math.floor(Math.random()*auto.length)];
+  S.coins-=CROPS[pick].seed;
+  S.seeds[pick]=(S.seeds[pick]||0)+1;
+  return pick;
+ }
+ return null;
 }
 function harvestTree(tr){
  if(!tr)return false;
