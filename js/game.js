@@ -734,11 +734,11 @@ function stepCarts(dt){
    const carryAuto=S.helpers.some(h=>h.job==='hauler'&&h.on&&ccTotal(h.cc)>0);
    if(!moreAuto&&!carryAuto){
     lead.waitT+=dt;
-    if(lead.waitT>=5.5)sendCart();
+    if(lead.waitT>=3.5)sendCart();
    }else{lead.waitT=0}
   }else{lead.waitT=0}
  }else if(lead.state==='out'){
-  lead.x+=235*dt;
+  lead.x+=280*dt;
   for(let i=1;i<ac.length;i++){ac[i].x=lead.x-i*TRAIN_GAP;ac[i].state='out'}
   if(Math.random()<dt*16){
    fx.push({x:tail.x-26,y:cy+12+(Math.random()-.5)*6,vx:-14-Math.random()*14,vy:-10-Math.random()*14,c:'#d9c8a6',sz:2.4,a:0,life:.35,g:20});
@@ -754,7 +754,7 @@ function stepCarts(dt){
    saveGame();
   }
  }else if(lead.state==='in'){
-  lead.x-=220*dt;
+  lead.x-=265*dt;
   for(let i=1;i<ac.length;i++){ac[i].x=lead.x-i*TRAIN_GAP;ac[i].state='in'}
   if(lead.x<=park){
    lead.x=park;lead.state='idle';lead._b=.2;

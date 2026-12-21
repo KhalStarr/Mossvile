@@ -70,7 +70,7 @@ function farmerThink(h){
    if(tot<hCap(h)&&moreTr.length){const tr=moreTr.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'harvest_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.8}}
    const ch=chestFor(cf.crop);
    if(!ch){S.missingChest=cf.crop;return null}
-   return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.5};
+   return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.4};
   }else{
    if(fruitDrops.length){const dr=nearDrop(fruitDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const readyTrees=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.p>=1);
@@ -78,7 +78,7 @@ function farmerThink(h){
    if(treesWithChest.length){const tr=treesWithChest.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'harvest_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.8}}
    if(readyTrees.length)S.missingChest=readyTrees[0].type;
    const tendTrees=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.p<1&&(!tr._tendCd||NOW>=tr._tendCd));
-   if(tendTrees.length){const tr=tendTrees.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'tend_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.7}}
+   if(tendTrees.length){const tr=tendTrees.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);tr.claim=h;return {t:'tend_tree',tree:tr,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.55}}
   }
  }
  if(canShore){
@@ -88,22 +88,22 @@ function farmerThink(h){
   if(tot>0){
    if(tot<hCap(h)&&shoreDrops.length){const dr=nearDrop(shoreDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const more=P.filter(p=>p.shore&&p.crop&&chestFor(p.crop)&&p.p>=1);
-   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.7}}
+   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.55}}
    const ch=chestFor(cf.crop);
    if(!ch){S.missingChest=cf.crop;return null}
-   return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.5};
+   return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.4};
   }
   if(shoreDrops.length){const dr=nearDrop(shoreDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
   const shoreReady=P.filter(p=>p.shore&&p.crop&&p.p>=1);
   const shoreWithChest=shoreReady.filter(p=>chestFor(p.crop));
-  if(shoreWithChest.length){const p=nearestPlot(h,shoreWithChest);return {t:'harvest',p,pt:plotPt(p),d:.7}}
+  if(shoreWithChest.length){const p=nearestPlot(h,shoreWithChest);return {t:'harvest',p,pt:plotPt(p),d:.55}}
   if(shoreReady.length)S.missingChest=shoreReady[0].crop;
   const shoreSpots=findShoreSpots();
   if(cs&&cs.n>0&&CROPS[cs.crop]?.shore){
    if(shoreSpots.length){const p=nearestPlot(h,shoreSpots);return {t:'plant',shore:true,tx:p.x,ty:p.y,pt:plotPt(p),d:.5}}
    const rch=chestFor(cs.crop);
    if(!rch){S.missingChest=cs.crop;return null}
-   return {t:'return_seeds',chest:rch,crop:cs.crop,pt:chestStand(rch),d:.5};
+   return {t:'return_seeds',chest:rch,crop:cs.crop,pt:chestStand(rch),d:.4};
   }
   if(!cs&&shoreSpots.length){
    const ssc=pickSeed(true,true);
@@ -121,34 +121,34 @@ function farmerThink(h){
   if(tot>0){
    if(tot<hCap(h)&&freeDrops.length){const dr=nearDrop(freeDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const more=P.filter(p=>p.till&&!p.shore&&p.crop&&chestFor(p.crop)&&p.p>=1);
-   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.7}}
+   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.55}}
    const ch=chestFor(cf.crop);
    if(!ch){S.missingChest=cf.crop;return null}
-   return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.5};
+   return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.4};
   }else{
    if(freeDrops.length){const dr=nearDrop(freeDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const allReady=P.filter(p=>p.till&&!p.shore&&p.crop&&p.p>=1);
    const withChest=allReady.filter(p=>chestFor(p.crop));
-   if(withChest.length){const p=nearestPlot(h,withChest);return {t:'harvest',p,pt:plotPt(p),d:.7}}
+   if(withChest.length){const p=nearestPlot(h,withChest);return {t:'harvest',p,pt:plotPt(p),d:.55}}
    if(allReady.length)S.missingChest=allReady[0].crop;
   }
  }
  if(canWater){
   const dry=P.filter(p=>p.till&&!p.shore&&p.crop&&p.p<1&&!p.wet);
-  if(dry.length){const p=nearestPlot(h,dry);return {t:'water',p,pt:plotPt(p),d:.7}}
+  if(dry.length){const p=nearestPlot(h,dry);return {t:'water',p,pt:plotPt(p),d:.55}}
  }
  if(canPlant){
   const empty=P.filter(p=>p.till&&!p.shore&&!p.crop);
   if(cs&&cs.n>0&&!CROPS[cs.crop]?.shore){
-   if(empty.length){const p=nearestPlot(h,empty);return {t:'plant',p,pt:plotPt(p),d:.5}}
+   if(empty.length){const p=nearestPlot(h,empty);return {t:'plant',p,pt:plotPt(p),d:.4}}
    const rch=chestFor(cs.crop);
    if(!rch){S.missingChest=cs.crop;return null}
-   return {t:'return_seeds',chest:rch,crop:cs.crop,pt:chestStand(rch),d:.5};
+   return {t:'return_seeds',chest:rch,crop:cs.crop,pt:chestStand(rch),d:.4};
   }
   if(job==='planter'&&!cs){
    if(empty.length){
     const sc=pickSeed(true,false);
-    if(sc){const fch=chestFor(sc);return {t:'fetch',crop:sc,chest:fch,pt:chestStand(fch),d:.6,need:empty.length}}
+    if(sc){const fch=chestFor(sc);return {t:'fetch',crop:sc,chest:fch,pt:chestStand(fch),d:.45,need:empty.length}}
     const anyS=pickSeed(false,false);
     if(anyS&&!chestFor(anyS))S.missingChest=anyS;
     else if(!anyS&&checkSafetyNet()){const rc=pickSeed(true,false);if(rc){const fch=chestFor(rc);return {t:'fetch',crop:rc,chest:fch,pt:chestStand(fch),d:.6,need:empty.length}}}
@@ -157,7 +157,7 @@ function farmerThink(h){
  }
  if(job==='hauler'){
   const c=nearestOpenCart(h),tot=ccTotal(cc);
-  if(tot>0&&c)return {t:'to_cart_drop',cart:c,pt:cartStandOf(c),d:.35};
+  if(tot>0&&c)return {t:'to_cart_drop',cart:c,pt:cartStandOf(c),d:.28};
   if(c&&tot===0){
    const autos=S.chests.filter(ch=>ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
    if(autos.length){
@@ -169,7 +169,7 @@ function farmerThink(h){
      const score=diff*10000+amt*10-d*.01;
      if(score>bestScore){bestScore=score;b=ch}
     }
-    return {t:'to_cart_pick',chest:b,crop:b.crop,cart:c,pt:chestStand(b),d:.35};
+    return {t:'to_cart_pick',chest:b,crop:b.crop,cart:c,pt:chestStand(b),d:.28};
    }
   }
   return null;
