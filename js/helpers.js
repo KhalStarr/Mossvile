@@ -153,7 +153,8 @@ function farmerThink(h){
  }
  if(job==='hauler'){
   const c=nearestOpenCart(h),tot=ccTotal(cc);
-  if(c&&tot<hCap(h)&&tot<c.cap-cartLoadCount(c)){
+  if(tot>0&&c)return {t:'to_cart_drop',cart:c,pt:cartStandOf(c),d:.35};
+  if(c&&tot===0){
    const autos=S.chests.filter(ch=>ch.crop&&ch.autosell&&(S.b[ch.crop]||0)>0);
    if(autos.length){
     let b=null,bestScore=-1e9;
@@ -167,7 +168,6 @@ function farmerThink(h){
     return {t:'to_cart_pick',chest:b,crop:b.crop,cart:c,pt:chestStand(b),d:.35};
    }
   }
-  if(tot>0&&c)return {t:'to_cart_drop',cart:c,pt:cartStandOf(c),d:.35};
   return null;
  }
  return null;
