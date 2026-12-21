@@ -1,6 +1,6 @@
 /* ui */
 const $=id=>document.getElementById(id);let sig='';
-const hireCost=job=>Math.round(HELP[job].base*Math.pow(1.48,Math.max(0,S.hired-1)));
+const hireCost=job=>Math.round(HELP[job].base*Math.pow(1.28,Math.max(0,S.hired-1)));
 const ownedSeeds=()=>Object.keys(CROPS).filter(c=>!CROPS[c].isTree&&(S.seeds[c]||0)>0);
 function buildToggle(v){
   const el=$('build-pop');if(!el)return;
@@ -325,7 +325,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v99';
+const APP_VER = 'mossvile-v100';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

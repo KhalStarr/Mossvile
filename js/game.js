@@ -13,10 +13,10 @@ const CROPS={
  onion:{n:'Onion',t:108,seed:55,sell:76,u:4200},
  beetroot:{n:'Beetroot',t:140,seed:80,sell:108,u:9000},
  cucumber:{n:'Cucumber',t:180,seed:115,sell:152,u:18500},
- greenbean:{n:'Green Beans',t:225,seed:160,sell:210,u:35000},
- cabbage:{n:'Cabbage',t:275,seed:220,sell:285,u:65000},
- sweetpotato:{n:'Sweet Potato',t:335,seed:300,sell:390,u:115000},
- pumpkin:{n:'Pumpkin',t:400,seed:420,sell:540,u:200000},
+ greenbean:{n:'Green Beans',t:205,seed:160,sell:225,u:35000},
+ cabbage:{n:'Cabbage',t:245,seed:220,sell:315,u:65000},
+ sweetpotato:{n:'Sweet Potato',t:290,seed:300,sell:445,u:115000},
+ pumpkin:{n:'Pumpkin',t:340,seed:420,sell:640,u:200000},
  apple:{n:'Apple',t:460,seed:0,sell:580,u:0,treeCost:275000,isTree:true},
  orange:{n:'Orange',t:520,seed:0,sell:760,u:0,treeCost:425000,isTree:true},
  lemon:{n:'Lemon',t:580,seed:0,sell:980,u:0,treeCost:650000,isTree:true},
@@ -43,7 +43,7 @@ const AREA_SIZES=[[8,7],[10,9],[12,11],[16,11],[20,11],[24,11],[28,11]];
 const LAND_COST=[350,1200,3500,9500,24000,55000];
 const MAX_CARTS=10,CART_COSTS=[0,4000,12000,32000,75000,165000,350000,720000,1450000,2900000],CART_BONUS=1.25,CART_FULL_BONUS=1.15;
 const cartCapEach=()=>25+((S.cartCapLv||0)*15);
-const cartCapCost=()=>Math.round(5000*Math.pow(1.95,S.cartCapLv||0));
+const cartCapCost=()=>Math.round(5000*Math.pow(1.58,S.cartCapLv||0));
 const rectOf=i=>{const [w,h]=AREA_SIZES[Math.min(i,AREA_SIZES.length-1)],x0=CX-Math.floor(w/2);return [x0,TOP_Y,x0+w-1,TOP_Y+h-1]};
 const inR=(x,y,r)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
 const unlocked=(x,y)=>inR(x,y,rectOf(S.land));
