@@ -222,6 +222,7 @@ function genWorld(){
  const addProp=(key,tx,ty,sc)=>{
   const id=tx+','+ty+':'+key;if(clearedP[id])return;
   const o={id,k:key,tx,ty,x:tx*T+T/2+(hash(tx,ty,77)-.5)*34,y:ty*T+T-2+(hash(tx,ty,78)-.5)*22,sc,flip:hash(tx,ty,79)>.5,sway:hash(tx,ty,88)*6.28,w:0,h:0};
+  if(key.startsWith('nm'))o.cl=flowerCluster(tx,ty,2+Math.floor(hash(tx,ty,92)*3),30,7);
   if(key.startsWith('nw'))o.cl=flowerCluster(tx,ty,3+Math.floor(hash(tx,ty,91)*4),46,0);
   WORLD_PROPS.push(o);CLUT[ty*W+tx]=o;BLK[ty*W+tx]|=1;
  };
@@ -265,14 +266,14 @@ function genWorld(){
    else addDecor(tx,ty,leaf,1,1.2,1.7,1);
    continue;
   }
-  const pTree=nearHome?0:forest*(.6+.18*_vn(tx*.5,ty*.5,3));
+  const pTree=nearHome?0:forest*(.72+.2*_vn(tx*.5,ty*.5,3));
   if(u<pTree){addTree(tx,ty);}
   else{
-   const sc=nearHome?.45:1;
+   const sc=nearHome?.75:1;
    const pRock=(rock>.62?.30:.025)*sc,
-         pFlower=(.14+.5*_smooth(.36,.6,flo))*(1-forest*.45)*sc,
-         pMush=(.03+mois*.07+forest*.14)*sc,pStump=(.012+forest*.06)*sc,
-         pGrass=(.42-forest*.1)*sc,pTwig=(.045+forest*.07)*sc,pMound=.012*sc,pReed=.0*sc;
+         pFlower=(.2+.55*_smooth(.34,.58,flo))*(1-forest*.45)*sc,
+         pMush=(.05+mois*.1+forest*.16)*sc,pStump=(.015+forest*.07)*sc,
+         pGrass=(.52-forest*.1)*sc,pTwig=(.07+forest*.08)*sc,pMound=.012*sc,pReed=.0*sc;
    let c=0;const r=u3;
    if(roll<(c+=pRock))addProp(pick(rockKeys,u2),tx,ty,1.0+r*.8);
    else if(roll<(c+=pFlower))addProp(pick(wfl,u2),tx,ty,1.0+r*.5);
@@ -284,14 +285,18 @@ function genWorld(){
   }
   // ground litter everywhere wild: leaves/acorns/pinecones under trees, petals + twigs in the open
   const underTree=isTreeAt(tx,ty)||isTreeAt(tx-1,ty)||isTreeAt(tx+1,ty)||isTreeAt(tx,ty-1)||isTreeAt(tx,ty+1);
-  const dr=hash(tx,ty,205);
-  if(underTree&&!nearHome){
-   if(dr<.6)addDecor(tx,ty,dr<.2?acorn:dr<.4?pine:leaf,1+(dr<.15?1:0),dr<.4?1.3:1.2,dr<.4?1.8:1.7,2);
-  }else if(!nearHome||dr<.3){
-   if(dr<.2)addDecor(tx,ty,wfl,1,.7,1.0,3);
-   else if(dr<.55)addDecor(tx,ty,['nr1','nr4'],1+(hash(tx,ty,207)<.5?1:0),.32,.6,6);
-   else if(dr<.65)addDecor(tx,ty,leaf,1,1.1,1.6,4);
-   else if(dr<.72)addDecor(tx,ty,twig,1,.9,1.3,5);
+  const dr=hash(tx,ty,205),dr2=hash(tx,ty,208);
+  if(!nearHome||dr<.5){
+   if(underTree){
+    if(dr<.75)addDecor(tx,ty,dr<.25?acorn:dr<.5?pine:leaf,1+(dr<.3?1:0),dr<.5?1.3:1.2,dr<.5?1.8:1.7,2);
+    if(dr2<.6)addDecor(tx,ty,['nr1','nr4'],1+(dr2<.25?1:0),.3,.55,6);
+   }else{
+    if(dr<.3)addDecor(tx,ty,wfl,1,.7,1.0,3);
+    else if(dr<.55)addDecor(tx,ty,leaf,1,1.1,1.6,4);
+    else if(dr<.65)addDecor(tx,ty,twig,1,.9,1.3,5);
+    // overgrown grass carpet: tufts nearly everywhere
+    if(dr2<.8)addDecor(tx,ty,['nr1','nr4'],1+(dr2<.45?1:0)+(dr2<.15?1:0),.3,.62,6);
+   }
   }
  }
  const fr=_rng(WORLD_SEED+5);
