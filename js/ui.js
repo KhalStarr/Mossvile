@@ -255,6 +255,7 @@ document.querySelectorAll('#map-bar .map-pill[data-map]').forEach(b=>b.onclick=(
 $('btn-helpers').onclick=()=>openModal('m-helpers');
 $('btn-land').onclick=()=>openModal('m-land');
 if($('btn-settings'))$('btn-settings').onclick=()=>{syncSndBtn();syncDevBtn();openModal('m-settings')};
+if($('btn-stats'))$('btn-stats').onclick=()=>{renderStatsModal();openModal('m-stats')};
 document.querySelectorAll('.mclose').forEach(b=>b.onclick=closeModals);
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('pointerdown',e=>{if(e.target===m)closeModals()}));
 function invToggle(v){const open=v===undefined?!$('inv').classList.contains('open'):v;if(open){closeModals();buildToggle(false)}$('inv').classList.toggle('open',open);invSig='';invUpdate()}
@@ -277,7 +278,27 @@ function enterGame() {
   if (typeof tutUpdate === 'function') tutUpdate(true);
   ui(true);
   frameFarm(true);
+  showAwayRecap();
 }
+function fmtAwayTime(sec){
+  if(sec>=3600){const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);return m?h+'h '+m+'m':h+'h'}
+  const m=Math.max(1,Math.floor(sec/60));return m+'m';
+}
+let _awayTimer=null;
+function showAwayRecap(){
+  const rec=window._awayRecap,el=$('away-card');
+  if(!rec||!el)return;
+  window._awayRecap=null;
+  const parts=[`Away for <b>${fmtAwayTime(rec.sec)}</b>`];
+  if(rec.ripe>0)parts.push(`<span style="color:#7dd38a">${rec.ripe} ripe &amp; ready</span>`);
+  else if(rec.grew>0)parts.push(`${rec.grew} grew while you were gone`);
+  else parts.push('Your farm stayed cozy and rested.');
+  $('away-body').innerHTML=parts.join(' · ');
+  el.style.display='flex';
+  if(_awayTimer)clearTimeout(_awayTimer);
+  _awayTimer=setTimeout(()=>{el.style.display='none'},9000);
+}
+if($('away-x'))$('away-x').onclick=()=>{const el=$('away-card');if(el)el.style.display='none';if(_awayTimer){clearTimeout(_awayTimer);_awayTimer=null}};
 function returnToTitle() {
   saveGame();
   closeModals();
@@ -355,7 +376,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossville-v136';
+const APP_VER = (typeof self !== 'undefined' && self.MOSSVILLE_VER) ? self.MOSSVILLE_VER : 'mossville-v137';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
@@ -367,10 +388,10 @@ async function checkLiveUpdate(manual){
     return;
   }
   try{
-    const res=await fetch('sw.js?t='+Date.now(),{cache:'no-store'});
+    const res=await fetch('js/version.js?t='+Date.now(),{cache:'no-store'});
     if(!res.ok)return;
     const body=await res.text();
-    const m=body.match(/const\s+CACHE\s*=\s*['"]([^'"]+)['"]/);
+    const m=body.match(/MOSSVILLE_VER\s*=\s*['"]([^'"]+)['"]/);
     if(!m)return;
     _liveVer=m[1];
     if(_liveVer!==APP_VER){
@@ -538,3 +559,33 @@ if($('tut-next'))$('tut-next').onclick=()=>{
   if(S.tutStep>=TUT_STEPS.length-1)tutFinish();
   else{S.tutStep++;saveGame();tutUpdate(true)}
 };
+
+function renderStatsModal(){
+  const body=$('stats-body');if(!body)return;
+  const allMaps={crop:MAP_STORE.crop,orchard:MAP_STORE.orchard,flower:MAP_STORE.flower};
+  allMaps[ACTIVE_MAP]=captureMapState();
+  let totalHarvest=0;
+  for(const m of Object.values(allMaps)){if(m&&m.h)for(const v of Object.values(m.h))totalHarvest+=(Number(v)||0);}
+  const cropUn=SEEDC.filter(c=>(allMaps.crop&&allMaps.crop.crops&&allMaps.crop.crops.includes(c))).length;
+  const treeSet=new Set([...((allMaps.orchard&&allMaps.orchard.unlockedTrees)||[]),...((allMaps.orchard&&allMaps.orchard.trees)||[]).map(t=>t.type)]);
+  const treeUn=TREE_TYPES.filter(c=>treeSet.has(c)).length;
+  const flowUn=FLOWERC.filter(c=>(allMaps.flower&&allMaps.flower.crops&&allMaps.flower.crops.includes(c))).length;
+  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
+  const helpersN=S.helpers.filter(visHelper).length;
+  const bar=(n,max)=>`<div class="bar"><i style="width:${Math.round((n/Math.max(1,max))*100)}%"></i></div>`;
+  body.innerHTML=`
+    <div class="stats-grid">
+      <div class="stat-tile"><small>Lifetime Harvest</small><b class="num">${fmtNum(totalHarvest)}</b></div>
+      <div class="stat-tile"><small>Active Coins</small><b class="num" style="color:var(--gold)">${S.dev?'∞':fmtNum(S.coins)}</b></div>
+      <div class="stat-tile"><small>Helpers Here</small><b class="num">${helpersN}</b></div>
+      <div class="stat-tile"><small>Cart Train Cap</small><b class="num">${trainCap()}</b></div>
+    </div>
+    <h3 class="m-sub" style="margin-top:8px">Collection</h3>
+    <div class="set-card">
+      <div class="stat-row"><span>Crop Farm seeds</span><b class="num">${cropUn} / ${SEEDC.length}</b></div>${bar(cropUn,SEEDC.length)}
+      <div class="stat-row"><span>Orchard fruit trees</span><b class="num">${treeUn} / ${TREE_TYPES.length}</b></div>${bar(treeUn,TREE_TYPES.length)}
+      <div class="stat-row"><span>Flower Meadow blooms</span><b class="num">${flowUn} / ${FLOWERC.length}</b></div>${bar(flowUn,FLOWERC.length)}
+      <div class="stat-row"><span>Current farm land</span><b class="num">${area} / ${maxArea} tiles</b></div>${bar(area,maxArea)}
+    </div>
+  `;
+}

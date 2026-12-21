@@ -111,7 +111,36 @@ function ensurePlot(tx,ty){
 const IM={};const names=[];
 for(const c in CROPS){if(CROPS[c].isTree){names.push([c+'_item',c+'_item.png'],['tree_'+c,'tree_'+c+'.png']);}else{names.push([c+'_seed',c+'_seed.png'],[c+'_item',c+'_item.png']);for(let i=1;i<=4;i++)names.push([c+'_'+i,c+'_'+i+'.png']);}}
 names.push(['oak1','oak1.png'],['oak2','oak2.png'],['soil','soil_wang.png'],['fence_h','fence_h.png'],['fence_v','fence_v.png'],['planter','mossling_planter.png'],['waterer','mossling_waterer.png'],['harvester','mossling_harvester.png'],['orchard','mossling_orchard.png'],['hauler','mossling_hauler.png'],['flower','flower_grass.png'],['chest','chest.png'],['rail_v','rail_v.png'],['rail_stop','rail_stop.png'],['minecart','minecart.png'],['rail_h','rail_h.png'],['rail_stop_h','rail_stop_h.png'],['minecart_h','minecart_h.png'],['dirt_path','dirt_path_overlay.png'],['cobble_path','cobble_path_overlay.png'],['bench_N','bench_north.webp'],['bench_S','bench_south.webp'],['bench_E','bench_east.webp'],['bench_W','bench_west.webp'],['grass_sand','grass_sand_wang.png'],['pond','pond_wang.png'],['sand_water','sand_water_wang.png']);
-addEventListener('load',()=>{Promise.all(names.map(([k,f])=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=r;i.src=ASSETS[f]}))).then(start)});
+const _PACK_LOADED={core:true,orchard:false,flower:false,shore:false};
+const _PACK_PROM={};
+function loadImgEntry(k,f){if(IM[k]||!ASSETS[f])return Promise.resolve();return new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=r;i.src=ASSETS[f]})}
+function ensurePack(pack){
+ if(_PACK_LOADED[pack])return Promise.resolve();
+ if(_PACK_PROM[pack])return _PACK_PROM[pack];
+ const art=(typeof self!=='undefined'&&self.MOSSVILLE_ART)?self.MOSSVILLE_ART:'art159';
+ _PACK_PROM[pack]=new Promise(res=>{
+  const s=document.createElement('script');
+  s.src='js/assets_'+pack+'.js?v='+art;
+  s.onload=()=>{
+   _PACK_LOADED[pack]=true;
+   const jobs=names.filter(([k,f])=>!IM[k]&&ASSETS[f]).map(([k,f])=>loadImgEntry(k,f));
+   Promise.all(jobs).then(()=>{if(typeof shopSig!=='undefined')shopSig='';if(typeof invSig!=='undefined')invSig='';if(typeof chestSig!=='undefined')chestSig='';res()});
+  };
+  s.onerror=()=>res();
+  document.head.appendChild(s);
+ });
+ return _PACK_PROM[pack];
+}
+addEventListener('load',()=>{
+ let initPack=null;
+ try{const raw=localStorage.getItem('hollowbloom_save2');if(raw){const d=JSON.parse(raw);if(d&&d.activeMap==='orchard')initPack='orchard';else if(d&&d.activeMap==='flower')initPack='flower';}}catch(_){}
+ const boot=initPack?ensurePack(initPack):Promise.resolve();
+ boot.then(()=>Promise.all(names.filter(([k,f])=>ASSETS[f]).map(([k,f])=>loadImgEntry(k,f)))).then(()=>{
+  start();
+  const bg=()=>{if(initPack!=='orchard')ensurePack('orchard');if(initPack!=='flower')ensurePack('flower');if(SHOW_SHORE)ensurePack('shore')};
+  if(typeof requestIdleCallback==='function')requestIdleCallback(bg,{timeout:2500});else setTimeout(bg,1200);
+ });
+});
 const MT={0:15,1:9,2:8,3:1,4:4,5:5,6:13,7:0,8:3,9:14,10:7,11:2,12:11,13:10,14:12,15:16};
 const PMT={1:12,2:10,3:11,4:2,5:7,6:14,7:3,8:0,9:13,10:5,11:4,12:1,13:8,14:9,15:6};
 const TT={0:16,1:12,2:10,3:11,4:2,5:7,6:14,7:3,8:0,9:13,10:5,11:4,12:1,13:8,14:9,15:15};
@@ -124,54 +153,79 @@ const soilAt=(x,y)=>{const p=PM.get(x+','+y);return p&&isOn(p)&&p.till&&!p.shore
 const wetAt=(x,y)=>{const p=PM.get(x+','+y);return !!(p&&isOn(p)&&p.till&&!p.shore&&p.wet)};
 const deco=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=Math.sin(x*91.7+y*37.3)*1e4;if(r-Math.floor(r)<.07&&!(x>=CX-2&&x<=CX+2&&y>=TOP_Y&&y<=TOP_Y+4))deco.push([x,y])}
 function viewRect(m=0){const vw=cv.width/CAM.z,vh=cv.height/CAM.z;return [CAM.x-m,CAM.y-m,CAM.x+vw+m,CAM.y+vh+m]}
-let GRASS=null;
-function drawGround(){
- const sw=IM.soil;const tile=i=>[(i%5)*64,Math.floor(i/5)*64];
- const vr=viewRect(0),x0=Math.max(0,Math.floor(vr[0]/T)),x1=Math.min(W-1,Math.floor(vr[2]/T)),y0=Math.max(0,Math.floor(vr[1]/T)),y1=Math.min(H-1,Math.floor(vr[3]/T));
- if(!GRASS){const c=document.createElement('canvas');c.width=c.height=64;const [gx,gy]=tile(15);c.getContext('2d').drawImage(sw,gx,gy,64,64,0,0,64,64);GRASS=g.createPattern(c,'repeat')}
- g.fillStyle=GRASS;g.fillRect(x0*T,y0*T,(x1-x0+1)*T,(y1-y0+1)*T);
- for(const [x,y] of deco){if(x<x0||x>x1||y<y0||y>y1)continue;g.drawImage(IM.flower,x*T,y*T)}
- drawTufts(vr);if(S.map==='flower')drawMeadow(vr);drawYard();
- g.imageSmoothingEnabled=false;
- // Auto-tiled sand & water terrain
+let GRASS=null,_baseCv=null,_soilCv=null,_soilKey='';
+function _computeSoilKey(){
+ let h=plots.length*131+S.land*997+(S.map==='flower'?3:(S.map==='orchard'?7:11));
+ let pCnt=0,wCnt=0,sCnt=0;
+ for(const k in S.paths)pCnt=(pCnt+k.length+S.paths[k].charCodeAt(0))|0;
+ for(let i=0;i<plots.length;i++){const p=plots[i];if(p.till){h=(h+(p.x*31+p.y)*3)|0;if(p.wet){wCnt++;h=(h+(p.x*73+p.y*17))|0}}}
+ if(SHOW_SHORE){for(const k in S.sand)sCnt++;for(const k in S.water)sCnt+=1000;}
+ return h+'|'+pCnt+'|'+wCnt+'|'+sCnt+'|'+(IM.soilT?1:0)+(IM.wet?1:0)+(IM.dirt_path?1:0)+(IM.cobble_path?1:0);
+}
+function invalidateTerrain(){_soilKey=''}
+function _rebuildSoilCache(tile){
+ if(!_soilCv){_soilCv=document.createElement('canvas');_soilCv.width=W*T;_soilCv.height=H*T}
+ const sg=_soilCv.getContext('2d');
+ sg.clearRect(0,0,W*T,H*T);
+ sg.imageSmoothingEnabled=false;
+ const sw=IM.soil;
  if(SHOW_SHORE&&IM.grassSandT){
-  for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
+  for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){
    const m=sandAt(x-1,y-1)|sandAt(x,y-1)<<1|sandAt(x-1,y)<<2|sandAt(x,y)<<3;
    if(!m)continue;const [px,py]=tile(TT[m]);
-   g.drawImage(IM.grassSandT,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);
+   sg.drawImage(IM.grassSandT,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);
   }
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    if(!isShoreSand(x,y))continue;
-   const rg=g.createRadialGradient(x*T+32,y*T+32,8,x*T+32,y*T+32,44);
-   rg.addColorStop(0,'rgba(78,52,22,0.22)');
-   rg.addColorStop(1,'rgba(78,52,22,0.06)');
-   g.fillStyle=rg;g.fillRect(x*T,y*T,T,T);
+   const rg=sg.createRadialGradient(x*T+32,y*T+32,8,x*T+32,y*T+32,44);
+   rg.addColorStop(0,'rgba(78,52,22,0.22)');rg.addColorStop(1,'rgba(78,52,22,0.06)');
+   sg.fillStyle=rg;sg.fillRect(x*T,y*T,T,T);
   }
  }
  if(SHOW_SHORE&&(IM.pondT||IM.sandWaterT)){
-  for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
+  for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){
    const m=waterAt(x-1,y-1)|waterAt(x,y-1)<<1|waterAt(x-1,y)<<2|waterAt(x,y)<<3;
    if(!m)continue;
    const touchSand=sandAt(x-1,y-1)||sandAt(x,y-1)||sandAt(x-1,y)||sandAt(x,y);
    const wim=(touchSand&&IM.sandWaterT)?IM.sandWaterT:(IM.pondT||IM.sandWaterT);
    const [px,py]=tile(TT[m]);
-   g.drawImage(wim,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);
+   sg.drawImage(wim,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);
   }
  }
- // Auto-tiled paths (dirt under cobble, both under tilled soil)
  for(const [pk,pim] of [['dirt',IM.dirt_path],['cobble',IM.cobble_path]]){
   if(!pim)continue;
-  for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
+  for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){
    const m=pathAt(x-1,y-1,pk)|pathAt(x,y-1,pk)<<1|pathAt(x-1,y,pk)<<2|pathAt(x,y,pk)<<3;
    if(!m)continue;const [px,py]=tile(PMT[m]);
-   g.drawImage(pim,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);}}
- // Tilled soil
- for(let y=y0;y<=y1+1;y++)for(let x=x0;x<=x1+1;x++){
+   sg.drawImage(pim,px,py,64,64,x*T-32-.5,y*T-32-.5,65,65);
+  }
+ }
+ for(let y=0;y<=H;y++)for(let x=0;x<=W;x++){
   const m=soilAt(x-1,y-1)|soilAt(x,y-1)<<1|soilAt(x-1,y)<<2|soilAt(x,y)<<3;
   if(!m)continue;const [sx,sy]=tile(MT[m]);
   const cells=[[x-1,y-1],[x,y-1],[x-1,y],[x,y]];
   for(let q=0;q<4;q++){const c=cells[q],wet=wetAt(c[0],c[1]),qx=(q&1)*32,qy=(q>>1)*32;
-   g.drawImage(wet?IM.wet:(IM.soilT||sw),sx+qx,sy+qy,32,32,x*T-32+qx-.75,y*T-32+qy-.75,33.5,33.5)}}
+   sg.drawImage(wet?IM.wet:(IM.soilT||sw),sx+qx,sy+qy,32,32,x*T-32+qx-.75,y*T-32+qy-.75,33.5,33.5)}
+ }
+}
+function drawGround(){
+ const sw=IM.soil;const tile=i=>[(i%5)*64,Math.floor(i/5)*64];
+ const vr=viewRect(0),x0=Math.max(0,Math.floor(vr[0]/T)),x1=Math.min(W-1,Math.floor(vr[2]/T)),y0=Math.max(0,Math.floor(vr[1]/T)),y1=Math.min(H-1,Math.floor(vr[3]/T));
+ if(!_baseCv&&sw){
+  const c=document.createElement('canvas');c.width=c.height=64;const [gx,gy]=tile(15);c.getContext('2d').drawImage(sw,gx,gy,64,64,0,0,64,64);
+  GRASS=g.createPattern(c,'repeat');
+  _baseCv=document.createElement('canvas');_baseCv.width=W*T;_baseCv.height=H*T;
+  const bg=_baseCv.getContext('2d');bg.imageSmoothingEnabled=false;
+  bg.fillStyle=bg.createPattern(c,'repeat');bg.fillRect(0,0,W*T,H*T);
+  if(IM.flower){for(const [x,y] of deco)bg.drawImage(IM.flower,x*T,y*T)}
+ }
+ const bx=x0*T,by=y0*T,bw=(x1-x0+1)*T,bh=(y1-y0+1)*T;
+ if(_baseCv)g.drawImage(_baseCv,bx,by,bw,bh,bx,by,bw,bh);
+ drawTufts(vr);if(S.map==='flower')drawMeadow(vr);drawYard();
+ g.imageSmoothingEnabled=false;
+ const sk=_computeSoilKey();
+ if(sk!==_soilKey&&sw){_soilKey=sk;_rebuildSoilCache(tile)}
+ if(_soilCv)g.drawImage(_soilCv,bx,by,bw,bh,bx,by,bw,bh);
  // Deep forest border shading around the unlocked clearing (keep minecart track corridor(s) bright)
  const r=rectOf(S.land),rx=r[0]*T,ry=r[1]*T,rw=(r[2]-r[0]+1)*T,rh=(r[3]-r[1]+1)*T;
  const trH=T;
@@ -710,7 +764,18 @@ function drawFx(dt){
  }
  g.globalAlpha=1;
 }
-const pops=[];function pop(x,y,t,c){pops.push({x,y,t,c:c||'#fff',a:0})}
+const pops=[];function pop(x,y,t,c){
+ let px=x,py=y;
+ for(let pass=0;pass<4;pass++){
+  let clash=false;
+  for(let i=pops.length-1;i>=Math.max(0,pops.length-14);i--){
+   const q=pops[i];if(q.a>0.75)continue;
+   if(Math.abs(q.x-px)<92&&Math.abs((q.y-q.a*28)-py)<22){py-=22;px+=(pass%2===0?10:-10);clash=true;break;}
+  }
+  if(!clash)break;
+ }
+ pops.push({x:px,y:py,t,c:c||'#fff',a:0});
+}
 function spawnDrop(crop,x,y,auto){
  const a=Math.random()*Math.PI*2,sp=36+Math.random()*46;
  ITEM_DROPS.push({crop,x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.65,z:12,vz:125+Math.random()*38,rot:(Math.random()-.5)*.4,vr:(Math.random()-.5)*4,age:0,bounces:0,auto:!!auto,claim:null});
@@ -824,6 +889,17 @@ function clampCam(c){
  c.y=vh>=bh?(by0+by1-vh)/2:Math.max(by0,Math.min(by1-vh,c.y));
 }
 function camStep(){
+ if(!started&&GAME_READY){
+  const [bx0,by0,bx1,by1]=viewBounds(),bw=bx1-bx0,bh=by1-by0;
+  const z=Math.min(MAXZ,Math.max(fitZoom(),innerWidth<=820?fitZoom()*1.45:fitZoom()*1.18));
+  const vw=cv.width/z,vh=cv.height/z;
+  const cx=(bx0+bx1-vw)/2,cy=(by0+by1-vh)/2;
+  const ax=Math.max(0,(bw-vw)*0.42),ay=Math.max(0,(bh-vh)*0.42);
+  CAM.z+=(z-CAM.z)*Math.min(1,FDT*2.5);
+  CAM.x=cx+Math.sin(NOW*0.18)*ax;
+  CAM.y=cy+Math.sin(NOW*0.12)*ay;
+  clampCam(CAM);VX=CAM.x;return;
+ }
  keyPan(FDT);if(CAM.follow){const k=Math.min(1,FDT*6);CAM.z+=(CAM.tz-CAM.z)*k;CAM.x+=(CAM.tx-CAM.x)*k;CAM.y+=(CAM.ty-CAM.y)*k;
   if(Math.abs(CAM.tz-CAM.z)<.002&&Math.abs(CAM.tx-CAM.x)<.5&&Math.abs(CAM.ty-CAM.y)<.5)CAM.follow=false}
  clampCam(CAM);VX=CAM.x}

@@ -341,6 +341,7 @@ function saveGame() {
     const payload = {
         ...cur, // keeps legacy top-level fields synced for Crop Farm safety
         saveVersion: 3,
+        lastSavedAt: Date.now(),
         activeMap: ACTIVE_MAP,
         orchardUnlocked: unlocked,
         flowerUnlocked: !!FLOWER_UNLOCKED,
@@ -377,6 +378,29 @@ function loadGame() {
         applyMapState(data, 'crop', migrated);
         MAP_STORE.crop = captureMapState();
     }
+    try {
+        const last = Number(data.lastSavedAt) || 0;
+        const rawSec = last > 0 ? Math.floor((Date.now() - last) / 1000) : 0;
+        const sec = Math.min(28800, Math.max(0, rawSec));
+        if (sec >= 60) {
+            let grew = 0, ripe = 0;
+            plots.forEach(p => {
+                if (!p.crop || !p.wet || p.p >= 1) return;
+                const prev = p.p;
+                p.p = Math.min(1, p.p + sec / CROPS[p.crop].t);
+                if (p.p > prev) grew++;
+                if (prev < 1 && p.p >= 1) ripe++;
+            });
+            S.trees.forEach(tr => {
+                if (tr.empty || tr.p >= 1) return;
+                const prev = tr.p;
+                tr.p = Math.min(1, tr.p + sec / CROPS[tr.type].t);
+                if (tr.p > prev) grew++;
+                if (prev < 1 && tr.p >= 1) ripe++;
+            });
+            if (grew > 0 || sec >= 300) window._awayRecap = { sec, grew, ripe };
+        }
+    } catch (_) {}
     return true;
 }
 
@@ -408,6 +432,7 @@ function switchMap(target) {
 
     MAP_STORE[ACTIVE_MAP] = captureMapState();
     const nextData = MAP_STORE[next] || (next === 'flower' ? makeStarterFlower() : (next === 'orchard' ? makeStarterOrchard() : MAP_STORE.crop));
+    if ((next === 'orchard' || next === 'flower') && typeof ensurePack === 'function') ensurePack(next);
     applyMapState(nextData, next, false);
     MAP_STORE[next] = captureMapState();
     if (typeof shopTab !== 'undefined') shopTab = next === 'orchard' ? 'trees' : 'seeds';
