@@ -104,7 +104,7 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  $('land').querySelectorAll('button[data-cartcap]').forEach(b=>b.onclick=()=>buyCartCap());
  $('hire').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=hireCost(b.dataset.j);if(S.coins>=c){S.coins-=c;spawnHelper(b.dataset.j,c);ui(true)}});
 }
-$('sell').onclick=()=>sellAll();
+if($('sell'))$('sell').onclick=()=>sellAll();
 const _bb=$('btn-build');if(_bb)_bb.onclick=()=>buildToggle();
 const _bx=$('build-x');if(_bx)_bx.onclick=()=>buildToggle(false);
 document.querySelectorAll('.tool-btn').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
