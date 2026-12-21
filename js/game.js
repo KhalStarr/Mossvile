@@ -38,18 +38,18 @@ const CROPS={
  cranberry:{n:'Cranberry',t:150,seed:845,sell:1135,u:4600000,shore:true},
  ginger:{n:'Ginger',t:170,seed:1120,sell:1470,u:6500000,shore:true},
  rhubarb:{n:'Rhubarb',t:195,seed:1480,sell:1915,u:9200000,shore:true},
- rose:{n:'Rose',t:18,seed:4,sell:8,u:0,flower:true},
- tulip:{n:'Tulip',t:28,seed:8,sell:15,u:90,flower:true},
- lily:{n:'Lily',t:40,seed:15,sell:26,u:280,flower:true},
- sunflower:{n:'Sunflower',t:56,seed:26,sell:44,u:780,flower:true},
- peony:{n:'Peony',t:76,seed:42,sell:70,u:1950,flower:true},
- daisy:{n:'Daisy',t:98,seed:64,sell:104,u:4500,flower:true},
- carnation:{n:'Carnation',t:126,seed:92,sell:148,u:9600,flower:true},
- marigold:{n:'Marigold',t:158,seed:130,sell:208,u:19500,flower:true},
- snapdragon:{n:'Snapdragon',t:194,seed:180,sell:292,u:38000,flower:true},
- gladiolus:{n:'Gladiolus',t:234,seed:250,sell:408,u:72000,flower:true},
- hibiscus:{n:'Hibiscus',t:278,seed:345,sell:568,u:132000,flower:true},
- poppy:{n:'Poppy',t:326,seed:470,sell:790,u:235000,flower:true}
+ rose:{n:'Rose',t:14,seed:2,sell:6,u:0,flower:true},
+ tulip:{n:'Tulip',t:22,seed:5,sell:12,u:70,flower:true},
+ lily:{n:'Lily',t:32,seed:10,sell:22,u:220,flower:true},
+ sunflower:{n:'Sunflower',t:45,seed:18,sell:36,u:620,flower:true},
+ peony:{n:'Peony',t:60,seed:30,sell:58,u:1550,flower:true},
+ daisy:{n:'Daisy',t:78,seed:46,sell:88,u:3600,flower:true},
+ carnation:{n:'Carnation',t:98,seed:68,sell:128,u:7800,flower:true},
+ marigold:{n:'Marigold',t:122,seed:96,sell:182,u:16000,flower:true},
+ snapdragon:{n:'Snapdragon',t:148,seed:135,sell:255,u:31000,flower:true},
+ gladiolus:{n:'Gladiolus',t:178,seed:185,sell:355,u:58000,flower:true},
+ hibiscus:{n:'Hibiscus',t:212,seed:255,sell:495,u:108000,flower:true},
+ poppy:{n:'Poppy',t:248,seed:350,sell:685,u:195000,flower:true}
 };
 const FLOWER_TYPES=['rose','tulip','lily','sunflower','peony','daisy','carnation','marigold','snapdragon','gladiolus','hibiscus','poppy'];
 const FLOWER_UNLOCK_COST=250000;

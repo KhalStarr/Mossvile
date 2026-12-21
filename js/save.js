@@ -127,18 +127,18 @@ function makeStarterOrchard() {
 
 function makeStarterFlower() {
     const startPlots = [];
-    for (let y = 7; y <= 8; y++) {
-        for (let x = 15; x <= 16; x++) {
+    for (let y = 7; y <= 9; y++) {
+        for (let x = 15; x <= 17; x++) {
             startPlots.push({ x, y, till: true, shore: false, crop: null, p: 0, wet: false });
         }
     }
     return {
-        coins: 40,
+        coins: 60,
         dev: false,
         devCoins: null,
         b: emptyCrops(),
         h: emptyCrops(),
-        seeds: { ...emptyCrops(), rose: 6 },
+        seeds: { ...emptyCrops(), rose: 9 },
         crops: ['rose'],
         jobs: ['planter', 'waterer', 'harvester', 'hauler'],
         roleUp: emptyRoleUp(),
@@ -153,7 +153,7 @@ function makeStarterFlower() {
         chests: [{ x: 16, y: 6, crop: 'rose', autosell: false, autobuy: false, paid: 0 }],
         goal: 0,
         sel: 'rose',
-        hired: 0,
+        hired: 2,
         land: 0,
         carts: 1,
         cartCapLv: 0,
@@ -164,7 +164,10 @@ function makeStarterFlower() {
         tutDone: true,
         tutStep: 0,
         cartsItems: [],
-        helpers: [],
+        helpers: [
+            { name: 'Rosie', on: true, job: 'planter', paid: 0, spd: 0, cap: 0, x: 14 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null },
+            { name: 'Dew', on: true, job: 'waterer', paid: 0, spd: 0, cap: 0, x: 18 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null }
+        ],
         plots: startPlots
     };
 }
@@ -177,7 +180,7 @@ function applyMapState(data, mapId, migrated = false) {
     const validCrop = k => Object.prototype.hasOwnProperty.call(CROPS, k);
 
     S.dev = !!data.dev;
-    const startC = isOrchard ? 120 : (isFlower ? 40 : 10);
+    const startC = isOrchard ? 120 : (isFlower ? 60 : 10);
     S.devCoins = S.dev ? (data.devCoins ?? data.coins ?? startC) : null;
     S.coins = S.dev ? 99999999 : (data.coins ?? startC);
     S.b = emptyCrops(); for (const [k, v] of Object.entries(data.b || {})) if (validCrop(k)) S.b[k] = v;
@@ -190,7 +193,7 @@ function applyMapState(data, mapId, migrated = false) {
     } else if (isFlower) {
         const savedFlowers = (data.crops || []).filter(k => validCrop(k) && CROPS[k].flower);
         S.crops = new Set(savedFlowers.length ? savedFlowers : ['rose']);
-        if (!savedFlowers.length && !FLOWER_TYPES.some(k => (S.seeds[k] || 0) > 0)) S.seeds.rose = 6;
+        if (!savedFlowers.length && !FLOWER_TYPES.some(k => (S.seeds[k] || 0) > 0)) S.seeds.rose = 9;
         S.jobs = new Set(['planter', 'waterer', 'harvester', 'hauler']);
     } else {
         const savedCrops = (data.crops || []).filter(validCrop);
@@ -320,6 +323,11 @@ function applyMapState(data, mapId, migrated = false) {
         if (!TREE_TYPES.some(c => (S.seeds[c] || 0) > 0)) {
             S.unlockedTrees.forEach(c => { if (CROPS[c]?.isTree) S.seeds[c] = 1; });
         }
+    }
+    if (isFlower && !S.helpers.length && (S.hired || 0) === 0 && S.land === 0) {
+        S.hired = 2;
+        S.helpers.push({ name: 'Rosie', on: true, job: 'planter', paid: 0, spd: 0, cap: 0, x: 14 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null, state: 'idle', anim: 0, tgt: null, task: null, wp: 0, t: 0 });
+        S.helpers.push({ name: 'Dew', on: true, job: 'waterer', paid: 0, spd: 0, cap: 0, x: 18 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null, state: 'idle', anim: 0, tgt: null, task: null, wp: 0, t: 0 });
     }
     S.missingChest = null;
     if (typeof ITEM_DROPS !== 'undefined') ITEM_DROPS.length = 0;
