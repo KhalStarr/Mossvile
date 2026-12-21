@@ -232,6 +232,10 @@ function applyMapState(data, mapId, migrated = false) {
             c.x = cartParkX(c);
         });
     }
+    if (isOrchard && !S.trees.length && S.land === 0 && (S.b.apple || 0) === 0) {
+        S.trees.push({ x: 16, y: 10, type: 'apple', p: 0.45, claim: null, _b: 0 });
+        S.unlockedTrees.add('apple');
+    }
     if (isOrchard && !S.helpers.length && (S.hired || 0) === 0 && S.trees.length <= 1 && S.land === 0) {
         S.hired = 1;
         S.helpers.push({ name: 'Daisy', on: true, job: 'orchard', paid: 0, spd: 0, cap: 0, x: 14 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null, state: 'idle', anim: 0, tgt: null, task: null, wp: 0, t: 0 });
