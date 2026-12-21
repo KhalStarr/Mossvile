@@ -67,14 +67,14 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
    ? stock.map(c=>`<button class="${c===S.sel?'on':''}" data-c="${c}" title="${CROPS[c].n} · sells ${fmtNum(CROPS[c].sell)}c"><img src="${ASSETS[c+'_seed.png']}"><b>${CROPS[c].n}</b><i>${S.seeds[c]}</i></button>`).join('')
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
- const mapJobs=S.map==='orchard'?['orchard','hauler']:['planter','waterer','harvester','hauler'];
+ const mapJobs=S.map==='orchard'?['planter','harvester','hauler']:['planter','waterer','harvester','hauler'];
  $('hire').innerHTML=mapJobs.filter(j=>S.jobs.has(j)&&(SHOW_SHORE||j!=='shore')).map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);
   return `<div class="hire-card"><div class="hire-top"><i class="rdot ${j}"></i><b>${HELP[j].n}</b><span class="hire-cnt">×${n}</span></div><button data-j="${j}" ${S.coins<c?'disabled':''}>Hire · ${fmtNum(c)}c</button></div>`}).join('');
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Role Upgrades';
  mapBarUpdate();
  const visHelpers=S.helpers.filter(visHelper),activeN=visHelpers.filter(h=>h.on).length,hsum=$('hsummary');
  if(hsum)hsum.textContent=visHelpers.length?`${activeN}/${visHelpers.length} working`:'None yet';
- const roleOrder=(S.map==='orchard'?['orchard','hauler']:['planter','waterer','harvester','shore','hauler']).filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
+ const roleOrder=(S.map==='orchard'?['planter','harvester','hauler']:['planter','waterer','harvester','shore','hauler']).filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
  $('hl').innerHTML=roleOrder.length?roleOrder.map(j=>{
   const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
   const onN=list.filter(e=>e.h.on).length;
@@ -349,7 +349,7 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = 'mossvile-v120';
+const APP_VER = 'mossvile-v121';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){

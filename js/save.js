@@ -46,7 +46,7 @@ function captureMapState() {
         water: { ...(S.water || {}) },
         unlockedTrees: [...(S.unlockedTrees || [])],
         benches: (S.benches || []).map(b => ({ x: b.x, y: b.y, dir: b.dir || 'S' })),
-        trees: (S.trees || []).map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: tr.p ?? 0 })),
+        trees: (S.trees || []).map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: tr.p ?? 0, empty: !!tr.empty })),
         chests: (S.chests || []).map(c => ({ x: c.x, y: c.y, crop: c.crop || null, autosell: !!c.autosell, autobuy: !!c.autobuy, paid: c.paid ?? 0 })),
         goal: S.goal,
         sel: S.sel,
@@ -81,7 +81,7 @@ function makeStarterOrchard() {
         h: emptyCrops(),
         seeds: emptyCrops(),
         crops: [],
-        jobs: ['orchard', 'hauler'],
+        jobs: ['planter', 'harvester', 'hauler'],
         roleUp: emptyRoleUp(),
         groups: ['base'],
         fences: {},
@@ -105,7 +105,7 @@ function makeStarterOrchard() {
         tutDone: true,
         tutStep: 0,
         cartsItems: [],
-        helpers: [{ name: 'Daisy', on: true, job: 'orchard', paid: 0, spd: 0, cap: 0, x: 14 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null }],
+        helpers: [{ name: 'Daisy', on: true, job: 'harvester', paid: 0, spd: 0, cap: 0, x: 14 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null }, { name: 'Pip', on: true, job: 'planter', paid: 0, spd: 0, cap: 0, x: 15 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null }],
         plots: []
     };
 }
@@ -125,7 +125,7 @@ function applyMapState(data, mapId, migrated = false) {
 
     if (isOrchard) {
         S.crops = new Set((data.crops || []).filter(validCrop));
-        S.jobs = new Set(['orchard', 'hauler']);
+        S.jobs = new Set(['planter', 'harvester', 'hauler']);
     } else {
         const savedCrops = (data.crops || []).filter(validCrop);
         S.crops = new Set(savedCrops.length ? savedCrops : ['wheat']);
@@ -162,7 +162,7 @@ function applyMapState(data, mapId, migrated = false) {
     S.sand = layoutV2 && data.sand && typeof data.sand === 'object' ? { ...data.sand } : {};
     S.water = layoutV2 && data.water && typeof data.water === 'object' ? { ...data.water } : {};
     S.trees = layoutV2 && Array.isArray(data.trees)
-        ? data.trees.filter(tr => tr && typeof tr.x === 'number' && typeof tr.y === 'number' && CROPS[tr.type] && CROPS[tr.type].isTree).map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: Math.max(0, Math.min(1, tr.p ?? 0)), claim: null, _b: 0 }))
+        ? data.trees.filter(tr => tr && typeof tr.x === 'number' && typeof tr.y === 'number' && CROPS[tr.type] && CROPS[tr.type].isTree).map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: Math.max(0, Math.min(1, tr.p ?? 0)), empty: !!tr.empty, claim: null, _b: 0 }))
         : [];
     const baseUT = isOrchard ? ['apple'] : [];
     S.unlockedTrees = new Set([...baseUT, ...(Array.isArray(data.unlockedTrees) ? data.unlockedTrees.filter(k => CROPS[k] && CROPS[k].isTree) : []), ...S.trees.map(tr => tr.type)]);
@@ -236,9 +236,23 @@ function applyMapState(data, mapId, migrated = false) {
         S.trees.push({ x: 16, y: 10, type: 'apple', p: 0.45, claim: null, _b: 0 });
         S.unlockedTrees.add('apple');
     }
-    if (isOrchard && !S.helpers.length && (S.hired || 0) === 0 && S.trees.length <= 1 && S.land === 0) {
-        S.hired = 1;
-        S.helpers.push({ name: 'Daisy', on: true, job: 'orchard', paid: 0, spd: 0, cap: 0, x: 14 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null, state: 'idle', anim: 0, tgt: null, task: null, wp: 0, t: 0 });
+    if (isOrchard) {
+        let mIdx = 0;
+        S.helpers.forEach(h => {
+            if (h.job === 'orchard' || h.job === 'waterer') {
+                h.job = (mIdx++ % 2 === 0) ? 'harvester' : 'planter';
+                h.task = null; h.state = 'idle'; h.cs = null;
+            }
+        });
+        if (!S.helpers.length && (S.hired || 0) === 0 && S.trees.length <= 1 && S.land === 0) {
+            S.hired = 2;
+            S.helpers.push({ name: 'Daisy', on: true, job: 'harvester', paid: 0, spd: 0, cap: 0, x: 14 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null, state: 'idle', anim: 0, tgt: null, task: null, wp: 0, t: 0 });
+            S.helpers.push({ name: 'Pip', on: true, job: 'planter', paid: 0, spd: 0, cap: 0, x: 15 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null, state: 'idle', anim: 0, tgt: null, task: null, wp: 0, t: 0 });
+        }
+        // Ensure unlocked trees have at least 1 sapling so fresh Orchard replanting never stalls
+        if (!TREE_TYPES.some(c => (S.seeds[c] || 0) > 0)) {
+            S.unlockedTrees.forEach(c => { if (CROPS[c]?.isTree) S.seeds[c] = 1; });
+        }
     }
     S.missingChest = null;
     if (typeof ITEM_DROPS !== 'undefined') ITEM_DROPS.length = 0;

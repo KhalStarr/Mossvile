@@ -1,6 +1,6 @@
 
 const SHOW_SHORE=false;
-const visHelper=h=>{if(!SHOW_SHORE&&h.job==='shore')return false;if(S.map==='crop'&&h.job==='orchard')return false;if(S.map==='orchard'&&(h.job==='planter'||h.job==='waterer'||h.job==='harvester'))return false;return true;};
+const visHelper=h=>{if(!SHOW_SHORE&&h.job==='shore')return false;if(h.job==='orchard')return false;if(S.map==='orchard'&&h.job==='waterer')return false;return true;};
 const visCrop=c=>{if(!SHOW_SHORE&&c&&CROPS[c]?.shore)return false;if(S.map==='crop'&&c&&CROPS[c]?.isTree)return false;if(S.map==='orchard'&&c&&!CROPS[c]?.isTree)return false;return true;};
 const visChest=ch=>!(ch&&ch.crop&&!visCrop(ch.crop));
 const visTree=()=>S.map==='orchard';
@@ -179,6 +179,16 @@ const allTreesUnlocked=()=>TREE_TYPES.every(c=>(S.unlockedTrees&&S.unlockedTrees
 const shoreUnlocked=()=>allTreesUnlocked()||SHORE_TYPES.some(c=>S.crops.has(c));
 const treeAt=(tx,ty)=>S.trees.find(tr=>tr.x===tx&&tr.y===ty)||null;
 function drawFruitTree(tr,preview){
+ if(tr.empty&&!preview){
+  const cx=tr.x*T+T/2,by=tr.y*T+T-12;
+  g.save();
+  g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(cx,by+2,18,7,0,0,7);g.fill();
+  g.fillStyle='#6b4a2b';g.beginPath();g.ellipse(cx,by,16,6,0,0,7);g.fill();
+  g.fillStyle='#845d38';g.beginPath();g.ellipse(cx-2,by-1.5,10,3.5,0,0,7);g.fill();
+  g.fillStyle='#4a311a';g.beginPath();g.ellipse(cx,by-.5,3.5,1.8,0,0,7);g.fill();
+  g.restore();
+  return;
+ }
  const pr=Math.max(0,Math.min(1,tr.p||0)),ripe=pr>=1,im=ripe?(IM['tree_'+tr.type]||IM.oak1):IM.oak1;
  if(!im)return;
  const cx=tr.x*T+T/2,by=tr.y*T+T-12;
@@ -198,8 +208,26 @@ function drawFruitTree(tr,preview){
   g.fillStyle='#7dd38a';g.fillRect(bx,bgy,bw*pr,bh);
  }
 }
+function pickSapling(requireChest=true){
+ const list=TREE_TYPES.filter(c=>treeUnlocked(c)&&(S.seeds[c]||0)>0&&(!requireChest||chestFor(c)));
+ if(!list.length)return null;
+ return list[Math.floor(Math.random()*list.length)];
+}
 function harvestTree(tr){
  if(!tr)return false;
+ if(tr.empty){
+  const pick=pickSapling(false)||((S.seeds[tr.type]||0)>0?tr.type:null);
+  if(pick){
+   S.seeds[pick]=Math.max(0,(S.seeds[pick]||0)-1);
+   tr.type=pick;tr.empty=false;tr.p=0;tr._b=.35;tr.claim=null;
+   if(typeof SND!=='undefined')SND.plant();
+   burst(tr.x*T+T/2,tr.y*T+T-14,'#7dd38a',5,40,32);
+   pop(tr.x*T+T/2,tr.y*T+10,CROPS[pick].n+' planted!','#7dd38a');
+   return true;
+  }
+  pop(tr.x*T+T/2,tr.y*T+10,'Need sapling!','#e8c56b');
+  return false;
+ }
  if(tr.p<1){
   tr.p=Math.min(1,tr.p+0.12);
   tr._b=.25;
@@ -211,11 +239,13 @@ function harvestTree(tr){
  const c=tr.type;
  if(!chestFor(c)){S.missingChest=c;pop(tr.x*T+T/2,tr.y*T+10,'Need '+CROPS[c].n+' chest!','#e8c56b');return false}
  const qty=2+Math.floor(Math.random()*2);
+ const sap=1+Math.floor(Math.random()*2);
+ S.seeds[c]=(S.seeds[c]||0)+sap;
  for(let i=0;i<qty;i++)spawnDrop(c,tr.x*T+T/2,tr.y*T+T/2+6,true);
  if(typeof SND!=='undefined')SND.harvest();
  burst(tr.x*T+T/2,tr.y*T+10,'#7dd38a',6,55,48);
- pop(tr.x*T+T/2,tr.y*T-6,'+'+qty+' '+CROPS[c].n,'#7dd38a');
- tr.p=0;tr._b=.42;tr.claim=null;return true;
+ pop(tr.x*T+T/2,tr.y*T-6,'+'+qty+' '+CROPS[c].n+' · +'+sap+(sap===1?' sapling':' saplings'),'#7dd38a');
+ tr.p=0;tr.empty=true;tr._b=.42;tr.claim=null;return true;
 }
 function fruitTreeAtPt(pt){if(!visTree())return null;
  let best=null;
@@ -1086,7 +1116,7 @@ function update(dt){
  if(S.dev)S.coins=99999999;
  stepWeather(dt);
  plots.forEach(p=>{if(p.shore&&!SHOW_SHORE)return;if(isOn(p)&&p.crop&&p.p<1&&p.wet){p.p=Math.min(1,p.p+dt/CROPS[p.crop].t)}});
- if(visTree())S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y)&&tr.p<1){const prev=tr.p;tr.p=Math.min(1,tr.p+dt/CROPS[tr.type].t);if(prev<1&&tr.p>=1){tr._b=.42;burst(tr.x*T+T/2,tr.y*T+T-54,'#ffe27a',6,48,38);}}});
+ if(visTree())S.trees.forEach(tr=>{if(unlocked(tr.x,tr.y)&&!tr.empty&&tr.p<1){const prev=tr.p;tr.p=Math.min(1,tr.p+dt/CROPS[tr.type].t);if(prev<1&&tr.p>=1){tr._b=.42;burst(tr.x*T+T/2,tr.y*T+T-54,'#ffe27a',6,48,38);}}});
  S.helpers.forEach(h=>{if(visHelper(h))stepHelper(h,dt)});
  // safety net: broke bird
  const grow=plots.filter(isOn).some(p=>p.crop),bask=Object.values(S.b).reduce((a,b)=>a+b,0);
