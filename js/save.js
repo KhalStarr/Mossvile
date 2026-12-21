@@ -162,7 +162,8 @@ function applyMapState(data, mapId, migrated = false) {
     S.sand = layoutV2 && data.sand && typeof data.sand === 'object' ? { ...data.sand } : {};
     S.water = layoutV2 && data.water && typeof data.water === 'object' ? { ...data.water } : {};
     S.trees = layoutV2 && Array.isArray(data.trees)
-        ? data.trees.filter(tr => tr && typeof tr.x === 'number' && typeof tr.y === 'number' && CROPS[tr.type] && CROPS[tr.type].isTree).map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: Math.max(0, Math.min(1, tr.p ?? 0)), empty: !!tr.empty, claim: null, _b: 0 }))
+        ? data.trees.filter(tr => tr && typeof tr.x === 'number' && typeof tr.y === 'number' && CROPS[tr.type] && CROPS[tr.type].isTree).filter(tr => !tr.empty)
+            .map(tr => ({ x: tr.x, y: tr.y, type: tr.type, p: Math.max(0, Math.min(1, tr.p ?? 0)), claim: null, _b: 0 }))
         : [];
     const baseUT = isOrchard ? ['apple'] : [];
     S.unlockedTrees = new Set([...baseUT, ...(Array.isArray(data.unlockedTrees) ? data.unlockedTrees.filter(k => CROPS[k] && CROPS[k].isTree) : []), ...S.trees.map(tr => tr.type)]);

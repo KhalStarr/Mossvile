@@ -208,6 +208,15 @@ function drawFruitTree(tr,preview){
   g.fillStyle='#7dd38a';g.fillRect(bx,bgy,bw*pr,bh);
  }
 }
+function isFreeOrchardGrass(tx,ty){
+ const k=tx+','+ty;
+ return unlocked(tx,ty)&&canBuildAt(tx,ty)&&!PM.has(k)&&!S.fences[k]&&!S.paths[k]&&!S.sand[k]&&!waterAt(tx,ty)&&!benchAt(tx,ty)&&!chestAt(tx,ty)&&!treeAt(tx,ty)&&!S.helpers.some(h=>h.task&&h.task.t==='replant_tree'&&h.task.tx===tx&&h.task.ty===ty);
+}
+function freeOrchardGrassTiles(){
+ const r=rectOf(S.land),out=[];
+ for(let ty=r[1];ty<=r[3];ty++)for(let tx=r[0];tx<=r[2];tx++)if(isFreeOrchardGrass(tx,ty))out.push({x:tx,y:ty});
+ return out;
+}
 function pickSapling(requireChest=true){
  const list=TREE_TYPES.filter(c=>treeUnlocked(c)&&(S.seeds[c]||0)>0&&(!requireChest||chestFor(c)));
  if(list.length)return list[Math.floor(Math.random()*list.length)];
@@ -252,7 +261,7 @@ function harvestTree(tr){
  if(typeof SND!=='undefined')SND.harvest();
  burst(tr.x*T+T/2,tr.y*T+10,'#7dd38a',6,55,48);
  pop(tr.x*T+T/2,tr.y*T-6,'+'+qty+' '+CROPS[c].n+' · +'+sap+(sap===1?' sapling':' saplings'),'#7dd38a');
- tr.p=0;tr.empty=true;tr._b=.42;tr.claim=null;return true;
+ tr.claim=null;const _ti=S.trees.indexOf(tr);if(_ti>=0)S.trees.splice(_ti,1);return true;
 }
 function fruitTreeAtPt(pt){if(!visTree())return null;
  let best=null;

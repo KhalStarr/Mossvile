@@ -82,13 +82,12 @@ function farmerThink(h){
   return null;
  }
  if(S.map==='orchard'&&canPlant){
-  const emptyTr=S.trees.filter(tr=>unlocked(tr.x,tr.y)&&!tr.claim&&tr.empty);
-  if(emptyTr.length){
+  const tiles=freeOrchardGrassTiles();
+  if(tiles.length){
    const sap=pickSapling(true)||pickSapling(false);
    if(sap){
-    const tr=emptyTr.reduce((a,b)=>dist(h.x,h.y,{x:a.x*T+32,y:a.y*T+64})<dist(h.x,h.y,{x:b.x*T+32,y:b.y*T+64})?a:b);
-    tr.claim=h;
-    return {t:'replant_tree',tree:tr,crop:sap,pt:{x:tr.x*T+32,y:tr.y*T+66},d:.45};
+    const tl=tiles[Math.floor(Math.random()*tiles.length)];
+    return {t:'replant_tree',tx:tl.x,ty:tl.y,crop:sap,pt:{x:tl.x*T+32,y:tl.y*T+66},d:.45};
    }
   }
   return null;
@@ -229,7 +228,7 @@ function validTask(tk){
  if(tk.t==='deliver')return !!(tk.chest&&S.chests.includes(tk.chest));
  if(tk.t==='pickup')return !!(tk.drop&&ITEM_DROPS.includes(tk.drop));
  if(tk.t==='harvest_tree')return !!(tk.tree&&S.trees.includes(tk.tree)&&!tk.tree.empty&&tk.tree.p>=1);
- if(tk.t==='replant_tree')return !!(tk.tree&&S.trees.includes(tk.tree)&&tk.tree.empty);
+ if(tk.t==='replant_tree')return !!(typeof tk.tx==='number'&&unlocked(tk.tx,tk.ty)&&!treeAt(tk.tx,tk.ty)&&!chestAt(tk.tx,tk.ty)&&!benchAt(tk.tx,tk.ty)&&!S.fences[tk.tx+','+tk.ty]&&!S.paths[tk.tx+','+tk.ty]&&!waterAt(tk.tx,tk.ty));
  if(tk.t==='tend_tree')return !!(tk.tree&&S.trees.includes(tk.tree)&&tk.tree.p<1);
  if(tk.t==='tend_shore')return !!(tk.p&&PM.has(tk.p.x+','+tk.p.y)&&tk.p.crop&&tk.p.p<1);
  if(tk.t==='plant'&&tk.shore)return !PM.has(tk.tx+','+tk.ty)&&isShoreSand(tk.tx,tk.ty);
@@ -279,17 +278,16 @@ function finishTask(h,tk){
   if(typeof SND!=='undefined')SND.harvest();
   burst(tr.x*T+32,tr.y*T+12,'#7dd38a',6,55,48);
   pop(tr.x*T+32,tr.y*T-2,'+'+sap+(sap===1?' sapling':' saplings'),'#e8c56b');
-  tr.p=0;tr.empty=true;tr._b=.35;tr.claim=null;
+  tr.claim=null;const _ti=S.trees.indexOf(tr);if(_ti>=0)S.trees.splice(_ti,1);
  }
- else if(tk.t==='replant_tree'&&tk.tree){
-  const tr=tk.tree;
+ else if(tk.t==='replant_tree'&&typeof tk.tx==='number'){
   const c=(tk.crop&&(S.seeds[tk.crop]||0)>0)?tk.crop:(pickSapling(true)||pickSapling(false));
-  if(c){
+  if(c&&!treeAt(tk.tx,tk.ty)){
    S.seeds[c]=Math.max(0,(S.seeds[c]||0)-1);
-   tr.type=c;tr.empty=false;tr.p=0;tr._b=.35;tr.claim=null;
+   S.trees.push({x:tk.tx,y:tk.ty,type:c,p:0,claim:null,_b:.35});
    if(typeof SND!=='undefined')SND.plant();
-   burst(tr.x*T+32,tr.y*T+T-14,'#7dd38a',5,40,32);
-  }else{tr.claim=null;}
+   burst(tk.tx*T+32,tk.ty*T+T-14,'#7dd38a',5,40,32);
+  }
  }
  else if(tk.t==='pickup'&&tk.drop){
   const idx=ITEM_DROPS.indexOf(tk.drop);
@@ -399,9 +397,9 @@ function idleLabel(h){
  if((h.job==='harvester'||h.job==='orchard'||h.job==='shore')&&ccFirst(h.cc)&&!chestFor(ccFirst(h.cc).crop))return 'Need '+CROPS[ccFirst(h.cc).crop].n+' chest!';
  if((h.job==='planter'||h.job==='shore')&&h.cs&&h.cs.n>0&&!chestFor(h.cs.crop))return 'Need '+CROPS[h.cs.crop].n+' chest!';
  if(S.map==='orchard'&&h.job==='planter'){
-  const emptyTr=S.trees.some(tr=>unlocked(tr.x,tr.y)&&tr.empty);
-  if(emptyTr&&!pickSapling(false))return 'Out of saplings';
-  return emptyTr?'Replanting trees':'Watching orchard';
+  const openGrass=freeOrchardGrassTiles().length>0;
+  if(openGrass&&!TREE_TYPES.some(c=>treeUnlocked(c)&&(S.seeds[c]||0)>0)&&!S.chests.some(ch=>ch.crop&&CROPS[ch.crop]?.isTree&&ch.autobuy))return 'Out of saplings';
+  return openGrass?'Planting trees':'Orchard full';
  }
  if(S.map==='orchard'&&h.job==='harvester'){
   return S.trees.some(tr=>unlocked(tr.x,tr.y)&&!tr.empty&&tr.p>=1)?'Need matching chest':'Waiting for fruit';
