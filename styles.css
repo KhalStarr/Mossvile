@@ -1518,3 +1518,164 @@ body.ui-hidden #topbar{display:none!important}
   .sbuy b{font-size:11px}
   .sbuy small{font-size:9.5px}
 }
+
+/* ---------- v141: matching woodland Helpers & Land modals ---------- */
+#m-helpers .modal-card,#m-land .modal-card{
+  width:min(460px,100%);
+  max-height:min(580px,86dvh);
+  background:linear-gradient(175deg,rgba(29,39,29,.96) 0%,rgba(16,22,18,.97) 100%);
+  border:1px solid rgba(232,197,107,.24);
+  border-radius:16px;
+  box-shadow:0 28px 68px rgba(0,0,0,.68),inset 0 1px 0 rgba(255,244,204,.1);
+}
+#m-helpers .modal-head,#m-land .modal-head{
+  padding:12px 14px;
+  background:rgba(12,17,13,.42);
+  border-bottom:1px solid rgba(232,197,107,.14);
+}
+#m-helpers .modal-head b,#m-land .modal-head b{
+  font-size:15px;letter-spacing:-.01em;color:#f5f2e6;
+}
+#m-helpers .modal-body,#m-land .modal-body{padding:12px;gap:10px}
+#m-helpers .m-sub,#m-land .m-sub{color:#b6c3b3;letter-spacing:.08em}
+
+/* Helpers: Hire Mosslings cards with portraits */
+#m-helpers .hire-grid{gap:8px}
+#m-helpers .hire-card{
+  gap:8px;padding:10px;
+  background:linear-gradient(180deg,rgba(36,46,37,.82),rgba(24,31,25,.92));
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  transition:border-color .15s;
+}
+#m-helpers .hire-card:hover{border-color:rgba(125,211,138,.28)}
+.hire-top{align-items:center;gap:9px}
+.hire-ico{
+  width:38px;height:38px;flex:0 0 38px;
+  border-radius:10px;
+  background-color:rgba(12,16,13,.65);
+  background-size:400% 100%;
+  background-position:0 0;
+  background-repeat:no-repeat;
+  image-rendering:pixelated;
+  border:1px solid rgba(255,255,255,.1);
+}
+.hire-meta{min-width:0;display:flex;flex-direction:column;gap:1px}
+.hire-meta b{
+  display:flex;align-items:center;gap:4px;
+  font-size:13px;font-weight:700;color:#f3f4ee;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hire-meta b .rdot{margin-right:1px;flex:0 0 7px}
+.hire-meta small{font-size:11px;color:#9ea99f;font-weight:500}
+.sbuy-hire{
+  width:100%;padding:6px 8px;border-radius:9px;
+  font-size:11.5px;font-weight:700;
+  background:rgba(232,197,107,.12);
+  border:1px solid rgba(232,197,107,.32);
+  color:#f5f2e6;
+  font-variant-numeric:tabular-nums;
+}
+.sbuy-hire span{color:#ffe8a6}
+.sbuy-hire:hover:not(:disabled){background:rgba(232,197,107,.22);border-color:rgba(232,197,107,.55)}
+.sbuy-hire:disabled{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);color:var(--dim)}
+
+/* Helpers: Role groups & individual mossling cards */
+#m-helpers .h-group{
+  padding:9px;gap:6px;margin-top:8px;
+  background:rgba(12,17,13,.38);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:12px;
+}
+#m-helpers .h-group:first-child{margin-top:0}
+#m-helpers .h-group-head{font-size:12.5px;font-weight:700;color:#eef2ea;padding:1px 2px 2px}
+#m-helpers .h-up-bar button{
+  padding:5px 9px;border-radius:8px;font-size:11px;font-weight:600;
+  background:rgba(125,211,138,.09);
+  border:1px solid rgba(125,211,138,.25);
+  color:#dff5e2;
+}
+#m-helpers .h-up-bar button:hover:not(:disabled){background:rgba(125,211,138,.18);border-color:rgba(125,211,138,.48)}
+#m-helpers .h-up-bar button:disabled{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08);color:var(--dim)}
+#m-helpers .hcard{
+  background:linear-gradient(180deg,rgba(36,46,37,.78),rgba(24,31,25,.9));
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;
+  padding:8px 10px;
+}
+#m-helpers .h-empty{
+  background:rgba(20,25,21,.55);
+  border:1px dashed rgba(232,197,107,.24);
+  border-radius:12px;padding:16px 12px;color:#a9b5a6;
+}
+
+/* Land: summary card, section headers & expansion/train cards */
+#land{display:flex;flex-direction:column;gap:8px}
+.land-sum{
+  padding:10px 12px;
+  background:linear-gradient(180deg,rgba(36,46,37,.84),rgba(24,31,25,.94));
+  border:1px solid rgba(125,211,138,.22);
+  border-radius:12px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.land-sum-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.land-sum-top b{font-size:13.5px;color:#f3f4ee}
+.land-sum .bar{margin:0;height:6px;background:rgba(255,255,255,.08)}
+.land-pills{display:flex;gap:6px;flex-wrap:wrap}
+.land-pills span{
+  font-size:11px;color:#aeb9ae;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:999px;padding:2px 8px;
+  font-variant-numeric:tabular-nums;
+}
+.land-pills b{color:#eef2ea;font-weight:700}
+.land-sub{margin:6px 0 -2px!important}
+#m-land .lcard{
+  margin:0;padding:10px;
+  background:linear-gradient(180deg,rgba(36,46,37,.82),rgba(24,31,25,.92));
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:12px;
+  display:flex;flex-direction:column;gap:8px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  transition:border-color .15s;
+}
+#m-land .lcard:hover:not(.locked){border-color:rgba(125,211,138,.28)}
+#m-land .lcard.train:hover{border-color:rgba(232,197,107,.35)}
+#m-land .lcard.locked{background:rgba(20,25,21,.66);border-color:rgba(255,255,255,.06);opacity:.68}
+#m-land .lcard.max{opacity:.85}
+.lcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.lcard-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+.lcard-info b{font-size:13.5px;font-weight:700;color:#f3f4ee;line-height:1.15}
+.lcard-info small{font-size:11px;color:#9ea99f;font-weight:500}
+.lcard-badge{
+  flex:0 0 auto;font-size:10.5px;font-weight:600;color:var(--leaf);
+  background:rgba(125,211,138,.12);
+  border:1px solid rgba(125,211,138,.24);
+  border-radius:999px;padding:2px 8px;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.lcard-badge.gold{color:#ffe8a6;background:rgba(232,197,107,.12);border-color:rgba(232,197,107,.32)}
+.lcard-btn{
+  width:100%;margin-top:0!important;padding:7px 10px!important;
+  border-radius:9px;font-size:12px!important;font-weight:700;
+  background:rgba(125,211,138,.14);
+  border:1px solid rgba(125,211,138,.36);
+  color:#e8f8ea;
+  font-variant-numeric:tabular-nums;
+}
+.lcard-btn span{color:var(--gold)}
+.lcard-btn:hover:not(:disabled){background:rgba(125,211,138,.24);border-color:rgba(125,211,138,.58)}
+.lcard-btn.gold{
+  background:rgba(232,197,107,.14);
+  border-color:rgba(232,197,107,.4);
+  color:#fff6df;
+}
+.lcard-btn.gold span{color:#ffe8a6}
+.lcard-btn.gold:hover:not(:disabled){background:rgba(232,197,107,.24);border-color:rgba(232,197,107,.62)}
+.lcard-btn:disabled{
+  background:rgba(255,255,255,.04);
+  border-color:rgba(255,255,255,.08);
+  color:var(--dim);
+}
