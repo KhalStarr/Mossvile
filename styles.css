@@ -3275,44 +3275,116 @@ body.ui-hidden #main > #zone-pop{
   }
 }
 
-/* ---------- v172: taller wrapped Chest Manager strip (zero jitter, fits all) ---------- */
+/* ---------- v173: Chest Manager vertical cards (name, image, Auto-sell/Auto-buy, corner pencil) ---------- */
 #main > #m-chests.rw-strip{
-  padding:8px 16px!important;
+  padding:8px 14px!important;
   gap:10px!important;
   align-items:center!important;
   justify-content:center!important;
-  max-height:220px!important;
+  max-height:260px!important;
   overflow-y:auto!important;
 }
 #main > #m-chests.rw-strip .hlp-strip{
   flex-wrap:wrap!important;
   justify-content:center!important;
-  align-items:center!important;
+  align-items:stretch!important;
   overflow-x:visible!important;
   gap:6px!important;
-  max-width:1280px;
+  max-width:1360px;
 }
-#main > #m-chests.rw-strip .cm-pill{
-  height:36px!important;
-  padding:3px 6px 3px 5px!important;
-  gap:6px!important;
-  border-radius:9px!important;
+#main > #m-chests.rw-strip .cm-card{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex:0 0 96px!important;
+  width:96px!important;
+  height:auto!important;
+  min-height:110px!important;
+  padding:6px 6px 6px!important;
+  gap:3px!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.04)!important;
+  border:1px solid rgba(255,255,255,.10)!important;
 }
-#main > #m-chests.rw-strip .cm-ico{
-  width:22px!important;
-  height:22px!important;
-  flex:0 0 22px!important;
-  padding:1px!important;
+#main > #m-chests.rw-strip .cm-card.unassigned{
+  opacity:.72;
+  border-style:dashed!important;
 }
-#main > #m-chests.rw-strip .hlp-info b{
-  font-size:11.5px!important;
+#main > #m-chests.rw-strip .cm-pencil{
+  position:absolute!important;
+  top:4px!important;
+  right:4px!important;
+  width:18px!important;
+  height:18px!important;
+  padding:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border-radius:5px!important;
+  border:1px solid transparent!important;
+  background:transparent!important;
+  color:rgba(232,240,224,.58)!important;
+  cursor:pointer!important;
 }
-#main > #m-chests.rw-strip .cm-tog,
-#main > #m-chests.rw-strip .cm-edit{
-  height:24px!important;
-  padding:0 7px!important;
+#main > #m-chests.rw-strip .cm-pencil:hover{
+  background:rgba(255,255,255,.12)!important;
+  border-color:rgba(255,255,255,.18)!important;
+  color:#fff!important;
+}
+#main > #m-chests.rw-strip .cm-name{
+  width:100%!important;
   font-size:10px!important;
-  border-radius:6px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  text-align:left!important;
+  padding:1px 16px 0 1px!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  color:var(--txt,#e8f0e0)!important;
+}
+#main > #m-chests.rw-strip .cm-card .cm-ico{
+  width:32px!important;
+  height:32px!important;
+  flex:0 0 32px!important;
+  padding:2px!important;
+  margin:2px 0 3px!important;
+  object-fit:contain!important;
+  image-rendering:pixelated;
+  background:rgba(0,0,0,.18);
+  border-radius:7px;
+  border:1px solid rgba(255,255,255,.07);
+}
+#main > #m-chests.rw-strip .cm-card .cm-q{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font-size:14px!important;
+  font-weight:700!important;
+  color:var(--dim,#8fa088)!important;
+}
+#main > #m-chests.rw-strip .cm-card-acts{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:3px!important;
+  width:100%!important;
+}
+#main > #m-chests.rw-strip .cm-card-empty{
+  min-height:43px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  font-size:9.5px!important;
+}
+#main > #m-chests.rw-strip .cm-card .cm-tog{
+  width:100%!important;
+  height:20px!important;
+  padding:0 4px!important;
+  font-size:9.5px!important;
+  font-weight:700!important;
+  border-radius:5px!important;
+  line-height:1!important;
 }
 #main > #m-chests.rw-strip .build-x{
   align-self:flex-start!important;
@@ -3321,7 +3393,12 @@ body.ui-hidden #main > #zone-pop{
 @media(max-width:820px){
   #main > #m-chests.rw-strip{
     padding:7px 8px!important;
-    max-height:42dvh!important;
+    max-height:44dvh!important;
+  }
+  #main > #m-chests.rw-strip .cm-card{
+    flex:0 0 88px!important;
+    width:88px!important;
+    min-height:104px!important;
   }
   #main > #m-chests.rw-strip .hlp-strip{
     justify-content:flex-start!important;
