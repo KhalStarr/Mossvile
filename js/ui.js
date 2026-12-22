@@ -365,11 +365,29 @@ syncTitle();
 window.__g={S,plots,GOALS,spawnHelper,act,saveGame,loadGame,deleteSave,CAM,frameFarm,zoomCenter,setTool};
 $('zin').onclick=()=>zoomCenter(1.25);$('zout').onclick=()=>zoomCenter(.8);$('zhome').onclick=()=>frameFarm(false);
 
+function setSettingsTab(tab){
+  const t=tab==='audio'?'audio':'general';
+  document.querySelectorAll('.shop-tab[data-settab]').forEach(b=>{const on=b.dataset.settab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');});
+  document.querySelectorAll('#m-settings .set-pane[data-setpane]').forEach(p=>p.classList.toggle('on',p.dataset.setpane===t));
+}
+document.querySelectorAll('.shop-tab[data-settab]').forEach(b=>b.onclick=()=>setSettingsTab(b.dataset.settab));
 const _sndOn='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
 const _sndOff='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
-function syncSndBtn(){const b=$('btn-snd'),v=$('vol'),p=$('vol-pct');if(!b||typeof SND==='undefined')return;const m=SND.isMuted(),pct=m?0:Math.round(SND.getVol()*100);b.innerHTML=m?_sndOff:_sndOn;b.title=m?'Unmute sound':'Mute sound';b.style.opacity=m?'.65':'1';if(v)v.value=pct;if(p)p.textContent=m?'Muted':pct+'%';}
+function syncSndBtn(){
+  const b=$('btn-snd'),v=$('vol'),p=$('vol-pct');
+  if(!b||typeof SND==='undefined')return;
+  const m=SND.isMuted(),pct=m?0:Math.round(SND.getVol()*100);
+  b.innerHTML=m?_sndOff:_sndOn;b.title=m?'Unmute sound':'Mute sound';b.style.opacity=m?'.65':'1';
+  if(v)v.value=pct;if(p)p.textContent=m?'Muted':pct+'%';
+  const va=$('vol-amb'),pa=$('vol-amb-pct'),ap=Math.round((SND.getAmb?SND.getAmb():0.7)*100);
+  if(va)va.value=ap;if(pa)pa.textContent=ap===0?'Off':ap+'%';
+  const vs=$('vol-sfx'),ps=$('vol-sfx-pct'),sp=Math.round((SND.getSfx?SND.getSfx():0.85)*100);
+  if(vs)vs.value=sp;if(ps)ps.textContent=sp===0?'Off':sp+'%';
+}
 if($('btn-snd')){$('btn-snd').onclick=()=>{if(typeof SND!=='undefined')SND.toggle();syncSndBtn()};}
 if($('vol')){$('vol').oninput=e=>{if(typeof SND!=='undefined')SND.setVol(+e.target.value/100);syncSndBtn()};}
+if($('vol-amb')){$('vol-amb').oninput=e=>{if(typeof SND!=='undefined'&&SND.setAmb)SND.setAmb(+e.target.value/100);syncSndBtn()};}
+if($('vol-sfx')){$('vol-sfx').oninput=e=>{if(typeof SND!=='undefined'&&SND.setSfx)SND.setSfx(+e.target.value/100);syncSndBtn()};}
 syncSndBtn();
 
 const _eyeOpen='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';

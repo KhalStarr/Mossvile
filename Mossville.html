@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mossville</title>
-<link rel="stylesheet" href="styles.css?v=art181">
+<link rel="stylesheet" href="styles.css?v=art182">
 </head><body>
 <div id="title">
     <div class="title-motes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -156,46 +156,61 @@
     <div class="modal-body"><div id="land"></div></div>
 </div></div>
 <div id="m-settings" class="modal"><div class="modal-card modal-sm">
-    <div class="modal-head"><b>Settings</b><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
+    <div class="modal-head"><b>Settings</b><div class="shop-tabs" role="tablist" aria-label="Settings sections"><button type="button" class="shop-tab on" data-settab="general" role="tab" aria-selected="true">General</button><button type="button" class="shop-tab" data-settab="audio" role="tab" aria-selected="false">Audio</button></div><button class="ghost icon-btn mclose" aria-label="Close">&times;</button></div>
     <div class="modal-body">
-        <h3 class="m-sub" style="margin-top:0">Sound</h3>
-        <div class="set-card">
-            <div class="set-snd-row">
-                <button id="btn-snd" class="ghost" type="button" aria-label="Toggle sound" title="Sound on/off"></button>
-                <input id="vol" type="range" min="0" max="100" value="78" aria-label="Volume">
-                <span id="vol-pct" class="set-vol-pct">78%</span>
+        <div class="set-pane on" data-setpane="general">
+            <h3 class="m-sub" style="margin-top:0">Gameplay</h3>
+            <div class="set-card">
+                <div class="spd-row" style="margin-top:0;padding-top:0;border-top:0">
+                    <span><b>Game Speed</b><small class="dim">Speed up early-game growth &amp; helpers</small></span>
+                    <div class="spd-toggle" role="group" aria-label="Game speed">
+                        <button type="button" id="spd-1" class="spd-btn on">1&times;</button>
+                        <button type="button" id="spd-2" class="spd-btn">2&times;</button>
+                    </div>
+                </div>
+                <label class="switch-row" title="Unlimited coins (reversible)">
+                    <span><b>Dev Mode</b><small class="dim">Unlimited coins · turn off to restore real coins</small></span>
+                    <input type="checkbox" id="set-dev">
+                    <i class="sw"></i>
+                </label>
+            </div>
+            <h3 class="m-sub">Game</h3>
+            <div class="set-card">
+                <button id="btn-stats" class="ghost set-menu-btn" type="button" style="margin-bottom:8px">Stats &amp; Collection</button>
+                <button id="btn-chests-mgr" class="ghost set-menu-btn" type="button" style="margin-bottom:8px">Chest Manager</button>
+                <div class="bak-row">
+                    <button id="btn-save-now" class="ghost sm" type="button">Save Now</button>
+                    <button id="btn-export" class="ghost sm" type="button">Export</button>
+                    <button id="btn-import" class="ghost sm" type="button">Import</button>
+                    <input id="import-file" type="file" accept=".json,application/json" style="display:none">
+                </div>
+                <p id="save-status" class="set-note" style="margin-bottom:10px">Auto-saves every 5s &amp; on close.</p>
+                <button id="btn-clear-inv" class="ghost set-menu-btn" type="button" style="margin-bottom:8px">Clear Mossling Inventories</button>
+                <p class="set-note" style="margin-bottom:10px">Returns any seeds or crops mosslings are holding back to storage and resets stuck tasks.</p>
+                <button id="btn-main-menu" class="ghost set-menu-btn" type="button">Return to Main Menu</button>
+                <p class="set-note">Saves your farm so you can continue, load, or start a new game.</p>
             </div>
         </div>
-        <h3 class="m-sub">Gameplay</h3>
-        <div class="set-card">
-            <div class="spd-row">
-                <span><b>Game Speed</b><small class="dim">Speed up early-game growth &amp; helpers</small></span>
-                <div class="spd-toggle" role="group" aria-label="Game speed">
-                    <button type="button" id="spd-1" class="spd-btn on">1&times;</button>
-                    <button type="button" id="spd-2" class="spd-btn">2&times;</button>
+        <div class="set-pane" data-setpane="audio">
+            <h3 class="m-sub" style="margin-top:0">Master</h3>
+            <div class="set-card">
+                <div class="set-snd-row">
+                    <button id="btn-snd" class="ghost" type="button" aria-label="Toggle sound" title="Sound on/off"></button>
+                    <input id="vol" type="range" min="0" max="100" value="78" aria-label="Master volume">
+                    <span id="vol-pct" class="set-vol-pct">78%</span>
                 </div>
             </div>
-            <label class="switch-row" title="Unlimited coins (reversible)">
-                <span><b>Dev Mode</b><small class="dim">Unlimited coins · turn off to restore real coins</small></span>
-                <input type="checkbox" id="set-dev">
-                <i class="sw"></i>
-            </label>
-        </div>
-        <h3 class="m-sub">Game</h3>
-        <div class="set-card">
-            <button id="btn-stats" class="ghost set-menu-btn" type="button" style="margin-bottom:8px">Stats &amp; Collection</button>
-            <button id="btn-chests-mgr" class="ghost set-menu-btn" type="button" style="margin-bottom:8px">Chest Manager</button>
-            <div class="bak-row">
-                <button id="btn-save-now" class="ghost sm" type="button">Save Now</button>
-                <button id="btn-export" class="ghost sm" type="button">Export</button>
-                <button id="btn-import" class="ghost sm" type="button">Import</button>
-                <input id="import-file" type="file" accept=".json,application/json" style="display:none">
+            <h3 class="m-sub">Mix</h3>
+            <div class="set-card">
+                <div class="set-mix-row">
+                    <div class="set-mix-head"><span><b>Background Ambience</b><small class="dim">Breeze, birds, meadow chords &amp; rain</small></span><span id="vol-amb-pct" class="set-vol-pct">70%</span></div>
+                    <input id="vol-amb" class="set-slider" type="range" min="0" max="100" value="70" aria-label="Background ambience volume">
+                </div>
+                <div class="set-mix-row">
+                    <div class="set-mix-head"><span><b>Farm Bloops &amp; SFX</b><small class="dim">Planting, watering, harvesting &amp; coins</small></span><span id="vol-sfx-pct" class="set-vol-pct">85%</span></div>
+                    <input id="vol-sfx" class="set-slider" type="range" min="0" max="100" value="85" aria-label="Farm sound effects volume">
+                </div>
             </div>
-            <p id="save-status" class="set-note" style="margin-bottom:10px">Auto-saves every 5s &amp; on close.</p>
-            <button id="btn-clear-inv" class="ghost set-menu-btn" type="button" style="margin-bottom:8px">Clear Mossling Inventories</button>
-            <p class="set-note" style="margin-bottom:10px">Returns any seeds or crops mosslings are holding back to storage and resets stuck tasks.</p>
-            <button id="btn-main-menu" class="ghost set-menu-btn" type="button">Return to Main Menu</button>
-            <p class="set-note">Saves your farm so you can continue, load, or start a new game.</p>
         </div>
     </div>
 </div></div>
@@ -243,15 +258,15 @@
         <button id="btn-settings" class="ghost dock-set" type="button" title="Settings (volume, dev mode, main menu)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span><span id="set-dev-dot" class="badge-dot" style="display:none"></span></button>
         <button id="btn-hideui" class="ghost icon-btn dock-eye" aria-label="Hide UI" title="Hide UI (U)"></button>
     </div>
-    <div class="foot-right"><button id="btn-notes" class="ghost" type="button" title="Toggle Dev Notes panel">Notes</button><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v159</span></button></div>
+    <div class="foot-right"><button id="btn-notes" class="ghost" type="button" title="Toggle Dev Notes panel">Notes</button><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v160</span></button></div>
 </footer>
 </div>
 <script src="js/version.js"></script>
-<script src="js/assets.js?v=art181"></script>
-<script src="js/audio.js?v=art181"></script>
-<script src="js/game.js?v=art181"></script>
-<script src="js/helpers.js?v=art181"></script>
-<script src="js/save.js?v=art181"></script>
-<script src="js/ui.js?v=art181"></script>
+<script src="js/assets.js?v=art182"></script>
+<script src="js/audio.js?v=art182"></script>
+<script src="js/game.js?v=art182"></script>
+<script src="js/helpers.js?v=art182"></script>
+<script src="js/save.js?v=art182"></script>
+<script src="js/ui.js?v=art182"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>

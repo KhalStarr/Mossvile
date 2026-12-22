@@ -1,12 +1,16 @@
 /* audio — gentle zero-dependency Web Audio synthesizer for Mossville */
 const SND = (() => {
-  let ctx = null, master = null, rainGain = null, rainSrc = null, noiseBuf = null;
-  let muted = false, vol = 0.78;
+  let ctx = null, master = null, ambBus = null, sfxBus = null, rainGain = null, rainSrc = null, noiseBuf = null;
+  let muted = false, vol = 0.78, ambVol = 0.7, sfxVol = 0.85;
   const last = {};
   try {
     muted = localStorage.getItem('mossvile_mute') === '1';
     const sv = parseFloat(localStorage.getItem('mossvile_vol'));
     if (!Number.isNaN(sv)) vol = Math.max(0, Math.min(1, sv));
+    const sa = parseFloat(localStorage.getItem('mossvile_amb'));
+    if (!Number.isNaN(sa)) ambVol = Math.max(0, Math.min(1, sa));
+    const ss = parseFloat(localStorage.getItem('mossvile_sfx'));
+    if (!Number.isNaN(ss)) sfxVol = Math.max(0, Math.min(1, ss));
   } catch (_) {}
 
   function ensure() {
@@ -20,6 +24,14 @@ const SND = (() => {
     master = ctx.createGain();
     master.gain.value = muted ? 0 : vol;
     master.connect(ctx.destination);
+
+    ambBus = ctx.createGain();
+    ambBus.gain.value = ambVol;
+    ambBus.connect(master);
+
+    sfxBus = ctx.createGain();
+    sfxBus.gain.value = sfxVol;
+    sfxBus.connect(master);
 
     // Reusable 2-second soft pink-ish noise buffer for cozy warmth
     const len = ctx.sampleRate * 2;
@@ -49,7 +61,7 @@ const SND = (() => {
     rainSrc.connect(hp);
     hp.connect(lp);
     lp.connect(rainGain);
-    rainGain.connect(master);
+    rainGain.connect(ambBus);
     rainSrc.start();
 
     // Gentle woodland breeze bed (always softly breathing when unmuted)
@@ -78,7 +90,7 @@ const SND = (() => {
     fLfoG.connect(bFilter.frequency);
     breezeSrc.connect(bFilter);
     bFilter.connect(bGain);
-    bGain.connect(master);
+    bGain.connect(ambBus);
     breezeSrc.start();
     bLfo.start();
     fLfo.start();
@@ -87,14 +99,14 @@ const SND = (() => {
     const schedBird = () => {
       const wait = 5500 + Math.random() * 8500;
       setTimeout(() => {
-        if (ctx && ctx.state === 'running' && !muted && vol > 0.01 && !document.hidden) {
+        if (ctx && ctx.state === 'running' && !muted && vol > 0.01 && ambVol > 0.01 && !document.hidden) {
           const base = 1750 + Math.random() * 680;
           const n = Math.random() < 0.45 ? 3 : 2;
           for (let i = 0; i < n; i++) {
             const d = i * (0.12 + Math.random() * 0.07);
             const f0 = base * (i === 1 ? 1.16 : i === 2 ? 0.96 : 1);
             const f1 = f0 * (i % 2 === 0 ? 1.18 : 0.88);
-            tone(f0, f1, 0.11 + Math.random() * 0.05, 0.016, 'sine', d);
+            tone(f0, f1, 0.11 + Math.random() * 0.05, 0.016, 'sine', d, ambBus);
           }
         }
         schedBird();
@@ -110,7 +122,7 @@ const SND = (() => {
     const schedPad = () => {
       const wait = 11000 + Math.random() * 7000;
       setTimeout(() => {
-        if (ctx && ctx.state === 'running' && !muted && vol > 0.01 && !document.hidden) {
+        if (ctx && ctx.state === 'running' && !muted && vol > 0.01 && ambVol > 0.01 && !document.hidden) {
           const notes = chords[cIdx++ % chords.length];
           notes.forEach((f, i) => {
             const t = ctx.currentTime + i * 0.35;
@@ -122,7 +134,7 @@ const SND = (() => {
             g.gain.linearRampToValueAtTime(0.016, t + 1.1);
             g.gain.exponentialRampToValueAtTime(0.0001, t + 5.2);
             o.connect(g);
-            g.connect(master);
+            g.connect(ambBus);
             o.start(t);
             o.stop(t + 5.4);
           });
@@ -136,7 +148,7 @@ const SND = (() => {
   }
 
   function ok(key, gap) {
-    if (muted) return false;
+    if (muted || sfxVol <= 0.001) return false;
     const c = ensure();
     if (!c || c.state === 'closed') return false;
     const t = c.currentTime;
@@ -145,7 +157,7 @@ const SND = (() => {
     return true;
   }
 
-  function noiseBurst(freq, q, dur, vol, type = 'bandpass', delay = 0) {
+  function noiseBurst(freq, q, dur, vol, type = 'bandpass', delay = 0, dest = null) {
     const t = ctx.currentTime + delay;
     const src = ctx.createBufferSource();
     src.buffer = noiseBuf;
@@ -159,11 +171,11 @@ const SND = (() => {
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f);
     f.connect(g);
-    g.connect(master);
+    g.connect(dest || sfxBus || master);
     src.start(t, Math.random() * 1.2, dur + 0.02);
   }
 
-  function tone(f0, f1, dur, vol, wave = 'sine', delay = 0) {
+  function tone(f0, f1, dur, vol, wave = 'sine', delay = 0, dest = null) {
     const t = ctx.currentTime + delay;
     const o = ctx.createOscillator();
     o.type = wave;
@@ -174,7 +186,7 @@ const SND = (() => {
     g.gain.linearRampToValueAtTime(vol, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g);
-    g.connect(master);
+    g.connect(dest || sfxBus || master);
     o.start(t);
     o.stop(t + dur + 0.02);
   }
@@ -188,6 +200,8 @@ const SND = (() => {
     init: ensure,
     isMuted: () => muted || vol <= 0.001,
     getVol: () => vol,
+    getAmb: () => ambVol,
+    getSfx: () => sfxVol,
     setVol(v) {
       vol = Math.max(0, Math.min(1, v));
       muted = vol <= 0.001;
@@ -198,6 +212,20 @@ const SND = (() => {
       const c = ensure();
       if (c && master) master.gain.setTargetAtTime(muted ? 0 : vol, c.currentTime, 0.03);
       return vol;
+    },
+    setAmb(v) {
+      ambVol = Math.max(0, Math.min(1, v));
+      try { localStorage.setItem('mossvile_amb', String(ambVol)); } catch (_) {}
+      const c = ensure();
+      if (c && ambBus) ambBus.gain.setTargetAtTime(ambVol, c.currentTime, 0.03);
+      return ambVol;
+    },
+    setSfx(v) {
+      sfxVol = Math.max(0, Math.min(1, v));
+      try { localStorage.setItem('mossvile_sfx', String(sfxVol)); } catch (_) {}
+      const c = ensure();
+      if (c && sfxBus) sfxBus.gain.setTargetAtTime(sfxVol, c.currentTime, 0.03);
+      return sfxVol;
     },
     toggle() {
       if (muted || vol <= 0.001) {
