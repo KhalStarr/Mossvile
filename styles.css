@@ -3697,3 +3697,62 @@ body.ui-hidden #main > #zone-pop{
     display:none!important;
   }
 }
+
+/* ---------- v176: Fit all 12 Chest Manager cards in one neat full-width row ---------- */
+@media(min-width:1001px){
+  #main > #m-chests.rw-strip{
+    padding:8px 10px!important;
+    gap:8px!important;
+    justify-content:stretch!important;
+    max-height:142px!important;
+    overflow-y:hidden!important;
+  }
+  #main > #m-chests.rw-strip .hlp-strip{
+    flex:1 1 auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    flex-wrap:nowrap!important;
+    justify-content:center!important;
+    overflow-x:visible!important;
+    gap:5px!important;
+  }
+  #main > #m-chests.rw-strip .cm-card{
+    flex:1 1 0!important;
+    width:auto!important;
+    min-width:68px!important;
+    max-width:112px!important;
+    min-height:106px!important;
+    padding:5px 4px 5px!important;
+    gap:3px!important;
+  }
+  #main > #m-chests.rw-strip .cm-pencil{
+    top:3px!important;
+    right:3px!important;
+    width:15px!important;
+    height:15px!important;
+  }
+  #main > #m-chests.rw-strip .cm-name{
+    font-size:9.3px!important;
+    letter-spacing:-0.02em!important;
+    padding:1px 14px 0 1px!important;
+  }
+  #main > #m-chests.rw-strip .cm-card .cm-ico{
+    width:30px!important;
+    height:30px!important;
+    flex:0 0 30px!important;
+    margin:1px 0 2px!important;
+  }
+  #main > #m-chests.rw-strip .cm-card .cm-tog{
+    font-size:9px!important;
+    padding:0 2px!important;
+    white-space:nowrap!important;
+    height:19px!important;
+  }
+  #main > #m-chests.rw-strip .build-x{
+    flex:0 0 26px!important;
+    width:26px!important;
+    height:26px!important;
+    align-self:flex-start!important;
+    margin-top:2px!important;
+  }
+}
