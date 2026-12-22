@@ -238,7 +238,7 @@ function drawGround(){
 }
 function drawYard(){}
 function stage(p){return p.p>=1?4:p.p<.34?1:p.p<.67?2:3}
-let toolMode='play',hoverTile=null,benchDir='S',treeType='apple';
+let toolMode='play',handMode='interact',hoverTile=null,benchDir='S',treeType='apple';
 let zoneCrop='wheat',zoneDrag=null;
 const ZONE_COLS={
  wheat:'#e8c56b',carrot:'#f08a3e',tomato:'#e05a52',potato:'#c99e67',corn:'#e6d24c',onion:'#d698c4',
@@ -1354,7 +1354,9 @@ function helperAt(pt){let hit=null;for(const h of S.helpers){if(!visHelper(h))co
 let down=false,lastKey=null,held=null,heldOx=0,heldOy=0,pan=null,pinching=false;
 cv.addEventListener('pointerleave',()=>{hoverTile=null});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();const {tx,ty}=tileAt(e);eraseAt(tx,ty);ui()});
-cv.addEventListener('pointerdown',e=>{if(e.button===2)return;const pt=canvasPt(e),tx=Math.floor(pt.x/T),ty=Math.floor(pt.y/T);const _hitC=toolMode==='play'?cartAt(pt):null;if(_hitC&&sendCart(true)){ui();return}const _hitTr=toolMode==='play'?fruitTreeAtPt(pt):null;if(_hitTr&&harvestTree(_hitTr)){ui();return}const _hitCh=chestAt(tx,ty);if(_hitCh&&toolMode!=='erase'&&toolMode!=='dirt'&&toolMode!=='cobble'){openChest(_hitCh);return}
+cv.addEventListener('pointerdown',e=>{if(e.button===2)return;
+ if(handMode==='pan'&&toolMode==='play'){if(pinching)return;pan={sx:e.clientX,sy:e.clientY,cx:CAM.x,cy:CAM.y};CAM.follow=false;cv.style.cursor='grabbing';return}
+ const pt=canvasPt(e),tx=Math.floor(pt.x/T),ty=Math.floor(pt.y/T);const _hitC=toolMode==='play'?cartAt(pt):null;if(_hitC&&sendCart(true)){ui();return}const _hitTr=toolMode==='play'?fruitTreeAtPt(pt):null;if(_hitTr&&harvestTree(_hitTr)){ui();return}const _hitCh=chestAt(tx,ty);if(_hitCh&&toolMode!=='erase'&&toolMode!=='dirt'&&toolMode!=='cobble'){openChest(_hitCh);return}
  if(toolMode==='zone'){if(pinching)return;zoneDrag={x0:tx,y0:ty,x1:tx,y1:ty};down=true;lastKey=tx+','+ty;return}
  if(toolMode!=='play'){if(pinching)return;down=true;lastKey=tx+','+ty;useToolAt(tx,ty);ui();return}
  const h=helperAt(pt);if(h){held=h;heldOx=pt.x-h.x;heldOy=pt.y-h.y;if(h.task&&h.task.p)h.task.p.claim=null;if(h.task&&h.task.drop&&h.task.drop.claim===h)h.task.drop.claim=null;h.task=null;h.wpt=null;h.bench=null;h.state='held';h.dir='S';h.label='Wheee!';cv.style.cursor='grabbing';pop(h.x,h.y-56,'Wheee!','#e8c56b');ui();return}

@@ -791,7 +791,16 @@ function _dnInit(){
  _dn=_dnLoad();
  _dnSyncOpen();
  _dnRender();
- if($('btn-notes'))$('btn-notes').onclick=()=>{_dn.open=!_dn.open;_dnSyncOpen();_dnSave(true);};
+ if($('btn-hand')){
+ const _bh=$('btn-hand');
+ const _icoAct='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M5 3l14 9-6 1.5L9.5 20z"/></svg>Act';
+ const _icoPan='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8a6 6 0 0 0 12 0v-3a2 2 0 0 0-4 0"/></svg>Pan';
+ const _syncH=()=>{const isP=(typeof handMode!=='undefined'&&handMode==='pan');_bh.innerHTML=isP?_icoPan:_icoAct;_bh.classList.toggle('open',isP);_bh.title=isP?'Pan mode: drag anywhere to move map safely (H to switch)':'Interact mode: click crops, chests & mosslings (H to switch)';if(typeof cv!=='undefined'&&cv)cv.style.cursor=isP?'grab':''};
+ _syncH();
+ _bh.onclick=()=>{if(typeof handMode==='undefined')return;handMode=handMode==='pan'?'interact':'pan';if(handMode==='pan'&&typeof toolMode!=='undefined'&&toolMode!=='play'){toolMode='play';if(typeof _rwSyncCats==='function')_rwSyncCats();if($('build-pop'))$('build-pop').classList.remove('open');if($('btn-build'))$('btn-build').classList.remove('open')}_syncH()};
+ addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='h'||e.key==='H'){_bh.click()}});
+}
+if($('btn-notes'))$('btn-notes').onclick=()=>{_dn.open=!_dn.open;_dnSyncOpen();_dnSave(true);};
  if($('dn-hide'))$('dn-hide').onclick=()=>{_dn.open=false;_dnSyncOpen();_dnSave(true);};
  if($('dn-form'))$('dn-form').onsubmit=e=>{
   e.preventDefault();

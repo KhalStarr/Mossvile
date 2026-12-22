@@ -51,6 +51,87 @@ const SND = (() => {
     lp.connect(rainGain);
     rainGain.connect(master);
     rainSrc.start();
+
+    // Gentle woodland breeze bed (always softly breathing when unmuted)
+    const breezeSrc = ctx.createBufferSource();
+    breezeSrc.buffer = noiseBuf;
+    breezeSrc.loop = true;
+    const bFilter = ctx.createBiquadFilter();
+    bFilter.type = 'bandpass';
+    bFilter.frequency.value = 340;
+    bFilter.Q.value = 0.65;
+    const bGain = ctx.createGain();
+    bGain.gain.value = 0.022;
+    const bLfo = ctx.createOscillator();
+    bLfo.type = 'sine';
+    bLfo.frequency.value = 0.085;
+    const bLfoG = ctx.createGain();
+    bLfoG.gain.value = 0.014;
+    bLfo.connect(bLfoG);
+    bLfoG.connect(bGain.gain);
+    const fLfo = ctx.createOscillator();
+    fLfo.type = 'sine';
+    fLfo.frequency.value = 0.055;
+    const fLfoG = ctx.createGain();
+    fLfoG.gain.value = 110;
+    fLfo.connect(fLfoG);
+    fLfoG.connect(bFilter.frequency);
+    breezeSrc.connect(bFilter);
+    bFilter.connect(bGain);
+    bGain.connect(master);
+    breezeSrc.start();
+    bLfo.start();
+    fLfo.start();
+
+    // Occasional distant songbird chirps + soft ambient meadow chord shimmer
+    const schedBird = () => {
+      const wait = 5500 + Math.random() * 8500;
+      setTimeout(() => {
+        if (ctx && ctx.state === 'running' && !muted && vol > 0.01 && !document.hidden) {
+          const base = 1750 + Math.random() * 680;
+          const n = Math.random() < 0.45 ? 3 : 2;
+          for (let i = 0; i < n; i++) {
+            const d = i * (0.12 + Math.random() * 0.07);
+            const f0 = base * (i === 1 ? 1.16 : i === 2 ? 0.96 : 1);
+            const f1 = f0 * (i % 2 === 0 ? 1.18 : 0.88);
+            tone(f0, f1, 0.11 + Math.random() * 0.05, 0.016, 'sine', d);
+          }
+        }
+        schedBird();
+      }, wait);
+    };
+    const chords = [
+      [261.63, 392.00], // C4 / G4
+      [220.00, 329.63], // A3 / E4
+      [293.66, 440.00], // D4 / A4
+      [349.23, 523.25], // F4 / C5
+    ];
+    let cIdx = 0;
+    const schedPad = () => {
+      const wait = 11000 + Math.random() * 7000;
+      setTimeout(() => {
+        if (ctx && ctx.state === 'running' && !muted && vol > 0.01 && !document.hidden) {
+          const notes = chords[cIdx++ % chords.length];
+          notes.forEach((f, i) => {
+            const t = ctx.currentTime + i * 0.35;
+            const o = ctx.createOscillator();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(f, t);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(0.016, t + 1.1);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 5.2);
+            o.connect(g);
+            g.connect(master);
+            o.start(t);
+            o.stop(t + 5.4);
+          });
+        }
+        schedPad();
+      }, wait);
+    };
+    schedBird();
+    schedPad();
     return ctx;
   }
 
