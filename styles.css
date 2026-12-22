@@ -3082,3 +3082,126 @@ body.ui-hidden #main > #m-helpers.rw-strip{
     justify-content:flex-start!important;
   }
 }
+
+/* ---------- v170: ultra-slim single-row Chest Manager strip ---------- */
+#main > #m-chests.rw-strip{
+  position:static!important;
+  inset:auto!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:5px 16px!important;
+  border-radius:0!important;
+  border-top:1px solid rgba(232,197,107,.26)!important;
+  background:linear-gradient(180deg,rgba(22,30,23,.97) 0%,rgba(14,19,15,.99) 100%)!important;
+  box-shadow:0 -8px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,244,204,.08)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  display:none;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:14px!important;
+  z-index:11!important;
+}
+#main > #m-chests.rw-strip.open{
+  display:flex!important;
+}
+body.ui-hidden #main > #m-chests.rw-strip{
+  display:none!important;
+}
+#main > #m-chests.rw-strip .build-x{
+  width:28px!important;
+  height:28px!important;
+  flex:0 0 28px!important;
+}
+.cm-empty{
+  font-size:12px;
+  padding:0 8px;
+  white-space:nowrap;
+}
+.cm-pill .cm-ico{
+  width:26px;
+  height:26px;
+  flex:0 0 26px;
+  border-radius:6px;
+  object-fit:contain;
+  image-rendering:pixelated;
+  background:rgba(12,16,13,.6);
+  border:1px solid rgba(255,255,255,.1);
+  padding:2px;
+}
+.cm-pill .cm-q{
+  display:grid;
+  place-items:center;
+  font-size:13px;
+  font-weight:700;
+  color:var(--dim);
+}
+.cm-tog,
+.cm-sell,
+.cm-edit{
+  height:26px;
+  padding:0 7px;
+  border-radius:6px;
+  font-size:10.5px;
+  font-weight:700;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.cm-tog{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.11);
+  color:var(--dim);
+}
+.cm-tog:hover:not(:disabled){
+  color:var(--txt);
+  border-color:rgba(255,255,255,.24);
+}
+.cm-tog.on{
+  background:rgba(125,211,138,.2);
+  border-color:rgba(125,211,138,.62);
+  color:#e8f8ea;
+}
+.cm-tog.buy.on{
+  background:rgba(232,197,107,.2);
+  border-color:rgba(232,197,107,.62);
+  color:#ffe8a6;
+}
+.cm-sell{
+  background:rgba(232,197,107,.14);
+  border:1px solid rgba(232,197,107,.38);
+  color:#ffe8a6;
+}
+.cm-sell:hover:not(:disabled){
+  background:rgba(232,197,107,.24);
+  border-color:rgba(232,197,107,.65);
+}
+.cm-sell:disabled{
+  background:rgba(255,255,255,.04);
+  border-color:rgba(255,255,255,.08);
+  color:var(--dim);
+  opacity:.42;
+}
+.cm-edit{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+  color:#d9e2d7;
+}
+.cm-edit:hover:not(:disabled){
+  background:rgba(255,255,255,.14);
+  border-color:rgba(255,255,255,.26);
+  color:#fff;
+}
+@media(max-width:820px){
+  #main > #m-chests.rw-strip{
+    padding:5px 8px!important;
+    gap:8px!important;
+    justify-content:flex-start!important;
+  }
+}

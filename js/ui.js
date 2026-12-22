@@ -710,28 +710,16 @@ function renderChestsMgr(){
   const list=S.chests.filter(visChest);
   const sig=list.map((ch,i)=>[i,ch.crop||'',ch.crop?(S.b[ch.crop]||0):0,ch.autosell?1:0,ch.autobuy?1:0].join(':')).join('|')+'|'+S.coins;
   if(sig===_cmSig)return;_cmSig=sig;
-  if(!list.length){body.innerHTML='<div class="dim" style="text-align:center;padding:12px">No chests on this map yet.</div>';return;}
+  if(!list.length){body.innerHTML='<div class="dim cm-empty">No chests on this map yet.</div>';return;}
   body.innerHTML=list.map(ch=>{
     const idx=S.chests.indexOf(ch),k=ch.crop?CROPS[ch.crop]:null,cnt=k?(S.b[ch.crop]||0):0,val=k?cnt*k.sell:0;
-    const img=k&&ASSETS[ch.crop+'_item.png']?`<img src="${ASSETS[ch.crop+'_item.png']}">`:'';
-    return `<div class="cm-row">
-      <div class="cm-top">${img}
-        <div class="cm-info"><b>${k?k.n+' Chest':'Unassigned Chest'}</b><small>${k?(cnt>0?cnt+' stored · '+fmtNum(val)+'c':'Empty'):'Click Edit to pick a crop'}</small></div>
-        <div class="cm-acts">
-          ${k?`<button class="accent sm" data-cmsell="${idx}" ${cnt?'':'disabled'}>${cnt?'Sell':'Empty'}</button>`:''}
-          <button class="ghost sm" data-cmedit="${idx}">Edit</button>
-        </div>
-      </div>
-      ${k?`<div class="cm-toggles">
-        <label class="switch-row"><span>Auto-sell</span><input type="checkbox" data-cmas="${idx}" ${ch.autosell?'checked':''}><i class="sw"></i></label>
-        <label class="switch-row"><span>Auto-buy ${k.isTree?'saplings':'seeds'}</span><input type="checkbox" data-cmab="${idx}" ${ch.autobuy?'checked':''}><i class="sw"></i></label>
-      </div>`:''}
-    </div>`;
+    const img=k&&ASSETS[ch.crop+'_item.png']?`<img class="cm-ico" src="${ASSETS[ch.crop+'_item.png']}" alt="">`:'<span class="cm-ico cm-q">?</span>';
+    return `<div class="hlp-pill cm-pill${k?'':' unassigned'}" title="${k?(k.n+' · '+cnt+' stored'+(val?' ('+fmtNum(val)+'c)':'')):'Unassigned chest — click Edit to assign a crop'}">${img}<div class="hlp-info"><b>${k?k.n:'Empty'}</b>${k?`<span class="hlp-cnt num">${cnt}</span>`:''}</div><div class="hlp-acts">${k?`<button class="cm-tog${ch.autosell?' on':''}" data-cmas="${idx}" type="button" title="Toggle auto-sell ${k.n}">AS</button><button class="cm-tog buy${ch.autobuy?' on':''}" data-cmab="${idx}" type="button" title="Toggle auto-buy ${k.n} ${k.isTree?'saplings':'seeds'}">AB</button><button class="cm-sell" data-cmsell="${idx}" type="button" ${cnt?'':'disabled'} title="${cnt?'Sell '+cnt+' '+k.n+' for '+fmtNum(val)+'c':'Chest is empty'}">${cnt?fmtNum(val)+'c':'0c'}</button>`:''}<button class="cm-edit" data-cmedit="${idx}" type="button" title="Edit chest">Edit</button></div></div>`;
   }).join('');
   body.querySelectorAll('button[data-cmsell]').forEach(b=>b.onclick=()=>{const ch=S.chests[+b.dataset.cmsell];if(ch&&ch.crop)sellCrop(ch.crop);_cmSig='';renderChestsMgr()});
   body.querySelectorAll('button[data-cmedit]').forEach(b=>b.onclick=()=>{const ch=S.chests[+b.dataset.cmedit];if(ch)openChest(ch)});
-  body.querySelectorAll('input[data-cmas]').forEach(cb=>cb.onchange=()=>{const ch=S.chests[+cb.dataset.cmas];if(ch){ch.autosell=cb.checked;saveGame();_cmSig='';renderChestsMgr();ui(true)}});
-  body.querySelectorAll('input[data-cmab]').forEach(cb=>cb.onchange=()=>{const ch=S.chests[+cb.dataset.cmab];if(ch){ch.autobuy=cb.checked;saveGame();_cmSig='';renderChestsMgr();ui(true)}});
+  body.querySelectorAll('button[data-cmas]').forEach(b=>b.onclick=()=>{const ch=S.chests[+b.dataset.cmas];if(ch){ch.autosell=!ch.autosell;saveGame();_cmSig='';renderChestsMgr();ui(true)}});
+  body.querySelectorAll('button[data-cmab]').forEach(b=>b.onclick=()=>{const ch=S.chests[+b.dataset.cmab];if(ch){ch.autobuy=!ch.autobuy;saveGame();_cmSig='';renderChestsMgr();ui(true)}});
 }
 if($('btn-chests-mgr'))$('btn-chests-mgr').onclick=()=>{_cmSig='';openModal('m-chests');renderChestsMgr()};
 
