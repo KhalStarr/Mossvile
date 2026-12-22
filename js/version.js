@@ -1,4 +1,4 @@
 // Single source of truth for app version & cache busting.
 // Bump MOSSVILLE_VER on deploy; sw.js, ui.js, and the footer badge all read this.
-self.MOSSVILLE_VER = 'mossville-v176';
-self.MOSSVILLE_ART = 'art198';
+self.MOSSVILLE_VER = 'mossville-v177';
+self.MOSSVILLE_ART = 'art199';

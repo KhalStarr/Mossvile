@@ -3756,3 +3756,251 @@ body.ui-hidden #main > #zone-pop{
     margin-top:2px!important;
   }
 }
+
+/* ---------- v177: Seeds shop docked vertical card strip matching Chest Manager ---------- */
+#main > #m-shop.rw-strip{
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  bottom:72px!important;
+  inset:auto 0 72px 0!important;
+  top:auto!important;
+  width:auto!important;
+  height:auto!important;
+  margin:0!important;
+  padding:8px 10px!important;
+  display:none!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  gap:8px!important;
+  background:rgba(16,21,17,.96)!important;
+  border-top:1px solid rgba(142,188,134,.22)!important;
+  box-shadow:0 -10px 28px rgba(0,0,0,.42)!important;
+  backdrop-filter:blur(10px);
+  z-index:26!important;
+  max-height:160px!important;
+  overflow-y:auto!important;
+}
+#main > #m-shop.rw-strip.open{
+  display:flex!important;
+}
+body.ui-hidden #main > #m-shop.rw-strip{
+  display:none!important;
+}
+#main > #m-shop.rw-strip .shop-rail-tabs{
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  gap:4px!important;
+  flex:0 0 54px!important;
+  padding:0!important;
+  border:none!important;
+  background:transparent!important;
+}
+#main > #m-shop.rw-strip .shop-rail-tabs .shop-tab{
+  width:100%!important;
+  padding:6px 4px!important;
+  font-size:10px!important;
+  font-weight:700!important;
+  border-radius:8px!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+  background:rgba(255,255,255,.045)!important;
+  color:rgba(220,232,216,.78)!important;
+  text-align:center!important;
+  cursor:pointer!important;
+}
+#main > #m-shop.rw-strip .shop-rail-tabs .shop-tab.on{
+  background:rgba(125,211,138,.22)!important;
+  border-color:rgba(136,222,148,.62)!important;
+  color:#effff0!important;
+}
+#main > #m-shop.rw-strip #invs.hlp-strip{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  align-items:stretch!important;
+  gap:5px!important;
+  overflow-x:visible!important;
+}
+#main > #m-shop.rw-strip .sh-card{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  flex:0 0 90px!important;
+  min-height:106px!important;
+  padding:5px 4px 5px!important;
+  gap:3px!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.04)!important;
+  border:1px solid rgba(255,255,255,.10)!important;
+}
+#main > #m-shop.rw-strip .sh-card.locked{
+  opacity:.62;
+  border-style:dashed!important;
+}
+#main > #m-shop.rw-strip .sh-card.unlockable{
+  border-style:dashed!important;
+  border-color:rgba(136,222,148,.42)!important;
+  background:rgba(125,211,138,.06)!important;
+}
+#main > #m-shop.rw-strip .sh-head{
+  width:100%!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:2px!important;
+  min-width:0!important;
+}
+#main > #m-shop.rw-strip .sh-head .cm-name{
+  font-size:9.3px!important;
+  font-weight:700!important;
+  letter-spacing:-0.02em!important;
+  line-height:1.15!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  color:var(--txt,#e8f0e0)!important;
+  padding:0!important;
+}
+#main > #m-shop.rw-strip .sh-cnt{
+  font-size:8.5px!important;
+  font-weight:700!important;
+  padding:1px 4px!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.08)!important;
+  color:rgba(232,240,224,.78)!important;
+  flex:0 0 auto!important;
+  line-height:1.1!important;
+}
+#main > #m-shop.rw-strip .sh-card .cm-ico{
+  width:28px!important;
+  height:28px!important;
+  flex:0 0 28px!important;
+  padding:2px!important;
+  margin:1px 0 2px!important;
+  object-fit:contain!important;
+  image-rendering:pixelated;
+  background:rgba(0,0,0,.18);
+  border-radius:7px;
+  border:1px solid rgba(255,255,255,.07);
+}
+#main > #m-shop.rw-strip .sh-btns{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:3px!important;
+  width:100%!important;
+}
+#main > #m-shop.rw-strip .sh-b{
+  height:19px!important;
+  padding:0 2px!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  border-radius:5px!important;
+  border:1px solid rgba(255,255,255,.11)!important;
+  background:rgba(255,255,255,.06)!important;
+  color:#e8f0e0!important;
+  cursor:pointer!important;
+  white-space:nowrap!important;
+  line-height:1!important;
+}
+#main > #m-shop.rw-strip .sh-b:hover:not(:disabled){
+  background:rgba(125,211,138,.22)!important;
+  border-color:rgba(136,222,148,.58)!important;
+}
+#main > #m-shop.rw-strip .sh-b.max{
+  border-color:rgba(232,197,107,.35)!important;
+  color:#f5dda0!important;
+}
+#main > #m-shop.rw-strip .sh-b:disabled{
+  opacity:.34!important;
+  cursor:default!important;
+}
+#main > #m-shop.rw-strip .sh-place{
+  width:100%!important;
+  height:19px!important;
+  margin-top:2px!important;
+  padding:0 3px!important;
+  font-size:8.8px!important;
+  font-weight:700!important;
+  border-radius:5px!important;
+  border:1px solid rgba(136,222,148,.48)!important;
+  background:rgba(125,211,138,.18)!important;
+  color:#e6ffea!important;
+  cursor:pointer!important;
+  white-space:nowrap!important;
+}
+#main > #m-shop.rw-strip .sh-place:disabled{
+  opacity:.35!important;
+}
+#main > #m-shop.rw-strip .sh-acts{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:3px!important;
+  width:100%!important;
+}
+#main > #m-shop.rw-strip .sh-req{
+  font-size:8.5px!important;
+  color:rgba(182,198,178,.72)!important;
+  white-space:nowrap!important;
+}
+#main > #m-shop.rw-strip .sh-unlock{
+  width:100%!important;
+  height:20px!important;
+  padding:0 3px!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  border-radius:5px!important;
+  border:1px solid rgba(136,222,148,.58)!important;
+  background:rgba(125,211,138,.22)!important;
+  color:#f0fff2!important;
+  cursor:pointer!important;
+  white-space:nowrap!important;
+}
+#main > #m-shop.rw-strip .sh-unlock:disabled{
+  opacity:.42!important;
+  border-color:rgba(255,255,255,.12)!important;
+  background:rgba(255,255,255,.05)!important;
+}
+#main > #m-shop.rw-strip .sh-note{
+  display:flex;
+  align-items:center;
+  font-size:10.5px;
+  color:rgba(216,228,212,.82);
+  padding:4px 8px;
+}
+#main > #m-shop.rw-strip .build-x{
+  flex:0 0 26px!important;
+  width:26px!important;
+  height:26px!important;
+  align-self:flex-start!important;
+  margin-top:2px!important;
+}
+@media(min-width:821px){
+  #main > #m-shop.rw-strip{
+    left:0!important;
+    right:84px!important;
+    bottom:0!important;
+    inset:auto 84px 0 0!important;
+    width:auto!important;
+  }
+}
+@media(min-width:1001px){
+  #main > #m-shop.rw-strip #invs.hlp-strip{
+    flex-wrap:nowrap!important;
+    overflow-x:visible!important;
+  }
+  #main > #m-shop.rw-strip .sh-card{
+    flex:1 1 0!important;
+    min-width:64px!important;
+    max-width:116px!important;
+  }
+  #main > #m-shop.rw-strip .sh-card.sh-tree{
+    max-width:155px!important;
+  }
+}

@@ -172,22 +172,22 @@ function sellAll(){let t=0;for(const c in S.b){t+=S.b[c]*CROPS[c].sell;S.b[c]=0}
 function setShopTab(tab){shopTab=tab||'seeds';syncShopTabs();shopSig='';shopUpdate()}
 document.querySelectorAll('.shop-tab').forEach(b=>b.onclick=()=>setShopTab(b.dataset.stab));
 function _shopBuyGrid(attr,c,k,mx,extraBtn){
- const q=(n,lbl,cost,cls)=>`<button class="sbuy${cls?' '+cls:''}" ${attr}="${c}" data-n="${n}" ${mx<Math.max(1,n==='max'?1:n)?'disabled':''}><b>${lbl}</b><small>${cost}</small></button>`;
+ const q=(n,lbl,cost,cls)=>`<button class="sbuy sh-b${cls?' '+cls:''}" ${attr}="${c}" data-n="${n}" title="${n==='max'?(mx>0?'Buy max ('+mx+') for '+cost:'Not enough coins'):('Buy '+lbl+' for '+cost)}" ${mx<Math.max(1,n==='max'?1:n)?'disabled':''}>${lbl}</button>`;
  const maxCost=mx>0?fmtNum(k.seed*mx)+'c':'—';
- return `<div class="scard-btns">${q(1,'+1',fmtNum(k.seed)+'c')}${q(5,'+5',fmtNum(k.seed*5)+'c')}${q(25,'+25',fmtNum(k.seed*25)+'c')}${q('max',mx>0?'Max '+mx:'Max',maxCost,'max')}</div>${extraBtn||''}`;
+ return `<div class="sh-btns">${q(1,'+1',fmtNum(k.seed)+'c')}${q(5,'+5',fmtNum(k.seed*5)+'c')}${q(25,'+25',fmtNum(k.seed*25)+'c')}${q('max','Max',maxCost,'max')}</div>${extraBtn||''}`;
 }
 function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
  syncShopTabs();
  const trOpen=treesUnlocked();
  if(shopTab==='trees'){
   const sg='trees|'+(trOpen?1:0)+'|'+S.coins+'|'+S.trees.length+'|'+TREE_TYPES.map(c=>S.seeds[c]||0).join()+'|'+[...(S.unlockedTrees||[])].join()+'|'+treeType;if(sg===shopSig)return;shopSig=sg;
-  const note=trOpen?'':`<div class="shop-note">Unlock <b>Pumpkin</b> in the Seeds tab to start planting fruit trees.</div>`;
+  const note=trOpen?'':`<div class="sh-note">Unlock <b>Pumpkin</b> in Seeds to start planting fruit trees.</div>`;
   $('invs').innerHTML=note+TREE_TYPES.map((c,i)=>{const k=CROPS[c],cnt=S.trees.filter(tr=>tr.type===c).length,sap=S.seeds[c]||0,open=treeUnlocked(c);
-   if(!open){const req=i===0?'Pumpkin':CROPS[TREE_TYPES[i-1]].n+' Tree';
-    return `<div class="scard locked"><div class="scard-top"><div class="scard-ico tree"><img src="${ASSETS['tree_'+c+'.png']}"></div><div class="scard-info"><b>${k.n} Tree</b><small>Plant ${req} first · sells ${fmtNum(k.sell)}c</small></div><button class="sbuy-unlock" disabled>Locked</button></div></div>`;}
+   if(!open){const req=i===0?'Pumpkin':CROPS[TREE_TYPES[i-1]].n;
+    return `<div class="hlp-pill cm-card sh-card locked"><div class="sh-head"><span class="cm-name" title="${k.n} Tree">${k.n}</span></div><img class="cm-ico" src="${ASSETS['tree_'+c+'.png']}" alt=""><div class="sh-acts"><span class="sh-req">Need ${req}</span><button class="sh-unlock" disabled>Locked</button></div></div>`;}
    const mx=Math.min(999,Math.floor(S.coins/Math.max(1,k.seed)));
-   const spot=`<button class="sbuy-spot" data-tr="${c}" ${S.coins<k.treeCost?'disabled':''}>Place new ${k.n} tree spot · <b>${fmtNum(k.treeCost)}c</b></button>`;
-   return `<div class="scard"><div class="scard-top"><div class="scard-ico tree"><img src="${ASSETS['tree_'+c+'.png']}"></div><div class="scard-info"><div class="scard-name"><b>${k.n} Tree</b><span class="scard-own">${cnt} planted · ${sap} sap</span></div><small>${k.t}s grow · sells ${fmtNum(k.sell)}c / fruit</small></div></div>${_shopBuyGrid('data-sap',c,k,mx,spot)}</div>`}).join('');
+   const spot=`<button class="sh-place" data-tr="${c}" title="Place new ${k.n} tree spot for ${fmtNum(k.treeCost)}c" ${S.coins<k.treeCost?'disabled':''}>Place · ${fmtNum(k.treeCost)}c</button>`;
+   return `<div class="hlp-pill cm-card sh-card sh-tree"><div class="sh-head"><span class="cm-name" title="${k.n} Tree (${cnt} planted, ${sap} saplings)">${k.n}</span><span class="sh-cnt num" title="${cnt} planted · ${sap} saplings">${cnt}/${sap}</span></div><img class="cm-ico" src="${ASSETS['tree_'+c+'.png']}" alt="">${_shopBuyGrid('data-sap',c,k,mx,spot)}</div>`}).join('');
   if(trOpen){
    $('invs').querySelectorAll('button[data-sap]').forEach(b=>b.onclick=()=>{const c=b.dataset.sap,n=b.dataset.n==='max'?Math.min(999,Math.floor(S.coins/Math.max(1,CROPS[c].seed))):+b.dataset.n;if(n<1)return;const cost=CROPS[c].seed*n;if(treeUnlocked(c)&&S.coins>=cost){S.coins-=cost;S.seeds[c]=(S.seeds[c]||0)+n;if(typeof SND!=='undefined')SND.plant();shopSig='';ui(true)}});
    $('invs').querySelectorAll('button[data-tr]').forEach(b=>b.onclick=()=>{const c=b.dataset.tr;if(!treeUnlocked(c)||S.coins<CROPS[c].treeCost)return;treeType=c;closeModals();toolMode='play';setTool('tree');ui(true)});
@@ -199,14 +199,14 @@ function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
   const shOpen=shoreUnlocked();
   const sg='shore|'+(shOpen?1:0)+'|'+SHORE_TYPES.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+'|'+S.coins;if(sg===shopSig)return;shopSig=sg;
   const note=shOpen
-   ?`<div class="shop-note ok">Shoreline crops grow on <b>Sand</b> next to <b>Water</b> — always hydrated!</div>`
-   :`<div class="shop-note">Plant all 5 fruit trees (Apple through <b>Cherry</b>) to unlock shoreline crops.</div>`;
+   ?`<div class="sh-note ok">Sand + Water crops</div>`
+   :`<div class="sh-note">Plant all 5 trees to unlock shore crops.</div>`;
   $('invs').innerHTML=note+SHORE_TYPES.map((c,i)=>{const k=CROPS[c],prevOpen=i===0?shOpen:S.crops.has(SHORE_TYPES[i-1]);
    const mx=Math.min(999,Math.floor(S.coins/Math.max(1,k.seed)));
-   if(S.crops.has(c))return `<div class="scard"><div class="scard-top"><div class="scard-ico"><img src="${ASSETS[c+'_seed.png']}"></div><div class="scard-info"><div class="scard-name"><b>${k.n}</b><span class="scard-own">${S.seeds[c]} seeds</span></div><small>${k.t}s grow · sells ${fmtNum(k.sell)}c</small></div></div>${_shopBuyGrid('data-b',c,k,mx)}</div>`;
-   if(!shOpen||!prevOpen){const req=!shOpen?'all 5 trees':CROPS[SHORE_TYPES[i-1]].n;
-    return `<div class="scard locked"><div class="scard-top"><div class="scard-ico"><img src="${ASSETS[c+'_seed.png']}"></div><div class="scard-info"><b>${k.n}</b><small>Unlock ${req} first · sells ${fmtNum(k.sell)}c</small></div><button class="sbuy-unlock" disabled>Locked</button></div></div>`;}
-   return `<div class="scard locked unlockable"><div class="scard-top"><div class="scard-ico"><img src="${ASSETS[c+'_seed.png']}"></div><div class="scard-info"><b>${k.n}</b><small>${k.t}s grow · sells ${fmtNum(k.sell)}c</small></div><button class="sbuy-unlock" data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock · ${fmtNum(k.u)}c</button></div></div>`}).join('');
+   if(S.crops.has(c))return `<div class="hlp-pill cm-card sh-card"><div class="sh-head"><span class="cm-name" title="${k.n} · sells ${fmtNum(k.sell)}c">${k.n}</span><span class="sh-cnt num" title="${S.seeds[c]} seeds owned">${S.seeds[c]}</span></div><img class="cm-ico" src="${ASSETS[c+'_seed.png']}" alt="">${_shopBuyGrid('data-b',c,k,mx)}</div>`;
+   if(!shOpen||!prevOpen){const req=!shOpen?'5 trees':CROPS[SHORE_TYPES[i-1]].n;
+    return `<div class="hlp-pill cm-card sh-card locked"><div class="sh-head"><span class="cm-name" title="${k.n}">${k.n}</span></div><img class="cm-ico" src="${ASSETS[c+'_seed.png']}" alt=""><div class="sh-acts"><span class="sh-req">Need ${req}</span><button class="sh-unlock" disabled>Locked</button></div></div>`;}
+   return `<div class="hlp-pill cm-card sh-card unlockable"><div class="sh-head"><span class="cm-name" title="${k.n}">${k.n}</span></div><img class="cm-ico" src="${ASSETS[c+'_seed.png']}" alt=""><div class="sh-acts"><span class="sh-req">Sells ${fmtNum(k.sell)}c</span><button class="sh-unlock" data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock ${fmtNum(k.u)}c</button></div></div>`}).join('');
   $('invs').querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>{const c=b.dataset.b,n=b.dataset.n==='max'?Math.min(999,Math.floor(S.coins/Math.max(1,CROPS[c].seed))):+b.dataset.n;if(n<1)return;const cost=CROPS[c].seed*n;if(S.coins>=cost){S.coins-=cost;S.seeds[c]+=n;shopSig='';ui(true)}});
   $('invs').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const c=b.dataset.u,k=CROPS[c];if(!S.crops.has(c)&&S.coins>=k.u){S.coins-=k.u;S.crops.add(c);if(typeof SND!=='undefined')SND.unlock();pop(VX+110,70,k.n+' unlocked!','#7dd38a');invSig='';shopSig='';syncShopTabs();ui(true)}});
   return;
@@ -215,8 +215,8 @@ function shopUpdate(){if(!$('m-shop').classList.contains('open'))return;
  const sg=(S.map==='flower'?'flowers|':'seeds|')+listC.map(c=>S.crops.has(c)+':'+S.seeds[c]).join()+S.coins;if(sg===shopSig)return;shopSig=sg;
  $('invs').innerHTML=listC.map(c=>{const k=CROPS[c];
   const mx=Math.min(999,Math.floor(S.coins/Math.max(1,k.seed)));
-  if(S.crops.has(c))return `<div class="scard"><div class="scard-top"><div class="scard-ico"><img src="${ASSETS[c+'_seed.png']}"></div><div class="scard-info"><div class="scard-name"><b>${k.n}</b><span class="scard-own">${S.seeds[c]} seeds</span></div><small>${k.t}s grow · sells ${fmtNum(k.sell)}c</small></div></div>${_shopBuyGrid('data-b',c,k,mx)}</div>`;
-  return `<div class="scard locked unlockable"><div class="scard-top"><div class="scard-ico"><img src="${ASSETS[c+'_seed.png']}"></div><div class="scard-info"><b>${k.n}</b><small>${k.t}s grow · sells ${fmtNum(k.sell)}c</small></div><button class="sbuy-unlock" data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock · ${fmtNum(k.u)}c</button></div></div>`}).join('');
+  if(S.crops.has(c))return `<div class="hlp-pill cm-card sh-card"><div class="sh-head"><span class="cm-name" title="${k.n} · ${k.t}s grow · sells ${fmtNum(k.sell)}c">${k.n}</span><span class="sh-cnt num" title="${S.seeds[c]} seeds owned">${S.seeds[c]}</span></div><img class="cm-ico" src="${ASSETS[c+'_seed.png']}" alt="">${_shopBuyGrid('data-b',c,k,mx)}</div>`;
+  return `<div class="hlp-pill cm-card sh-card unlockable"><div class="sh-head"><span class="cm-name" title="${k.n}">${k.n}</span></div><img class="cm-ico" src="${ASSETS[c+'_seed.png']}" alt=""><div class="sh-acts"><span class="sh-req">Sells ${fmtNum(k.sell)}c</span><button class="sh-unlock" data-u="${c}" ${S.coins<k.u?'disabled':''}>Unlock ${fmtNum(k.u)}c</button></div></div>`}).join('');
  $('invs').querySelectorAll('button[data-b]').forEach(b=>b.onclick=()=>{const c=b.dataset.b,n=b.dataset.n==='max'?Math.min(999,Math.floor(S.coins/Math.max(1,CROPS[c].seed))):+b.dataset.n;if(n<1)return;const cost=CROPS[c].seed*n;if(S.coins>=cost){S.coins-=cost;S.seeds[c]+=n;shopSig='';ui(true)}});
  $('invs').querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{const c=b.dataset.u,k=CROPS[c];if(!S.crops.has(c)&&S.coins>=k.u){S.coins-=k.u;S.crops.add(c);if(typeof SND!=='undefined')SND.unlock();pop(VX+110,70,c===FINAL_CROP?'Pumpkin & Fruit Trees unlocked!':k.n+' unlocked!','#7dd38a');invSig='';shopSig='';syncShopTabs();ui(true)}});
 }
