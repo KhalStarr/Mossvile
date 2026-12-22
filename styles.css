@@ -3405,11 +3405,11 @@ body.ui-hidden #main > #zone-pop{
   }
 }
 
-/* ---------- v174: Right-side vertical rail + full-bleed expanded canvas ---------- */
+/* ---------- v175: Polished botanical right-hand sidebar rail ---------- */
 @media(min-width:821px){
   #main{
     display:grid!important;
-    grid-template-columns:minmax(0,1fr) 78px!important;
+    grid-template-columns:minmax(0,1fr) 84px!important;
     grid-template-rows:auto minmax(0,1fr)!important;
     grid-template-areas:
       "top top"
@@ -3435,86 +3435,225 @@ body.ui-hidden #main > #zone-pop{
   }
   #main > #footer{
     grid-area:rail!important;
-    width:78px!important;
+    width:84px!important;
     height:100%!important;
     display:flex!important;
     flex-direction:column!important;
     align-items:center!important;
-    justify-content:space-between!important;
-    gap:10px!important;
-    padding:10px 6px!important;
-    background:rgba(16,20,18,.96)!important;
+    justify-content:flex-start!important;
+    gap:14px!important;
+    padding:12px 9px 12px!important;
+    background:linear-gradient(180deg, rgba(21,28,23,.98) 0%, rgba(15,20,17,.99) 100%)!important;
     border-top:none!important;
-    border-left:1px solid var(--line)!important;
-    box-shadow:-8px 0 24px rgba(0,0,0,.35)!important;
+    border-left:1px solid rgba(142,188,134,.20)!important;
+    box-shadow:inset 1px 0 0 rgba(210,242,200,.06), -10px 0 28px rgba(0,0,0,.38)!important;
     overflow-y:auto!important;
     overflow-x:hidden!important;
   }
   #main > #footer .foot-left,
   #main > #footer .foot-right{
     width:100%!important;
-    justify-content:center!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:center!important;
+    gap:5px!important;
   }
+  #main > #footer .foot-right{
+    margin-top:auto!important;
+    padding-top:10px!important;
+    border-top:1px solid rgba(180,214,174,.11)!important;
+  }
+  /* Tiny calm section captions */
+  #main > #footer .foot-left::before{
+    content:"SPEED";
+    font-size:8.5px;
+    font-weight:800;
+    letter-spacing:.12em;
+    color:rgba(176,198,172,.56);
+    line-height:1;
+  }
+  #main > #footer #dock #hud::before{
+    content:"TOOLS";
+    font-size:8.5px;
+    font-weight:800;
+    letter-spacing:.12em;
+    color:rgba(176,198,172,.56);
+    line-height:1;
+    margin-bottom:1px;
+  }
+  #main > #footer #dock #hud-r::before{
+    content:"FARM";
+    font-size:8.5px;
+    font-weight:800;
+    letter-spacing:.12em;
+    color:rgba(176,198,172,.56);
+    line-height:1;
+    margin-bottom:1px;
+  }
+  #main > #footer .foot-right::before{
+    content:"ZOOM";
+    font-size:8.5px;
+    font-weight:800;
+    letter-spacing:.12em;
+    color:rgba(176,198,172,.56);
+    line-height:1;
+  }
+  /* Unified 66px Speed pod */
   #main > #footer #spdctl{
     display:grid!important;
     grid-template-columns:1fr 1fr!important;
-    gap:3px!important;
-    width:62px!important;
-    padding:3px!important;
-    border-radius:10px!important;
+    gap:4px!important;
+    width:66px!important;
+    padding:4px!important;
+    border-radius:12px!important;
+    background:rgba(255,255,255,.035)!important;
+    border:1px solid rgba(255,255,255,.08)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important;
   }
   #main > #footer #spdctl .spd-btn{
     width:100%!important;
     min-width:0!important;
-    height:26px!important;
+    height:27px!important;
     padding:0!important;
     font-size:10.5px!important;
+    font-weight:700!important;
+    border-radius:8px!important;
+    border:1px solid rgba(255,255,255,.07)!important;
+    background:rgba(255,255,255,.045)!important;
+    color:rgba(228,238,224,.82)!important;
+    transition:background .15s ease, border-color .15s ease, transform .1s ease, color .15s ease!important;
   }
+  #main > #footer #spdctl .spd-btn:hover:not(:disabled){
+    background:rgba(255,255,255,.10)!important;
+    border-color:rgba(255,255,255,.16)!important;
+    color:#fff!important;
+  }
+  #main > #footer #spdctl .spd-btn.on{
+    background:linear-gradient(180deg, rgba(125,211,138,.36), rgba(92,174,108,.26))!important;
+    border-color:rgba(136,222,148,.68)!important;
+    color:#f3fff0!important;
+    box-shadow:0 2px 10px rgba(98,196,118,.28), inset 0 1px 0 rgba(255,255,255,.22)!important;
+  }
+  #main > #footer #spdctl #spd-0.on{
+    background:linear-gradient(180deg, rgba(240,198,96,.42), rgba(206,158,64,.30))!important;
+    border-color:rgba(248,214,122,.74)!important;
+    color:#fff6dc!important;
+    box-shadow:0 2px 10px rgba(232,184,78,.28), inset 0 1px 0 rgba(255,255,255,.24)!important;
+  }
+  /* Frameless Dock directly on rail (no double-box clutter) */
   #main > #footer #dock{
     display:flex!important;
     flex-direction:column!important;
     align-items:center!important;
-    gap:6px!important;
-    padding:6px 5px!important;
-    width:64px!important;
-    border-radius:14px!important;
+    gap:12px!important;
+    padding:0!important;
+    width:66px!important;
+    background:transparent!important;
+    border:none!important;
+    box-shadow:none!important;
   }
   #main > #footer #dock #hud,
   #main > #footer #dock #hud-r{
     display:flex!important;
     flex-direction:column!important;
     align-items:center!important;
-    gap:5px!important;
+    gap:6px!important;
     width:100%!important;
   }
   #main > #footer #dock .dock-sep{
-    width:36px!important;
+    width:44px!important;
     height:1px!important;
-    margin:2px 0!important;
+    margin:0!important;
+    background:linear-gradient(90deg, transparent, rgba(180,214,174,.20), transparent)!important;
   }
+  /* Tactile cozy button cards */
   #main > #footer #dock .gb-btn{
-    width:54px!important;
-    min-width:54px!important;
-    height:48px!important;
-    padding:5px 2px!important;
-    gap:3px!important;
-    border-radius:10px!important;
+    position:relative!important;
+    width:66px!important;
+    min-width:66px!important;
+    height:54px!important;
+    padding:6px 4px 5px!important;
+    gap:4px!important;
+    border-radius:12px!important;
+    background:linear-gradient(180deg, rgba(255,255,255,.065) 0%, rgba(255,255,255,.032) 100%)!important;
+    border:1px solid rgba(255,255,255,.095)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 2px 6px rgba(0,0,0,.22)!important;
+    transition:background .15s ease, border-color .15s ease, transform .12s ease, box-shadow .15s ease!important;
   }
+  #main > #footer #dock .gb-btn:hover:not(:disabled){
+    background:linear-gradient(180deg, rgba(145,210,152,.16) 0%, rgba(255,255,255,.06) 100%)!important;
+    border-color:rgba(150,216,158,.36)!important;
+    transform:translateY(-1px)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 4px 12px rgba(0,0,0,.30)!important;
+  }
+  #main > #footer #dock .gb-btn:active:not(:disabled){
+    transform:translateY(0)!important;
+  }
+  /* Subtle tinted icon wells */
   #main > #footer #dock .gb-btn .gb-ico{
-    width:19px!important;
-    height:19px!important;
+    width:24px!important;
+    height:24px!important;
+    padding:4px!important;
+    border-radius:7px!important;
+    background:rgba(255,255,255,.055)!important;
+    color:rgba(232,244,228,.90)!important;
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    transition:background .15s ease, color .15s ease!important;
   }
+  #main > #footer #dock .gb-btn .gb-ico svg{
+    width:15px!important;
+    height:15px!important;
+  }
+  #main > #footer #dock #btn-build .gb-ico{ background:rgba(125,211,138,.12)!important; color:#9de4a6!important; }
+  #main > #footer #dock #btn-hand .gb-ico{ background:rgba(240,198,96,.12)!important; color:#f2cf7e!important; }
+  #main > #footer #dock #btn-shop .gb-ico{ background:rgba(122,216,150,.12)!important; color:#8ee5a4!important; }
+  #main > #footer #dock #btn-chests-mgr .gb-ico{ background:rgba(222,168,94,.14)!important; color:#ecc082!important; }
+  #main > #footer #dock #btn-helpers .gb-ico{ background:rgba(134,196,238,.13)!important; color:#9fd3f5!important; }
+  #main > #footer #dock #btn-land .gb-ico{ background:rgba(166,214,132,.13)!important; color:#bce39e!important; }
+
   #main > #footer #dock .gb-btn .gb-lbl{
-    font-size:9.5px!important;
+    font-size:10px!important;
+    font-weight:700!important;
+    letter-spacing:.01em!important;
     line-height:1!important;
+    color:rgba(226,236,222,.88)!important;
   }
+  /* Active states */
+  #main > #footer #dock .gb-btn.open{
+    background:linear-gradient(180deg, rgba(125,211,138,.28) 0%, rgba(74,148,88,.22) 100%)!important;
+    border-color:rgba(138,224,150,.72)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 0 14px rgba(112,204,126,.25)!important;
+  }
+  #main > #footer #dock .gb-btn.open .gb-lbl{
+    color:#f4fff1!important;
+  }
+  #main > #footer #dock #btn-hand.open{
+    background:linear-gradient(180deg, rgba(240,198,96,.30) 0%, rgba(186,142,54,.24) 100%)!important;
+    border-color:rgba(248,214,122,.78)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 0 14px rgba(232,184,78,.28)!important;
+  }
+  #main > #footer #dock #btn-hand.open .gb-lbl{
+    color:#fff7e0!important;
+  }
+  /* Notification dot nicely tucked in top-right corner */
+  #main > #footer #dock .badge-dot{
+    position:absolute!important;
+    top:6px!important;
+    right:6px!important;
+  }
+  /* Unified 66px Zoom pod */
   #main > #footer #camctl{
     display:flex!important;
     flex-direction:column-reverse!important;
-    gap:3px!important;
-    width:52px!important;
-    padding:3px!important;
-    border-radius:10px!important;
+    gap:4px!important;
+    width:66px!important;
+    padding:4px!important;
+    border-radius:12px!important;
+    background:rgba(255,255,255,.035)!important;
+    border:1px solid rgba(255,255,255,.08)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important;
   }
   #main > #footer #camctl .spd-btn{
     width:100%!important;
@@ -3522,19 +3661,29 @@ body.ui-hidden #main > #zone-pop{
     height:26px!important;
     padding:0!important;
     font-size:14px!important;
+    border-radius:8px!important;
+    border:1px solid rgba(255,255,255,.07)!important;
+    background:rgba(255,255,255,.045)!important;
+    color:rgba(228,238,224,.84)!important;
+    transition:background .15s ease, border-color .15s ease, color .15s ease!important;
   }
-  /* Docked strips stop cleanly beside the right rail and sit flush at bottom */
+  #main > #footer #camctl .spd-btn:hover:not(:disabled){
+    background:rgba(255,255,255,.11)!important;
+    border-color:rgba(255,255,255,.18)!important;
+    color:#fff!important;
+  }
+  /* Docked strips align cleanly beside the 84px rail */
   #main > #build-pop.rw-arch,
   #main > #m-helpers.rw-strip,
   #main > #m-chests.rw-strip{
     left:0!important;
-    right:78px!important;
+    right:84px!important;
     bottom:0!important;
     width:auto!important;
   }
   #main > #zone-pop{
     left:0!important;
-    right:78px!important;
+    right:84px!important;
     bottom:60px!important;
     width:auto!important;
   }
