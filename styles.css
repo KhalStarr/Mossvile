@@ -2878,3 +2878,47 @@ body.ui-hidden #main > #build-pop.rw-arch{
     grid-template-columns:1fr!important;
   }
 }
+
+/* ---------- v168: ultra-slim single-row Build bar (no filter tabs) ---------- */
+#main > #build-pop.rw-arch{
+  display:none;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:14px!important;
+  padding:5px 16px!important;
+}
+#main > #build-pop.rw-arch.open{
+  display:flex!important;
+}
+#main > #build-pop.rw-arch .rw-top{
+  width:auto!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  border-bottom:0!important;
+  order:2;
+  gap:10px!important;
+}
+#main > #build-pop.rw-arch .rw-desc{
+  display:none;
+}
+#main > #build-pop.rw-arch .rw-grid{
+  width:auto!important;
+  max-width:100%!important;
+  margin:0!important;
+  order:1;
+}
+#main > #build-pop.rw-arch .rw-tile{
+  width:56px!important;
+  min-width:56px!important;
+  height:42px!important;
+}
+#main > #build-pop.rw-arch .rw-sep{
+  margin:5px 1px!important;
+}
+#main > #build-pop.rw-arch .build-x{
+  width:28px!important;
+  height:28px!important;
+  flex:0 0 28px!important;
+}
