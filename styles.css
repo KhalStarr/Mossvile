@@ -3205,3 +3205,72 @@ body.ui-hidden #main > #m-chests.rw-strip{
     justify-content:flex-start!important;
   }
 }
+
+/* ---------- v171: docked full-width Zone strip flush above Build bar ---------- */
+#main > #zone-pop{
+  position:static!important;
+  left:auto!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:auto!important;
+  transform:none!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  padding:4px 12px!important;
+  gap:6px!important;
+  border-radius:0!important;
+  border-left:0!important;
+  border-right:0!important;
+  border-bottom:0!important;
+  border-top:1px solid rgba(232,197,107,.24)!important;
+  background:linear-gradient(180deg,rgba(24,33,25,.97) 0%,rgba(16,22,17,.99) 100%)!important;
+  box-shadow:0 -6px 18px rgba(0,0,0,.36)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  justify-content:center!important;
+  align-items:center!important;
+  z-index:12!important;
+}
+#main > #zone-pop .zp-lbl{
+  display:none!important;
+}
+#main > #zone-pop #zone-crops{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex-wrap:nowrap!important;
+  gap:3px!important;
+  overflow-x:auto!important;
+  min-width:0!important;
+}
+#main > #zone-pop .zp-btn{
+  padding:3px 7px!important;
+  gap:4px!important;
+  font-size:11px!important;
+  line-height:1.15!important;
+  border-radius:999px!important;
+}
+#main > #zone-pop .zp-btn img{
+  width:14px!important;
+  height:14px!important;
+}
+#main > #zone-pop #zone-clear{
+  padding:3px 7px!important;
+  font-size:11px!important;
+  margin-left:2px!important;
+  border-radius:999px!important;
+}
+body.ui-hidden #main > #zone-pop{
+  display:none!important;
+}
+@media(max-width:820px){
+  #main > #zone-pop{
+    padding:4px 8px!important;
+    justify-content:flex-start!important;
+  }
+  #main > #zone-pop #zone-crops{
+    justify-content:flex-start!important;
+  }
+}
