@@ -33,6 +33,16 @@ function ccPopCrop(h,crop){
  h.cc=keep.length?keep:null;
  return taken;
 }
+// Strict 4-direction cardinal step (no diagonal walking)
+function step4(h, dx, dy, sp) {
+ if (Math.abs(dx) > 2) {
+  h.x += Math.sign(dx) * Math.min(sp, Math.abs(dx));
+  h.dir = dx > 0 ? 'E' : 'W';
+ } else if (Math.abs(dy) > 0) {
+  h.y += Math.sign(dy) * Math.min(sp, Math.abs(dy));
+  h.dir = dy > 0 ? 'S' : 'N';
+ }
+}
 const dist=(x,y,q)=>Math.hypot(q.x-x,q.y-y);
 const dist2=(x,y,q)=>{const dx=q.x-x,dy=q.y-y;return dx*dx+dy*dy};
 function nearestPlot(h,l){let b=null,bd=1e18;for(let i=0;i<l.length;i++){const p=l[i],dx=p.x*T+T/2-h.x,dy=p.y*T+T-6-h.y,d=dx*dx+dy*dy;if(d<bd){bd=d;b=p}}return b}
@@ -463,8 +473,7 @@ function stepHelper(h,dt){
    if(h.on){const tk=farmerThink(h);if(tk){startTask(tk);return}}
    h.x=sp2.x;h.y=sp2.y;h.dir=h.bench.dir||'S';h.state='sit';h.sitT=8+Math.random()*12;h.t=0;h.label='Resting on bench';return;
   }
-  const sp=Math.round(hSpeed(h)*.6)*dt;h.x+=dx/d*Math.min(sp,d);h.y+=dy/d*Math.min(sp,d);h.anim+=dt*.8;
-  h.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'E':'W'):(dy>0?'S':'N');return;
+  const sp=Math.round(hSpeed(h)*.6)*dt;step4(h,dx,dy,sp);h.anim+=dt*.8;return;
  }
  if(h.state==='sit'){
   if(!h.bench||!S.benches.includes(h.bench)){h.bench=null;h.state='idle';return}
@@ -488,8 +497,7 @@ function stepHelper(h,dt){
   if(h.wpt){
    const dx=h.wpt.x-h.x,dy=h.wpt.y-h.y,d=Math.hypot(dx,dy);
    if(d<4){h.wpt=null;h.wt=1.4+Math.random()*2.6;h.dir='S';return}
-   const sp=Math.round(hSpeed(h)*.5)*dt;h.x+=dx/d*Math.min(sp,d);h.y+=dy/d*Math.min(sp,d);h.anim+=dt*.75;
-   h.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'E':'W'):(dy>0?'S':'N');
+   const sp=Math.round(hSpeed(h)*.5)*dt;step4(h,dx,dy,sp);h.anim+=dt*.75;
   }else{
    h.wt=(h.wt??(1+Math.random()*2))-dt;
    if(h.wt<=0){
@@ -508,8 +516,7 @@ function stepHelper(h,dt){
   if(tk.t==='pickup'&&tk.drop){tk.pt.x=tk.drop.x;tk.pt.y=tk.drop.y+6}
   const dx=tk.pt.x-h.x,dy=tk.pt.y-h.y,d=Math.hypot(dx,dy);
   if(d<3){h.state='work';h.wp=0;h.label=LBL[tk.t][1];return}
-  const sp=hSpeed(h)*bm*dt;h.x+=dx/d*Math.min(sp,d);h.y+=dy/d*Math.min(sp,d);h.anim+=dt*bm;
-  h.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'E':'W'):(dy>0?'S':'N');return;
+  const sp=hSpeed(h)*bm*dt;step4(h,dx,dy,sp);h.anim+=dt*bm;return;
  }
  if(h.state==='work'){
   h.wp+=dt*hWork(h)*bm/tk.d;
