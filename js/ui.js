@@ -30,17 +30,7 @@ function hint(){const P=plots.filter(isOn),el=$('hint');let t='';
  const carryMiss=S.helpers.find(h=>visHelper(h)&&h.on&&h.cc&&visCrop(h.cc.crop)&&!chestFor(h.cc.crop));
  const ripeMiss=P.find(p=>p.crop&&visCrop(p.crop)&&p.p>=1&&!chestFor(p.crop));
  const miss=carryMiss?carryMiss.cc.crop:(S.missingChest&&visCrop(S.missingChest)&&!chestFor(S.missingChest)?S.missingChest:(ripeMiss?ripeMiss.crop:null));
- if(toolMode==='soil')t='Click or drag unlocked grass to place soil';
- else if(toolMode==='zone')t='Drag a rectangle to paint '+(zoneCrop==='any'?'Any (clear zone)':CROPS[zoneCrop].n+' growing zone')+' · Esc to finish';
- else if(SHOW_SHORE&&toolMode==='sand')t='Click or drag unlocked grass to paint shoreline sand';
- else if(SHOW_SHORE&&toolMode==='water')t='Click or drag unlocked grass or sand to paint water';
- else if(toolMode==='dirt')t='Click or drag to paint dirt paths';
- else if(toolMode==='cobble')t='Click or drag to paint cobblestone paths';
- else if(toolMode==='fence')t='Click or drag to place auto-connecting wooden fences';
- else if(toolMode==='bench')t='Click to place bench (facing '+BENCH_NAMES[benchDir]+') · R or click bench to rotate';
- else if(toolMode==='tree')t='Click unlocked grass to plant '+CROPS[treeType].n+' tree ('+fmtNum(CROPS[treeType].treeCost)+'c) · Esc to cancel';
- else if(toolMode==='chest')t='Click unlocked grass to place a chest ('+fmtNum(chestCost())+'c) — click it to assign a crop or fruit';
- else if(toolMode==='erase')t='Click or drag to remove chests, soil, paths, fences, or benches';
+ if(toolMode!=='play')t='';
  else if(miss)t='Need a '+CROPS[miss].n+' chest! Place one & assign it';
  else if(f)t=S.chests.some(ch=>ch.crop&&ch.autobuy)?'Out of coins — sell some crops':'Out of seeds — click Seeds to buy more';
  el.style.display=t?'block':'none';if(el.textContent!==t)el.textContent=t}
