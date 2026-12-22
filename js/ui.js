@@ -99,8 +99,13 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  const capCard=capLv>=MAX_CART_CAP_LV?`<div class="lcard train max"><div class="lcard-top"><div class="lcard-info"><b>Cart Capacity Lv.${MAX_CART_CAP_LV}</b><small>${cpEach} items per cart · ${cartCount()*cpEach} total cap</small></div><span class="lcard-badge">MAX</span></div></div>`:`<div class="lcard train"><div class="lcard-top"><div class="lcard-info"><b>Cart Capacity Lv.${capLv+1}</b><small>${cpEach} → ${cpEach+15} per cart · ${cartCount()*(cpEach+15)} total</small></div><span class="lcard-badge gold">+15/cart</span></div><button class="lcard-btn gold" data-cartcap="1" ${S.coins<cpCost?'disabled':''}>Upgrade · <span>${fmtNum(cpCost)}c</span></button></div>`;
  const availLand=LAND.map((L,i)=>({L,i})).filter(({i})=>S.land<=i);
  const landCards=availLand.length?availLand.map(({L,i})=>{const lock=S.land<i;return `<div class="lcard${lock?' locked':''}"><div class="lcard-top"><div class="lcard-info"><b>${L.name}</b><small>${L.dir||'East &amp; West'}</small></div><span class="lcard-badge">+${L.more} tiles</span></div><button class="lcard-btn" data-l="${i}" ${lock||S.coins<L.cost?'disabled':''}>${lock?'Buy previous first':'Buy · <span>'+fmtNum(L.cost)+'c</span>'}</button></div>`}).join(''):'<div class="shop-note ok">All land expansions unlocked!</div>';
- $('land').innerHTML=landSum+`<h3 class="m-sub land-sub">Land Expansions</h3>`+landCards+`<h3 class="m-sub land-sub">Minecart Train</h3>`+cartCard+capCard;
+ const _oUn=typeof isOrchardUnlocked==='function'&&isOrchardUnlocked(),_fUn=typeof isFlowerUnlocked==='function'&&isFlowerUnlocked();
+ const _fCan=!_fUn&&typeof allTreesUnlocked==='function'&&allTreesUnlocked()&&S.coins>=FLOWER_UNLOCK_COST;
+ const mapCards=`<div class="lcard${_oUn?'':' locked'}"><div class="lcard-top"><div class="lcard-info"><b>Orchard</b><small>${_oUn?'Fruit trees &amp; orchard mosslings':'Unlock all Crop Farm seeds'}</small></div><span class="lcard-badge">${S.map==='orchard'?'Here':(_oUn?'Open':'Locked')}</span></div><button class="lcard-btn" data-gomap="orchard" ${S.map==='orchard'||!_oUn?'disabled':''}>${S.map==='orchard'?'Current Farm':(_oUn?'Visit Orchard':'Locked')}</button></div>`
+  +`<div class="lcard${_fUn||_fCan?'':' locked'}"><div class="lcard-top"><div class="lcard-info"><b>Flower Meadow</b><small>${_fUn?'Blooms &amp; meadow garden':'All 11 trees + '+fmtNum(FLOWER_UNLOCK_COST)+'c'}</small></div><span class="lcard-badge gold">${S.map==='flower'?'Here':(_fUn?'Open':fmtNum(FLOWER_UNLOCK_COST)+'c')}</span></div><button class="lcard-btn gold" data-gomap="flower" ${S.map==='flower'||(!_fUn&&!_fCan)?'disabled':''}>${S.map==='flower'?'Current Farm':(_fUn?'Visit Meadow':('Unlock · <span>'+fmtNum(FLOWER_UNLOCK_COST)+'c</span>'))}</button></div>`;
+ $('land').innerHTML=landSum+`<h3 class="m-sub land-sub">Land Expansions</h3>`+landCards+`<h3 class="m-sub land-sub">Farm Maps</h3>`+mapCards+`<h3 class="m-sub land-sub">Minecart Train</h3>`+cartCard+capCard;
  $('land').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>buyLand());
+ $('land').querySelectorAll('button[data-gomap]').forEach(b=>b.onclick=()=>{if(typeof switchMap==='function')switchMap(b.dataset.gomap);closeModals()});
  $('land').querySelectorAll('button[data-cart]').forEach(b=>b.onclick=()=>buyCart());
  $('land').querySelectorAll('button[data-cartcap]').forEach(b=>b.onclick=()=>buyCartCap());
  $('hire').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=hireCost(b.dataset.j);if(S.coins>=c){S.coins-=c;spawnHelper(b.dataset.j,c);ui(true)}});
@@ -131,8 +136,8 @@ function mapBarUpdate(){
  document.querySelectorAll('#map-bar .map-pill[data-map]').forEach(b=>{
   const m=b.dataset.map;
   b.classList.toggle('on',m===S.map);
-  if(m==='orchard'){b.textContent=oUn?'Orchard':'Orchard 🔒';b.classList.toggle('locked',!oUn);b.title=oUn?'Switch to the Orchard map':'Unlock all soil crops on Crop Farm to open the Orchard';}
-  if(m==='flower'){b.textContent=fUn?'Flower Meadow':'Flower Meadow · '+fmtNum(FLOWER_UNLOCK_COST)+'c 🔒';b.classList.toggle('locked',!fUn);b.title=fUn?'Switch to Flower Meadow':'Unlock all 11 fruit trees + pay '+fmtNum(FLOWER_UNLOCK_COST)+'c to open Flower Meadow';}
+  if(m==='orchard'){b.style.display=oUn?'':'none';b.textContent='Orchard';b.classList.remove('locked');b.title='Switch to the Orchard map';}
+  if(m==='flower'){b.style.display=fUn?'':'none';b.textContent='Flower Meadow';b.classList.remove('locked');b.title='Switch to Flower Meadow';}
  });
  const soilBtn=document.querySelector('.tool-btn[data-tool="soil"]');
  if(soilBtn)soilBtn.style.display=isO?'none':'';
