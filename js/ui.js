@@ -61,24 +61,27 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
    : '<div class="seed-empty">No seeds yet — click <b>+ Buy seeds</b> to get started.</div>';
  $('crops').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.sel=b.dataset.c;seedToggle(false);ui(true)});
  const mapJobs=S.map==='orchard'?['planter','harvester','hauler']:['planter','waterer','harvester','hauler'];
- $('hire').innerHTML=mapJobs.filter(j=>S.jobs.has(j)&&(SHOW_SHORE||j!=='shore')).map(j=>{const n=S.helpers.filter(h=>h.job===j).length;const c=hireCost(j);const sp=ASSETS['mossling_'+HELP[j].img+'.png']||ASSETS[HELP[j].img+'.png']||'';
-  return `<div class="hire-card"><div class="hire-top"><div class="hire-ico" style="background-image:url('${sp}')"></div><div class="hire-meta"><b><i class="rdot ${j}"></i>${HELP[j].n}</b><small>${n} hired</small></div></div><button class="sbuy-hire" data-j="${j}" ${S.coins<c?'disabled':''}>Hire · <span>${fmtNum(c)}c</span></button></div>`}).join('');
+ $('hire').innerHTML=mapJobs.filter(j=>S.jobs.has(j)&&(SHOW_SHORE||j!=='shore')).map(j=>{const list=S.helpers.filter(h=>h.job===j);const n=list.length;const c=hireCost(j);const last=n?list[n-1]:null;const ref=last?Math.round((last.paid||0)*.75):0;const sp=ASSETS['mossling_'+HELP[j].img+'.png']||ASSETS[HELP[j].img+'.png']||'';
+  return `<div class="hlp-pill"><div class="hire-ico" style="background-image:url('${sp}')"></div><div class="hlp-info"><b><i class="rdot ${j}"></i>${HELP[j].n}</b><span class="hlp-cnt num">${n}</span></div><div class="hlp-acts"><button class="hlp-fire" data-fire="${j}" type="button" ${n?'':'disabled'} title="${n?(ref?'Fire 1 '+HELP[j].n+' (+'+fmtNum(ref)+'c refund)':'Dismiss 1 '+HELP[j].n):'None hired'}">&minus;</button><button class="hlp-hire" data-j="${j}" type="button" ${S.coins<c?'disabled':''} title="Hire 1 ${HELP[j].n} for ${fmtNum(c)}c">+ <span>${fmtNum(c)}c</span></button></div></div>`}).join('');
  const hcapEl=$('hcap');if(hcapEl)hcapEl.textContent='Cap · 10 items';
  mapBarUpdate();
- const visHelpers=S.helpers.filter(visHelper),activeN=visHelpers.filter(h=>h.on).length,hsum=$('hsummary');
- if(hsum)hsum.textContent=visHelpers.length?`${activeN}/${visHelpers.length} working`:'None yet';
- const roleOrder=(S.map==='orchard'?['planter','harvester','hauler']:['planter','waterer','harvester','shore','hauler']).filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
- $('hl').innerHTML=roleOrder.length?roleOrder.map(j=>{
-  const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
-  const onN=list.filter(e=>e.h.on).length;
-  const rows=list.map(({h,i})=>{
-   const ref=Math.round((h.paid||0)*.75);
-   return `<div class="hcard"><div class="hrow"><div class="hinfo"><b>${h.name}</b><small id="ha${i}">${!h.on?'Resting':(h.label||'Looking for work')}</small></div><div class="hacts"><label class="switch-row" title="Working"><input type="checkbox" data-h="${i}" ${h.on?'checked':''}><i class="sw"></i></label><button class="danger-ghost sm" data-del="${i}" title="${ref?`Sell helper for ${fmtNum(ref)}c`:'Dismiss helper'}">${ref?`Sell ${fmtNum(ref)}c`:'Dismiss'}</button></div></div></div>`;
-  }).join('');
-  return `<div class="h-group"><div class="h-group-head"><span><i class="rdot ${j}"></i>${HELP[j].n}s</span><span class="dim">${onN}/${list.length} active</span></div>${rows}</div>`;
- }).join(''):'<div class="h-empty dim">No mosslings hired yet — pick a role above to get help on the farm.</div>';
- $('hl').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
- $('hl').querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
+ const hlEl=$('hl');
+ if(hlEl){
+  const visHelpers=S.helpers.filter(visHelper),activeN=visHelpers.filter(h=>h.on).length,hsum=$('hsummary');
+  if(hsum)hsum.textContent=visHelpers.length?`${activeN}/${visHelpers.length} working`:'None yet';
+  const roleOrder=(S.map==='orchard'?['planter','harvester','hauler']:['planter','waterer','harvester','shore','hauler']).filter(j=>(SHOW_SHORE||j!=='shore')&&S.helpers.some(h=>h.job===j));
+  hlEl.innerHTML=roleOrder.length?roleOrder.map(j=>{
+   const list=S.helpers.map((h,i)=>({h,i})).filter(e=>e.h.job===j);
+   const onN=list.filter(e=>e.h.on).length;
+   const rows=list.map(({h,i})=>{
+    const ref=Math.round((h.paid||0)*.75);
+    return `<div class="hcard"><div class="hrow"><div class="hinfo"><b>${h.name}</b><small id="ha${i}">${!h.on?'Resting':(h.label||'Looking for work')}</small></div><div class="hacts"><label class="switch-row" title="Working"><input type="checkbox" data-h="${i}" ${h.on?'checked':''}><i class="sw"></i></label><button class="danger-ghost sm" data-del="${i}" title="${ref?`Sell helper for ${fmtNum(ref)}c`:'Dismiss helper'}">${ref?`Sell ${fmtNum(ref)}c`:'Dismiss'}</button></div></div></div>`;
+   }).join('');
+   return `<div class="h-group"><div class="h-group-head"><span><i class="rdot ${j}"></i>${HELP[j].n}s</span><span class="dim">${onN}/${list.length} active</span></div>${rows}</div>`;
+  }).join(''):'<div class="h-empty dim">No mosslings hired yet — pick a role above to get help on the farm.</div>';
+  hlEl.querySelectorAll('input').forEach(c=>c.onchange=()=>{S.helpers[+c.dataset.h].on=c.checked;ui(true)});
+  hlEl.querySelectorAll('button[data-del]').forEach(b=>b.onclick=()=>sellHelper(+b.dataset.del));
+ }
  const r=rectOf(S.land),area=(r[2]-r[0]+1)*(r[3]-r[1]+1),maxR=rectOf(AREA_SIZES.length-1),maxArea=(maxR[2]-maxR[0]+1)*(maxR[3]-maxR[1]+1);
  const nextCart=cartCount()+1,cartCost=CART_COSTS[cartCount()]||0,cpEach=cartCapEach(),cpCost=cartCapCost();
  const ord=['','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
@@ -103,7 +106,8 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
  $('land').querySelectorAll('button[data-gomap]').forEach(b=>b.onclick=()=>{if(typeof switchMap==='function')switchMap(b.dataset.gomap);closeModals()});
  $('land').querySelectorAll('button[data-cart]').forEach(b=>b.onclick=()=>buyCart());
  $('land').querySelectorAll('button[data-cartcap]').forEach(b=>b.onclick=()=>buyCartCap());
- $('hire').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=hireCost(b.dataset.j);if(S.coins>=c){S.coins-=c;spawnHelper(b.dataset.j,c);ui(true)}});
+ $('hire').querySelectorAll('button[data-j]').forEach(b=>b.onclick=()=>{const c=hireCost(b.dataset.j);if(S.coins>=c){S.coins-=c;spawnHelper(b.dataset.j,c);ui(true)}});
+ $('hire').querySelectorAll('button[data-fire]').forEach(b=>b.onclick=()=>{const j=b.dataset.fire;let idx=-1;for(let i=S.helpers.length-1;i>=0;i--)if(S.helpers[i].job===j){idx=i;break;}if(idx>=0)sellHelper(idx)});
 }
 if($('sell'))$('sell').onclick=()=>sellAll();
 const _bb=$('btn-build');if(_bb)_bb.onclick=()=>buildToggle();
