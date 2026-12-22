@@ -4058,7 +4058,7 @@ body.ui-hidden #main > #m-shop.rw-strip{
   }
 }
 
-/* ---------- v180: Land docked bottom strip matching Build, Helpers, Chests, Seeds ---------- */
+/* ---------- v182: Polished Land docked strip (balanced height, zero dead space, crisp contrast) ---------- */
 #main > #m-land.rw-strip{
   position:fixed!important;
   left:0!important;
@@ -4080,7 +4080,7 @@ body.ui-hidden #main > #m-shop.rw-strip{
   box-shadow:0 -10px 28px rgba(0,0,0,.42)!important;
   backdrop-filter:blur(10px);
   z-index:26!important;
-  max-height:154px!important;
+  max-height:142px!important;
   overflow-y:auto!important;
 }
 #main > #m-land.rw-strip.open{
@@ -4093,142 +4093,186 @@ body.ui-hidden #main > #m-land.rw-strip{
   flex:1 1 auto!important;
   min-width:0!important;
   display:grid!important;
-  grid-template-columns:minmax(220px,1.05fr) minmax(350px,1.6fr) minmax(200px,.9fr)!important;
-  gap:8px!important;
+  grid-template-columns:minmax(235px,1.05fr) minmax(350px,1.55fr) minmax(225px,.95fr)!important;
+  gap:10px!important;
   align-items:stretch!important;
+}
+#main > #m-land.rw-strip #land.land-strip.no-maps{
+  grid-template-columns:minmax(260px,1.05fr) minmax(390px,1.55fr)!important;
 }
 #main > #m-land.rw-strip .land-sec{
   display:flex!important;
   flex-direction:column!important;
-  gap:5px!important;
-  padding:6px 8px!important;
-  border-radius:10px!important;
-  background:rgba(255,255,255,.038)!important;
-  border:1px solid rgba(255,255,255,.09)!important;
+  gap:6px!important;
+  padding:7px 9px!important;
+  border-radius:11px!important;
+  background:rgba(255,255,255,.032)!important;
+  border:1px solid rgba(142,188,134,.18)!important;
   min-width:0!important;
 }
 #main > #m-land.rw-strip .land-sec.train{
-  border-color:rgba(232,197,107,.22)!important;
-  background:rgba(232,197,107,.03)!important;
+  border-color:rgba(232,197,107,.24)!important;
+  background:rgba(232,197,107,.028)!important;
+}
+#main > #m-land.rw-strip .land-sec.maps{
+  border-color:rgba(182,202,184,.16)!important;
+  background:rgba(255,255,255,.026)!important;
 }
 #main > #m-land.rw-strip .land-sec-head{
   display:flex!important;
   align-items:center!important;
   justify-content:space-between!important;
   gap:6px!important;
-  font-size:10.5px!important;
+  padding-bottom:4px!important;
+  border-bottom:1px solid rgba(255,255,255,.06)!important;
+  font-size:10px!important;
   font-weight:800!important;
-  letter-spacing:.04em!important;
+  letter-spacing:.08em!important;
   text-transform:uppercase!important;
-  color:rgba(220,236,214,.86)!important;
+  color:rgba(218,236,214,.84)!important;
   line-height:1!important;
+}
+#main > #m-land.rw-strip .land-sec.train .land-sec-head{
+  color:rgba(244,218,148,.90)!important;
+  border-bottom-color:rgba(232,197,107,.12)!important;
+}
+#main > #m-land.rw-strip .land-pills-inline{
+  display:flex!important;
+  align-items:center!important;
+  gap:5px!important;
+  text-transform:none!important;
+  letter-spacing:0!important;
+  font-size:9.5px!important;
+  font-weight:700!important;
+  color:rgba(216,232,212,.80)!important;
+}
+#main > #m-land.rw-strip .land-pills-inline b{
+  color:#eef8eb!important;
 }
 #main > #m-land.rw-strip .land-sec-body{
   display:flex!important;
   flex-direction:column!important;
+  justify-content:center!important;
   gap:5px!important;
   flex:1 1 auto!important;
-  justify-content:space-between!important;
   min-width:0!important;
 }
 #main > #m-land.rw-strip .land-sec-body.land-two{
   display:grid!important;
   grid-template-columns:1fr 1fr!important;
-  gap:6px!important;
+  gap:7px!important;
   align-items:stretch!important;
 }
-#main > #m-land.rw-strip .land-bar-wrap{
-  display:flex!important;
-  flex-direction:column!important;
-  gap:3px!important;
-}
 #main > #m-land.rw-strip .bar{
-  height:5px!important;
+  height:4px!important;
   border-radius:999px!important;
-  background:rgba(255,255,255,.08)!important;
+  background:rgba(255,255,255,.09)!important;
   overflow:hidden!important;
-}
-#main > #m-land.rw-strip .land-pills{
-  display:flex!important;
-  flex-wrap:wrap!important;
-  gap:4px!important;
-  font-size:9.5px!important;
-}
-#main > #m-land.rw-strip .land-pills span{
-  padding:1px 5px!important;
-  border-radius:999px!important;
-  background:rgba(255,255,255,.06)!important;
-  color:rgba(218,232,214,.82)!important;
+  flex:0 0 4px!important;
 }
 #main > #m-land.rw-strip .lcard{
   display:flex!important;
   flex-direction:column!important;
   justify-content:space-between!important;
-  gap:5px!important;
-  padding:6px 7px!important;
+  gap:7px!important;
+  padding:7px 8px!important;
   border-radius:8px!important;
-  background:rgba(0,0,0,.20)!important;
-  border:1px solid rgba(255,255,255,.08)!important;
+  background:rgba(10,14,11,.36)!important;
+  border:1px solid rgba(255,255,255,.07)!important;
   min-width:0!important;
 }
 #main > #m-land.rw-strip .lcard.train{
-  border-color:rgba(232,197,107,.18)!important;
+  border-color:rgba(232,197,107,.16)!important;
 }
 #main > #m-land.rw-strip .lcard-top{
   display:flex!important;
   align-items:flex-start!important;
   justify-content:space-between!important;
-  gap:4px!important;
+  gap:6px!important;
 }
 #main > #m-land.rw-strip .lcard-info{
   min-width:0!important;
   display:flex!important;
   flex-direction:column!important;
-  gap:1px!important;
+  gap:2px!important;
 }
 #main > #m-land.rw-strip .lcard-info b{
-  font-size:10.5px!important;
+  font-size:11px!important;
+  font-weight:700!important;
   line-height:1.15!important;
+  color:#f0f6ee!important;
   white-space:nowrap!important;
   overflow:hidden!important;
   text-overflow:ellipsis!important;
 }
 #main > #m-land.rw-strip .lcard-info small{
-  font-size:9.2px!important;
-  line-height:1.15!important;
-  color:rgba(190,206,186,.74)!important;
+  font-size:9.5px!important;
+  line-height:1.2!important;
+  color:rgba(196,212,192,.78)!important;
   white-space:nowrap!important;
   overflow:hidden!important;
   text-overflow:ellipsis!important;
 }
 #main > #m-land.rw-strip .lcard-badge{
-  font-size:8.8px!important;
+  font-size:9px!important;
   font-weight:700!important;
-  padding:2px 5px!important;
+  padding:2px 6px!important;
   border-radius:999px!important;
   white-space:nowrap!important;
   flex:0 0 auto!important;
 }
 #main > #m-land.rw-strip .lcard-btn{
-  height:22px!important;
-  padding:0 8px!important;
-  font-size:10px!important;
+  height:24px!important;
+  padding:0 10px!important;
+  font-size:10.5px!important;
   font-weight:700!important;
-  border-radius:6px!important;
+  border-radius:7px!important;
   white-space:nowrap!important;
+  border:1px solid rgba(136,222,148,.48)!important;
+  background:rgba(125,211,138,.20)!important;
+  color:#ecffef!important;
+  transition:background .15s ease, border-color .15s ease!important;
+}
+#main > #m-land.rw-strip .lcard-btn:hover:not(:disabled){
+  background:rgba(125,211,138,.30)!important;
+  border-color:rgba(146,230,158,.72)!important;
+}
+#main > #m-land.rw-strip .lcard-btn.gold{
+  border-color:rgba(240,198,96,.52)!important;
+  background:rgba(232,184,78,.18)!important;
+  color:#fff3d2!important;
+}
+#main > #m-land.rw-strip .lcard-btn.gold:hover:not(:disabled){
+  background:rgba(232,184,78,.28)!important;
+  border-color:rgba(248,214,122,.76)!important;
+}
+#main > #m-land.rw-strip .lcard-btn:disabled{
+  background:rgba(255,255,255,.06)!important;
+  border-color:rgba(255,255,255,.10)!important;
+  color:rgba(220,230,216,.58)!important;
+  opacity:1!important;
+}
+#main > #m-land.rw-strip .lcard-btn.gold:disabled{
+  color:rgba(238,210,140,.72)!important;
+  border-color:rgba(232,197,107,.18)!important;
 }
 #main > #m-land.rw-strip .lmap-row{
   display:flex!important;
   align-items:center!important;
   justify-content:space-between!important;
-  gap:6px!important;
-  padding:4px 6px!important;
-  border-radius:7px!important;
-  background:rgba(0,0,0,.20)!important;
+  gap:8px!important;
+  padding:6px 8px!important;
+  border-radius:8px!important;
+  background:rgba(10,14,11,.36)!important;
   border:1px solid rgba(255,255,255,.07)!important;
 }
 #main > #m-land.rw-strip .lmap-row.locked{
-  opacity:.66;
+  opacity:.88!important;
+}
+#main > #m-land.rw-strip .lmap-row .lcard-btn.sm{
+  height:22px!important;
+  padding:0 9px!important;
+  font-size:9.5px!important;
 }
 #main > #m-land.rw-strip .build-x{
   flex:0 0 26px!important;
@@ -4244,22 +4288,14 @@ body.ui-hidden #main > #m-land.rw-strip{
     bottom:0!important;
     inset:auto 84px 0 0!important;
     width:auto!important;
+    position:fixed!important;
   }
 }
 @media(max-width:960px){
   #main > #m-land.rw-strip{
     max-height:46dvh!important;
   }
-  #main > #m-land.rw-strip #land.land-strip{
-    grid-template-columns:1fr!important;
-  }
-}
-
-/* ---------- v181: Hide unlocked maps from Land strip (they live in top-left map bar) ---------- */
-#main > #m-land.rw-strip #land.land-strip.no-maps{
-  grid-template-columns:minmax(250px,1.05fr) minmax(380px,1.55fr)!important;
-}
-@media(max-width:960px){
+  #main > #m-land.rw-strip #land.land-strip,
   #main > #m-land.rw-strip #land.land-strip.no-maps{
     grid-template-columns:1fr!important;
   }
