@@ -122,7 +122,7 @@ function makeStarterOrchard() {
         tutDone: true,
         tutStep: 0,
         cartsItems: [],
-        helpers: [{ name: 'Daisy', on: true, job: 'harvester', paid: 0, spd: 0, cap: 0, x: 14 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null }, { name: 'Pip', on: true, job: 'planter', paid: 0, spd: 0, cap: 0, x: 15 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null }],
+        helpers: [{ name: 'Pip', on: true, job: 'planter', paid: 0, spd: 0, cap: 0, x: 15 * T + T / 2, y: 8 * T + T / 2, dir: 'S', cc: null, cs: null }],
         plots: []
     };
 }
