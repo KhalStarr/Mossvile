@@ -708,15 +708,14 @@ function renderChestsMgr(){
   const m=$('m-chests'),body=$('chests-mgr-body');
   if(!m||!body||!m.classList.contains('open'))return;
   const list=S.chests.filter(visChest);
-  const sig=list.map((ch,i)=>[i,ch.crop||'',ch.crop?(S.b[ch.crop]||0):0,ch.autosell?1:0,ch.autobuy?1:0].join(':')).join('|')+'|'+S.coins;
+  const sig=list.map((ch,i)=>[i,ch.crop||'',ch.autosell?1:0,ch.autobuy?1:0].join(':')).join('|');
   if(sig===_cmSig)return;_cmSig=sig;
   if(!list.length){body.innerHTML='<div class="dim cm-empty">No chests on this map yet.</div>';return;}
   body.innerHTML=list.map(ch=>{
-    const idx=S.chests.indexOf(ch),k=ch.crop?CROPS[ch.crop]:null,cnt=k?(S.b[ch.crop]||0):0,val=k?cnt*k.sell:0;
+    const idx=S.chests.indexOf(ch),k=ch.crop?CROPS[ch.crop]:null;
     const img=k&&ASSETS[ch.crop+'_item.png']?`<img class="cm-ico" src="${ASSETS[ch.crop+'_item.png']}" alt="">`:'<span class="cm-ico cm-q">?</span>';
-    return `<div class="hlp-pill cm-pill${k?'':' unassigned'}" title="${k?(k.n+' · '+cnt+' stored'+(val?' ('+fmtNum(val)+'c)':'')):'Unassigned chest — click Edit to assign a crop'}">${img}<div class="hlp-info"><b>${k?k.n:'Empty'}</b>${k?`<span class="hlp-cnt num">${cnt}</span>`:''}</div><div class="hlp-acts">${k?`<button class="cm-tog${ch.autosell?' on':''}" data-cmas="${idx}" type="button" title="Toggle auto-sell ${k.n}">AS</button><button class="cm-tog buy${ch.autobuy?' on':''}" data-cmab="${idx}" type="button" title="Toggle auto-buy ${k.n} ${k.isTree?'saplings':'seeds'}">AB</button><button class="cm-sell" data-cmsell="${idx}" type="button" ${cnt?'':'disabled'} title="${cnt?'Sell '+cnt+' '+k.n+' for '+fmtNum(val)+'c':'Chest is empty'}">${cnt?fmtNum(val)+'c':'0c'}</button>`:''}<button class="cm-edit" data-cmedit="${idx}" type="button" title="Edit chest">Edit</button></div></div>`;
+    return `<div class="hlp-pill cm-pill${k?'':' unassigned'}">${img}<div class="hlp-info"><b>${k?k.n:'Empty'}</b></div><div class="hlp-acts">${k?`<button class="cm-tog${ch.autosell?' on':''}" data-cmas="${idx}" type="button" title="Toggle auto-sell ${k.n}">Auto-sell</button><button class="cm-tog buy${ch.autobuy?' on':''}" data-cmab="${idx}" type="button" title="Toggle auto-buy ${k.n} ${k.isTree?'saplings':'seeds'}">Auto-buy</button>`:''}<button class="cm-edit" data-cmedit="${idx}" type="button" title="Edit chest">Edit</button></div></div>`;
   }).join('');
-  body.querySelectorAll('button[data-cmsell]').forEach(b=>b.onclick=()=>{const ch=S.chests[+b.dataset.cmsell];if(ch&&ch.crop)sellCrop(ch.crop);_cmSig='';renderChestsMgr()});
   body.querySelectorAll('button[data-cmedit]').forEach(b=>b.onclick=()=>{const ch=S.chests[+b.dataset.cmedit];if(ch)openChest(ch)});
   body.querySelectorAll('button[data-cmas]').forEach(b=>b.onclick=()=>{const ch=S.chests[+b.dataset.cmas];if(ch){ch.autosell=!ch.autosell;saveGame();_cmSig='';renderChestsMgr();ui(true)}});
   body.querySelectorAll('button[data-cmab]').forEach(b=>b.onclick=()=>{const ch=S.chests[+b.dataset.cmab];if(ch){ch.autobuy=!ch.autobuy;saveGame();_cmSig='';renderChestsMgr();ui(true)}});
