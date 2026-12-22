@@ -770,6 +770,12 @@ const WALK_IM={};
  const wime=new Image();
  wime.onload=()=>{WALK_IM.waterer_water_E=wime};
  wime.src='walk_assets/waterer_water_E.png?v='+art;
+ const hims=new Image();
+ hims.onload=()=>{WALK_IM.harvester_harvest_S=hims};
+ hims.src='walk_assets/harvester_harvest_S.png?v='+art;
+ const hime=new Image();
+ hime.onload=()=>{WALK_IM.harvester_harvest_E=hime};
+ hime.src='walk_assets/harvester_harvest_E.png?v='+art;
 })();
 function drawHelper(h){const im=IM[HELP[h.job].img]||IM.planter;if(!im)return;
  const isHeld=h.state==='held',isWork=h.state==='work',isSit=h.state==='sit',tt=isWork&&h.task?h.task.t:'';
@@ -781,18 +787,21 @@ function drawHelper(h){const im=IM[HELP[h.job].img]||IM.planter;if(!im)return;
  const walkKey=walkRole+'_'+(h.dir==='W'?'E':h.dir);
  const plantIm=(isWork&&tt==='plant'&&walkRole==='planter')?(((h.dir==='E'||h.dir==='W')&&WALK_IM.planter_plant_E)?WALK_IM.planter_plant_E:WALK_IM.planter_plant_S):null;
  const waterIm=(isWork&&tt==='water'&&walkRole==='waterer')?(((h.dir==='E'||h.dir==='W')&&WALK_IM.waterer_water_E)?WALK_IM.waterer_water_E:WALK_IM.waterer_water_S):null;
+ const harvIm=(isWork&&tt==='harvest'&&walkRole==='harvester')?(((h.dir==='E'||h.dir==='W')&&WALK_IM.harvester_harvest_E)?WALK_IM.harvester_harvest_E:WALK_IM.harvester_harvest_S):null;
  const walkIm=isWalk?WALK_IM[walkKey]:null;
- const hop=isHeld?14:isSit?0:dropB+((walkIm||plantIm||waterIm)?0:(h.state==='move'||h.state==='to_bench'?Math.abs(Math.sin(h.anim*9))*5:(tt==='harvest'?Math.max(0,tug)*3+yank*6:(isWork?Math.abs(Math.sin(NOW*9))*3:(h.wpt?Math.abs(Math.sin(h.anim*7))*3.5:0)))));
+ const hop=isHeld?14:isSit?0:dropB+((walkIm||plantIm||waterIm||harvIm)?0:(h.state==='move'||h.state==='to_bench'?Math.abs(Math.sin(h.anim*9))*5:(tt==='harvest'?Math.max(0,tug)*3+yank*6:(isWork?Math.abs(Math.sin(NOW*9))*3:(h.wpt?Math.abs(Math.sin(h.anim*7))*3.5:0)))));
  const dx=Math.round(h.x),dy=Math.round(h.y-hop);
  if(h._sp>18&&h.state!=='held'&&Math.random()<FDT*8){const on=soilAt(Math.floor(h.x/T),Math.floor(h.y/T));fx.push({x:h.x+(Math.random()-.5)*10,y:h.y+1,vx:(Math.random()-.5)*16,vy:-8-Math.random()*10,c:on?'#8a6a45':'#9bb85a',sz:1.6+Math.random(),a:0,life:.35,g:30})}
  g.save();g.translate(dx,dy-30);
  if(!isHeld&&!isWork&&h.state!=='move'&&!(h.dropT>0)&&!h.wpt){const br=Math.sin(NOW*2.2+h.x*.05)*.025;g.scale(1-br*.6,1+br)}
  if(isHeld)g.rotate(Math.sin(NOW*16)*.16);
  else if(tt==='harvest'||tt==='tend_tree'){
-  const dirS=h.dir==='W'?1:-1;
-  g.rotate((tug*.12+yank*.28)*dirS);
-  const sy=1+Math.max(0,tug)*.08+yank*.14;
-  g.scale(1/sy,sy);
+  if(!harvIm){
+   const dirS=h.dir==='W'?1:-1;
+   g.rotate((tug*.12+yank*.28)*dirS);
+   const sy=1+Math.max(0,tug)*.08+yank*.14;
+   g.scale(1/sy,sy);
+  }
  }else if(tt==='water'||tt==='tend_shore'){
   if(!waterIm)g.rotate(Math.sin(NOW*9)*.09);
   if(!waterIm&&Math.random()<.16)fx.push({x:h.x+(Math.random()-.5)*18,y:h.y-18,vx:(Math.random()-.5)*28,vy:-12-Math.random()*22,c:'#63b3ed',sz:2.2,a:0,life:.32});
@@ -811,6 +820,10 @@ function drawHelper(h){const im=IM[HELP[h.job].img]||IM.planter;if(!im)return;
   const fi=Math.min(9,Math.max(0,Math.floor((h.wp||0)*10)));
   if(h.dir==='W')g.scale(-1,1);
   g.drawImage(waterIm,fi*64,0,64,64,-32,-30,64,64);
+ }else if(harvIm){
+  const fi=Math.min(9,Math.max(0,Math.floor((h.wp||0)*10)));
+  if(h.dir==='W'&&harvIm===WALK_IM.harvester_harvest_E)g.scale(-1,1);
+  g.drawImage(harvIm,fi*64,0,64,64,-32,-30,64,64);
  }else if(walkIm){
   const fi=Math.floor((h.anim||0)*11)%8;
   if(h.dir==='W')g.scale(-1,1);

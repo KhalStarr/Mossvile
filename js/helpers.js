@@ -139,7 +139,7 @@ function farmerThink(h){
   if(tot>0){
    if(tot<hCap(h)&&shoreDrops.length){const dr=nearDrop(shoreDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const more=P.filter(p=>p.shore&&p.crop&&chestFor(p.crop)&&p.p>=1);
-   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.55}}
+   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:1.5}}
    const ch=chestFor(cf.crop);
    if(!ch){S.missingChest=cf.crop;return null}
    return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.4};
@@ -147,7 +147,7 @@ function farmerThink(h){
   if(shoreDrops.length){const dr=nearDrop(shoreDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
   const shoreReady=P.filter(p=>p.shore&&p.crop&&p.p>=1);
   const shoreWithChest=shoreReady.filter(p=>chestFor(p.crop));
-  if(shoreWithChest.length){const p=nearestPlot(h,shoreWithChest);return {t:'harvest',p,pt:plotPt(p),d:.55}}
+  if(shoreWithChest.length){const p=nearestPlot(h,shoreWithChest);return {t:'harvest',p,pt:plotPt(p),d:1.5}}
   if(shoreReady.length)S.missingChest=shoreReady[0].crop;
   const shoreSpots=findShoreSpots();
   if(cs&&cs.n>0&&CROPS[cs.crop]?.shore){
@@ -172,7 +172,7 @@ function farmerThink(h){
   if(tot>0){
    if(tot<hCap(h)&&freeDrops.length){const dr=nearDrop(freeDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const more=P.filter(p=>p.till&&!p.shore&&p.crop&&chestFor(p.crop)&&p.p>=1);
-   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:.55}}
+   if(tot<hCap(h)&&more.length){const p=nearestPlot(h,more);return {t:'harvest',p,pt:plotPt(p),d:1.5}}
    const ch=chestFor(cf.crop);
    if(!ch){S.missingChest=cf.crop;return null}
    return {t:'deliver',chest:ch,crop:cf.crop,pt:chestStand(ch),d:.4};
@@ -180,7 +180,7 @@ function farmerThink(h){
    if(freeDrops.length){const dr=nearDrop(freeDrops);dr.claim=h;return {t:'pickup',drop:dr,pt:{x:dr.x,y:dr.y+6},d:.18}}
    const allReady=P.filter(p=>p.till&&!p.shore&&p.crop&&p.p>=1);
    const withChest=allReady.filter(p=>chestFor(p.crop));
-   if(withChest.length){const p=nearestPlot(h,withChest);return {t:'harvest',p,pt:plotPt(p),d:.55}}
+   if(withChest.length){const p=nearestPlot(h,withChest);return {t:'harvest',p,pt:plotPt(p),d:1.5}}
    if(allReady.length)S.missingChest=allReady[0].crop;
   }
  }
