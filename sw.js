@@ -1,15 +1,11 @@
 importScripts('./js/version.js');
-const CACHE = self.MOSSVILLE_VER || 'mossville-v137';
+const CACHE = self.MOSSVILLE_VER || 'mossville-v165';
 const FILES = [
-  './',
-  './index.html',
-  './Mossville.html',
   './styles.css',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
   './apple-touch-icon.png',
-  './js/version.js',
   './js/assets.js',
   './js/audio.js',
   './js/game.js',
@@ -32,7 +28,17 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.searchParams.has('u')) return;
+  if (url.searchParams.has('u') || url.searchParams.has('t') || /\/js\/version\.js$/i.test(url.pathname)) {
+    e.respondWith(fetch(e.request, { cache: 'no-store' }));
+    return;
+  }
+  const isDoc = e.request.mode === 'navigate' || /\.html$/i.test(url.pathname) || url.pathname.endsWith('/');
+  if (isDoc) {
+    e.respondWith(
+      fetch(e.request, { cache: 'no-store' }).catch(async () => (await caches.match('./Mossville.html')) || Response.error())
+    );
+    return;
+  }
   e.respondWith(
     fetch(e.request)
       .then(res => {

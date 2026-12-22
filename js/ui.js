@@ -409,8 +409,8 @@ addEventListener('keydown',e=>{
   else if(e.key==='Escape'&&document.body.classList.contains('ui-hidden'))setUiHidden(false);
 });
 
-/* ---------- live update status pill (auto-refresh on deploy) ---------- */
-const APP_VER = (typeof self !== 'undefined' && self.MOSSVILLE_VER) ? self.MOSSVILLE_VER : 'mossville-v137';
+/* ---------- live update status pill (force-refresh on deploy) ---------- */
+const APP_VER = (typeof self !== 'undefined' && self.MOSSVILLE_VER) ? self.MOSSVILLE_VER : 'mossville-v165';
 let _liveVer = null, _autoUpdTimer = null;
 function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
@@ -432,17 +432,20 @@ async function checkLiveUpdate(manual){
       const sv=_shortVer(_liveVer);
       badge.classList.add('ready');
       txt.textContent='Updating · '+sv+'…';
-      badge.title='New version detected — auto-refreshing…';
-      // Guard against infinite reload loops if a CDN/cache serves stale HTML briefly
+      badge.title='New version detected — click to refresh now';
+      // Guard against reload loops if CDN briefly serves stale HTML
       let lastTry=null;
       try{lastTry=JSON.parse(sessionStorage.getItem('mv_auto_upd')||'null')}catch(_){}
-      const recentSame=lastTry&&lastTry.ver===_liveVer&&(Date.now()-lastTry.t)<30000;
-      if(!recentSame&&!_autoUpdTimer){
+      const recentSame=lastTry&&lastTry.ver===_liveVer&&(Date.now()-lastTry.t)<15000;
+      if(manual){
+        try{sessionStorage.removeItem('mv_auto_upd')}catch(_){}
+        applyLiveUpdate();
+      }else if(!recentSame&&!_autoUpdTimer){
         if(typeof pop==='function'&&started)pop(CAM.x+cv.width/CAM.z/2,CAM.y+64/CAM.z,'Updating to '+sv+'…','#7dd38a');
         _autoUpdTimer=setTimeout(()=>{
           try{sessionStorage.setItem('mv_auto_upd',JSON.stringify({ver:_liveVer,t:Date.now()}))}catch(_){}
           applyLiveUpdate();
-        },1500);
+        },1200);
       }else if(recentSame){
         txt.textContent='Update ready · '+sv;
         badge.title='New version deployed! Click to refresh';
@@ -468,13 +471,21 @@ async function applyLiveUpdate(){
       const regs=await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(r=>r.unregister().catch(()=>{})));
     }
+    await Promise.allSettled([
+      fetch(location.pathname,{cache:'reload'}),
+      fetch('js/version.js',{cache:'reload'})
+    ]);
   }catch(_){}
   const u=new URL(location.href);
   u.searchParams.set('u',(_liveVer||'v')+'-'+Date.now());
   location.replace(u.toString());
 }
 if($('ver-badge')){
-  $('ver-badge').onclick=()=>{if(_liveVer&&_liveVer!==APP_VER)applyLiveUpdate();else checkLiveUpdate(true)};
+  $('ver-badge').onclick=()=>{
+    try{sessionStorage.removeItem('mv_auto_upd')}catch(_){}
+    if(_liveVer&&_liveVer!==APP_VER)applyLiveUpdate();
+    else checkLiveUpdate(true);
+  };
   $('ver-txt').textContent=_shortVer(APP_VER);
   checkLiveUpdate(false);
   setInterval(()=>{if(!document.hidden)checkLiveUpdate(false)},60000);
@@ -754,76 +765,9 @@ if($('zone-clear'))$('zone-clear').onclick=()=>{
  S.zones={};saveGame();pop(CAM.x+cv.width/CAM.z/2,CAM.y+72/CAM.z,'Zones cleared','#cfd7cf');
 };
 
-/* ---------- v144: Stream Dev Notes & To-Do sidebar (outside canvas) ---------- */
-const DN_KEY='mossville_devnotes_v1';
-function _dnDefault(){
- return {
-  open:true,
-  items:[
-   {id:'1',text:'RimWorld-style growing zones (v143)',done:true},
-   {id:'2',text:'Test drag-zoning on live farm',done:false},
-   {id:'3',text:'Open valley clearable land concept',done:false},
-   {id:'4',text:'Optional subtle zone borders in play mode',done:false}
-  ],
-  pad:''
- };
-}
-let _dn=null,_dnSaveT=null;
-function _dnLoad(){
- try{
-  const raw=localStorage.getItem(DN_KEY);
-  if(!raw)return _dnDefault();
-  const d=JSON.parse(raw);
-  if(!d||typeof d!=='object')return _dnDefault();
-  return {open:d.open!==false,items:Array.isArray(d.items)?d.items:[],pad:typeof d.pad==='string'?d.pad:''};
- }catch(_){return _dnDefault();}
-}
-function _dnSave(now){
- const status=$('dn-saved');
- if(status)status.textContent='Saving…';
- if(_dnSaveT)clearTimeout(_dnSaveT);
- const write=()=>{try{localStorage.setItem(DN_KEY,JSON.stringify(_dn));if(status)status.textContent='Saved';}catch(_){if(status)status.textContent='Not saved';}};
- if(now)write();else _dnSaveT=setTimeout(write,250);
-}
-function _dnSyncOpen(){
- const panel=$('dev-notes'),btn=$('btn-notes');
- if(panel)panel.classList.toggle('open',!!_dn.open);
- if(btn)btn.classList.toggle('on',!!_dn.open);
-}
-function _dnRender(){
- const list=$('dn-list'),cnt=$('dn-count'),pad=$('dn-pad');
- if(!list)return;
- const done=_dn.items.filter(it=>it.done).length;
- if(cnt)cnt.textContent=done+'/'+_dn.items.length;
- if(pad&&document.activeElement!==pad)pad.value=_dn.pad;
- if(!_dn.items.length){
-  list.innerHTML='<li class="dn-empty">No ideas yet — add one above!</li>';
-  return;
- }
- list.innerHTML=_dn.items.map(it=>`<li class="dn-item${it.done?' done':''}" data-id="${it.id}"><input type="checkbox" ${it.done?'checked':''} aria-label="Mark done"><span class="dn-txt" title="Click to edit"></span><button type="button" class="dn-del" aria-label="Delete item" title="Remove">&times;</button></li>`).join('');
- list.querySelectorAll('.dn-item').forEach(li=>{
-  const id=li.dataset.id,it=_dn.items.find(x=>x.id===id);
-  if(!it)return;
-  const sp=li.querySelector('.dn-txt');
-  if(sp)sp.textContent=it.text;
-  li.querySelector('input').onchange=e=>{it.done=e.target.checked;_dnSave(true);_dnRender();};
-  li.querySelector('.dn-del').onclick=()=>{_dn.items=_dn.items.filter(x=>x.id!==id);_dnSave(true);_dnRender();};
-  if(sp)sp.onclick=()=>{
-   const inp=document.createElement('input');
-   inp.type='text';inp.className='dn-edit';inp.value=it.text;inp.maxLength=140;
-   sp.replaceWith(inp);inp.focus();inp.select();
-   const finish=ok=>{const v=inp.value.trim();if(ok&&v)it.text=v;_dnSave(true);_dnRender();};
-   inp.onblur=()=>finish(true);
-   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();finish(true);}else if(e.key==='Escape'){e.preventDefault();finish(false);}};
-  };
- });
-}
-function _dnInit(){
- if(!$('dev-notes'))return;
- _dn=_dnLoad();
- _dnSyncOpen();
- _dnRender();
- if($('btn-hand')){
+/* ---------- Hand mode toggle (Act vs Pan) ---------- */
+(function _handInit(){
+ if(!$('btn-hand'))return;
  const _bh=$('btn-hand');
  const _icoAct='<span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-6 1.5L9.5 20z"/></svg></span><span class="gb-lbl">Act</span>';
  const _icoPan='<span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8a6 6 0 0 0 12 0v-3a2 2 0 0 0-4 0"/></svg></span><span class="gb-lbl">Pan</span>';
@@ -831,19 +775,7 @@ function _dnInit(){
  _syncH();
  _bh.onclick=()=>{if(typeof handMode==='undefined')return;handMode=handMode==='pan'?'interact':'pan';if(handMode==='pan'&&typeof toolMode!=='undefined'&&toolMode!=='play'){toolMode='play';if(typeof _rwSyncCats==='function')_rwSyncCats();if($('build-pop'))$('build-pop').classList.remove('open');if($('btn-build'))$('btn-build').classList.remove('open')}_syncH()};
  addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='h'||e.key==='H'){_bh.click()}});
-}
-if($('btn-notes'))$('btn-notes').onclick=()=>{_dn.open=!_dn.open;_dnSyncOpen();_dnSave(true);};
- if($('dn-hide'))$('dn-hide').onclick=()=>{_dn.open=false;_dnSyncOpen();_dnSave(true);};
- if($('dn-form'))$('dn-form').onsubmit=e=>{
-  e.preventDefault();
-  const inp=$('dn-input');if(!inp)return;
-  const v=inp.value.trim();if(!v)return;
-  _dn.items.unshift({id:String(Date.now())+Math.random().toString(36).slice(2,5),text:v,done:false});
-  inp.value='';_dnSave(true);_dnRender();
- };
- if($('dn-pad'))$('dn-pad').oninput=e=>{_dn.pad=e.target.value;_dnSave(false);};
-}
-_dnInit();
+})();
 
 /* ---------- v146: RimWorld-style Architect bar categories & description ---------- */
 let _rwCat='all';
