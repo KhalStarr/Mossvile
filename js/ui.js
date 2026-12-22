@@ -18,8 +18,8 @@ function setTool(t){
   document.querySelectorAll('.tool-btn').forEach(b=>b.classList.toggle('on',b.dataset.tool===toolMode));
   const bb=$('btn-build'),bp=$('build-pop');
   if(bb){
-    const lbl={soil:'Build · Soil',zone:'Zone · '+(zoneCrop==='any'?'Clear':CROPS[zoneCrop].n),sand:'Build · Sand',water:'Build · Water',dirt:'Build · Dirt',cobble:'Build · Cobble',fence:'Build · Fence',bench:'Build · Bench',tree:'Plant · '+CROPS[treeType].n+' Tree',chest:'Build · Chest',erase:'Build · Erase'};
-    bb.textContent=lbl[toolMode]||'Build';
+    const lbl={soil:'Soil',zone:zoneCrop==='any'?'Clear':CROPS[zoneCrop].n,sand:'Sand',water:'Water',dirt:'Dirt',cobble:'Cobble',fence:'Fence',bench:'Bench',tree:CROPS[treeType].n+' Tree',chest:'Chest',erase:'Erase'};
+    const _bl=bb.querySelector('.gb-lbl');if(_bl)_bl.textContent=lbl[toolMode]||'Build';else bb.textContent=lbl[toolMode]||'Build';
     bb.classList.toggle('open',toolMode!=='play'||(bp&&bp.classList.contains('open')));
   }
   if(typeof syncZonePop==='function')syncZonePop();
@@ -136,7 +136,7 @@ function mapBarUpdate(){
  });
  const soilBtn=document.querySelector('.tool-btn[data-tool="soil"]');
  if(soilBtn)soilBtn.style.display=isO?'none':'';
- const shopBtn=$('btn-shop');if(shopBtn)shopBtn.textContent=isO?'Trees':(isF?'Flowers':'Seeds');
+ const shopBtn=$('btn-shop');if(shopBtn){const _sl=shopBtn.querySelector('.gb-lbl');const _st=isO?'Trees':(isF?'Flowers':'Seeds');if(_sl)_sl.textContent=_st;else shopBtn.textContent=_st;}
 }
 function syncShopTabs(){
  const isO=S.map==='orchard',tUn=treesUnlocked(),sUn=shoreUnlocked();
@@ -820,8 +820,8 @@ function _dnInit(){
  _dnRender();
  if($('btn-hand')){
  const _bh=$('btn-hand');
- const _icoAct='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M5 3l14 9-6 1.5L9.5 20z"/></svg>Act';
- const _icoPan='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8a6 6 0 0 0 12 0v-3a2 2 0 0 0-4 0"/></svg>Pan';
+ const _icoAct='<span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-6 1.5L9.5 20z"/></svg></span><span class="gb-lbl">Act</span>';
+ const _icoPan='<span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8a6 6 0 0 0 12 0v-3a2 2 0 0 0-4 0"/></svg></span><span class="gb-lbl">Pan</span>';
  const _syncH=()=>{const isP=(typeof handMode!=='undefined'&&handMode==='pan');_bh.innerHTML=isP?_icoPan:_icoAct;_bh.classList.toggle('open',isP);_bh.title=isP?'Pan mode: drag anywhere to move map safely (H to switch)':'Interact mode: click crops, chests & mosslings (H to switch)';if(typeof cv!=='undefined'&&cv)cv.style.cursor=isP?'grab':''};
  _syncH();
  _bh.onclick=()=>{if(typeof handMode==='undefined')return;handMode=handMode==='pan'?'interact':'pan';if(handMode==='pan'&&typeof toolMode!=='undefined'&&toolMode!=='play'){toolMode='play';if(typeof _rwSyncCats==='function')_rwSyncCats();if($('build-pop'))$('build-pop').classList.remove('open');if($('btn-build'))$('btn-build').classList.remove('open')}_syncH()};

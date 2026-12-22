@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mossville</title>
-<link rel="stylesheet" href="styles.css?v=art184">
+<link rel="stylesheet" href="styles.css?v=art185">
 </head><body>
 <div id="title">
     <div class="title-motes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -37,7 +37,7 @@
         </div>
     </div>
 </div>
-<div id="main"><header id="topbar"><div id="map-bar" role="tablist" aria-label="Farm maps"><button class="map-pill on" data-map="crop" type="button">Crop Farm</button><button class="map-pill locked" data-map="orchard" type="button">Orchard 🔒</button><button class="map-pill locked" data-map="flower" type="button">Flower Meadow 🔒</button></div></header><div id="stage"><div id="wrap"><canvas id="c" width="768" height="512"></canvas>
+<div id="main"><header id="topbar"><div class="top-left"><div id="map-bar" role="tablist" aria-label="Farm maps"><button class="map-pill on" data-map="crop" type="button">Crop Farm</button><button class="map-pill locked" data-map="orchard" type="button">Orchard 🔒</button><button class="map-pill locked" data-map="flower" type="button">Flower Meadow 🔒</button></div></div><div class="top-right"><div class="pill coin-pill" title="Your coins"><span class="coin"></span><span id="coins" class="num">0</span></div><div class="top-utils"><button id="btn-notes" class="ghost util-btn" type="button" title="Toggle Dev Notes panel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg><span>Notes</span></button><button id="btn-settings" class="ghost util-btn icon-only" type="button" aria-label="Settings" title="Settings (audio, dev mode, save backup)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span id="set-dev-dot" class="badge-dot" style="display:none"></span></button><button id="btn-hideui" class="ghost util-btn icon-only" type="button" aria-label="Hide UI" title="Hide UI (U)"></button><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v163</span></button></div></div></header><div id="stage"><div id="wrap"><canvas id="c" width="768" height="512"></canvas>
 <button id="btn-showui" class="ghost icon-btn" aria-label="Show UI" title="Show UI (U)"></button>
 <button id="tut-help" class="ghost" type="button" aria-label="Show tutorial" title="Show quick guide">?</button>
 <aside id="tut-card" role="region" aria-label="Quick start guide">
@@ -234,43 +234,40 @@
 <footer id="footer" role="contentinfo">
     <div class="foot-left">
         <div id="spdctl" class="foot-grp" role="group" aria-label="Game speed">
-            <button type="button" id="spd-0" class="spd-btn" title="Pause (Space)" aria-label="Pause"><svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx=".8"/><rect x="7" y="1.5" width="3" height="9" rx=".8"/></svg></button>
-            <button type="button" id="spd-1" class="spd-btn on" title="Play · Normal speed (1×)" aria-label="Play normal speed"><svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5l7.5 4.5-7.5 4.5z"/></svg></button>
+            <button type="button" id="spd-0" class="spd-btn" title="Pause (Space)" aria-label="Pause"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx=".8"/><rect x="7" y="1.5" width="3" height="9" rx=".8"/></svg></button>
+            <button type="button" id="spd-1" class="spd-btn on" title="Play · Normal speed (1×)" aria-label="Play normal speed"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5l7.5 4.5-7.5 4.5z"/></svg></button>
             <button type="button" id="spd-2" class="spd-btn" title="Fast speed (2×)">2&times;</button>
             <button type="button" id="spd-3" class="spd-btn" title="Super fast speed (3×)">3&times;</button>
         </div>
+    </div>
+    <div id="dock" role="toolbar" aria-label="Game controls">
+        <div id="hud">
+            <button id="btn-build" class="ghost gb-btn build-btn" type="button" title="Open build &amp; zone menu"><span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="gb-lbl">Build</span></button>
+            <button id="btn-hand" class="ghost gb-btn" type="button" title="Toggle hand mode: Interact vs Pan map (H)"><span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-6 1.5L9.5 20z"/></svg></span><span class="gb-lbl">Act</span></button>
+        </div>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <div id="hud-r">
+            <button id="btn-shop" class="ghost gb-btn" type="button" title="Buy seeds &amp; unlock crops"><span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12"/><path d="M12 12C7 12 4 8.5 4 4c4.5 0 8 3 8 8Z"/><path d="M12 12c4.5 0 7.5-3.5 7.5-8-4.5 0-7.5 3-7.5 8Z"/></svg></span><span class="gb-lbl">Seeds</span></button>
+            <button id="btn-chests-mgr" class="ghost gb-btn" type="button" title="Manage chests, auto-sell &amp; auto-buy"><span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18"/><rect x="10" y="9.5" width="4" height="4" rx=".8"/></svg></span><span class="gb-lbl">Chests</span></button>
+            <button id="btn-helpers" class="ghost gb-btn" type="button" title="Hire &amp; manage mosslings"><span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/><path d="M12 5V3"/><path d="M12 3c1.6-1 3-.4 3.5.8"/></svg></span><span class="gb-lbl">Helpers</span><span id="hdot" class="badge-dot" style="display:none"></span></button>
+            <button id="btn-land" class="ghost gb-btn" type="button" title="Expand land &amp; upgrade minecarts"><span class="gb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg></span><span class="gb-lbl">Land</span></button>
+        </div>
+    </div>
+    <div class="foot-right">
         <div id="camctl" class="foot-grp" role="group" aria-label="Zoom controls">
             <button id="zout" type="button" class="spd-btn" title="Zoom out (-)" aria-label="Zoom out">&minus;</button>
             <button id="zhome" type="button" class="spd-btn" title="Center on farm (0)" aria-label="Center on farm">&#8962;</button>
             <button id="zin" type="button" class="spd-btn" title="Zoom in (+)" aria-label="Zoom in">+</button>
         </div>
     </div>
-    <div id="dock" role="toolbar" aria-label="Game controls">
-        <div id="hud">
-            <div class="pill"><span class="coin"></span><span id="coins" class="num">0</span></div>
-            <button id="btn-build" class="ghost build-btn" title="Open build &amp; sell menu">Build</button>
-            <button id="btn-hand" class="ghost" type="button" title="Toggle hand mode: Interact vs Pan map (H)">Act</button>
-        </div>
-        <span class="dock-sep" aria-hidden="true"></span>
-        <div id="hud-r">
-            <button id="btn-shop" class="ghost">Seeds</button>
-            <button id="btn-chests-mgr" class="ghost" type="button" title="Manage chests, auto-sell &amp; auto-buy">Chests</button>
-            <button id="btn-helpers" class="ghost">Helpers<span id="hdot" class="badge-dot" style="display:none"></span></button>
-            <button id="btn-land" class="ghost">Land</button>
-        </div>
-        <span class="dock-sep" aria-hidden="true"></span>
-        <button id="btn-settings" class="ghost dock-set" type="button" title="Settings (volume, dev mode, main menu)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span><span id="set-dev-dot" class="badge-dot" style="display:none"></span></button>
-        <button id="btn-hideui" class="ghost icon-btn dock-eye" aria-label="Hide UI" title="Hide UI (U)"></button>
-    </div>
-    <div class="foot-right"><button id="btn-notes" class="ghost" type="button" title="Toggle Dev Notes panel">Notes</button><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v162</span></button></div>
 </footer>
 </div>
 <script src="js/version.js"></script>
-<script src="js/assets.js?v=art184"></script>
-<script src="js/audio.js?v=art184"></script>
-<script src="js/game.js?v=art184"></script>
-<script src="js/helpers.js?v=art184"></script>
-<script src="js/save.js?v=art184"></script>
-<script src="js/ui.js?v=art184"></script>
+<script src="js/assets.js?v=art185"></script>
+<script src="js/audio.js?v=art185"></script>
+<script src="js/game.js?v=art185"></script>
+<script src="js/helpers.js?v=art185"></script>
+<script src="js/save.js?v=art185"></script>
+<script src="js/ui.js?v=art185"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>
