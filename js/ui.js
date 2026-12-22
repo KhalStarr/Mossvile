@@ -621,13 +621,22 @@ function renderStatsModal(){
 
 /* ---------- v138: QoL (speed toggle, save backup, chest manager) ---------- */
 function syncSpeedBtns(){
-  const s1=$('spd-1'),s2=$('spd-2');
-  const fast=S.speed===2;
-  if(s1)s1.classList.toggle('on',!fast);
-  if(s2)s2.classList.toggle('on',fast);
+  const s0=$('spd-0'),s1=$('spd-1'),s2=$('spd-2'),s3=$('spd-3');
+  const sp=S.speed===3?3:(S.speed===2?2:1);
+  if(s0)s0.classList.toggle('on',!!paused);
+  if(s1)s1.classList.toggle('on',!paused&&sp===1);
+  if(s2)s2.classList.toggle('on',!paused&&sp===2);
+  if(s3)s3.classList.toggle('on',!paused&&sp===3);
 }
-if($('spd-1'))$('spd-1').onclick=()=>{S.speed=1;syncSpeedBtns();saveGame();syncSaveStatus()};
-if($('spd-2'))$('spd-2').onclick=()=>{S.speed=2;syncSpeedBtns();saveGame();syncSaveStatus()};
+if($('spd-0'))$('spd-0').onclick=()=>{if(typeof setPause==='function')setPause(true);syncSpeedBtns()};
+if($('spd-1'))$('spd-1').onclick=()=>{if(typeof setPause==='function')setPause(false);S.speed=1;syncSpeedBtns();saveGame();syncSaveStatus()};
+if($('spd-2'))$('spd-2').onclick=()=>{if(typeof setPause==='function')setPause(false);S.speed=2;syncSpeedBtns();saveGame();syncSaveStatus()};
+if($('spd-3'))$('spd-3').onclick=()=>{if(typeof setPause==='function')setPause(false);S.speed=3;syncSpeedBtns();saveGame();syncSaveStatus()};
+addEventListener('keydown',e=>{
+  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(e.code==='Space'&&typeof started!=='undefined'&&started){e.preventDefault();if(typeof setPause==='function')setPause(!paused);syncSpeedBtns();}
+});
+syncSpeedBtns();
 
 function syncSaveStatus(){
   const el=$('save-status');if(!el)return;

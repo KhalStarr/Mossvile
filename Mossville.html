@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mossville</title>
-<link rel="stylesheet" href="styles.css?v=art182">
+<link rel="stylesheet" href="styles.css?v=art184">
 </head><body>
 <div id="title">
     <div class="title-motes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -120,7 +120,6 @@
     <div class="pop-head"><span>Your Seeds</span><button id="buyseeds" class="ghost sm">+ Buy seeds</button></div>
     <div id="crops"></div>
 </div>
-<div id="camctl"><button id="zin" class="ghost" title="Zoom in (+)">+</button><button id="zout" class="ghost" title="Zoom out (-)">&minus;</button><button id="zhome" class="ghost" title="Center on farm (H)">&#8962;</button></div>
 <div id="hint" style="display:none"></div>
 <aside id="away-card" role="status" aria-live="polite" style="display:none">
     <div class="away-head"><b id="away-title">Welcome back!</b><button id="away-x" class="ghost icon-btn" type="button" aria-label="Close">&times;</button></div>
@@ -161,13 +160,6 @@
         <div class="set-pane on" data-setpane="general">
             <h3 class="m-sub" style="margin-top:0">Gameplay</h3>
             <div class="set-card">
-                <div class="spd-row" style="margin-top:0;padding-top:0;border-top:0">
-                    <span><b>Game Speed</b><small class="dim">Speed up early-game growth &amp; helpers</small></span>
-                    <div class="spd-toggle" role="group" aria-label="Game speed">
-                        <button type="button" id="spd-1" class="spd-btn on">1&times;</button>
-                        <button type="button" id="spd-2" class="spd-btn">2&times;</button>
-                    </div>
-                </div>
                 <label class="switch-row" title="Unlimited coins (reversible)">
                     <span><b>Dev Mode</b><small class="dim">Unlimited coins · turn off to restore real coins</small></span>
                     <input type="checkbox" id="set-dev">
@@ -240,7 +232,19 @@
 </aside>
 </div>
 <footer id="footer" role="contentinfo">
-    <div class="foot-left"></div>
+    <div class="foot-left">
+        <div id="spdctl" class="foot-grp" role="group" aria-label="Game speed">
+            <button type="button" id="spd-0" class="spd-btn" title="Pause (Space)" aria-label="Pause"><svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx=".8"/><rect x="7" y="1.5" width="3" height="9" rx=".8"/></svg></button>
+            <button type="button" id="spd-1" class="spd-btn on" title="Play · Normal speed (1×)" aria-label="Play normal speed"><svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5l7.5 4.5-7.5 4.5z"/></svg></button>
+            <button type="button" id="spd-2" class="spd-btn" title="Fast speed (2×)">2&times;</button>
+            <button type="button" id="spd-3" class="spd-btn" title="Super fast speed (3×)">3&times;</button>
+        </div>
+        <div id="camctl" class="foot-grp" role="group" aria-label="Zoom controls">
+            <button id="zout" type="button" class="spd-btn" title="Zoom out (-)" aria-label="Zoom out">&minus;</button>
+            <button id="zhome" type="button" class="spd-btn" title="Center on farm (0)" aria-label="Center on farm">&#8962;</button>
+            <button id="zin" type="button" class="spd-btn" title="Zoom in (+)" aria-label="Zoom in">+</button>
+        </div>
+    </div>
     <div id="dock" role="toolbar" aria-label="Game controls">
         <div id="hud">
             <div class="pill"><span class="coin"></span><span id="coins" class="num">0</span></div>
@@ -258,15 +262,15 @@
         <button id="btn-settings" class="ghost dock-set" type="button" title="Settings (volume, dev mode, main menu)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span><span id="set-dev-dot" class="badge-dot" style="display:none"></span></button>
         <button id="btn-hideui" class="ghost icon-btn dock-eye" aria-label="Hide UI" title="Hide UI (U)"></button>
     </div>
-    <div class="foot-right"><button id="btn-notes" class="ghost" type="button" title="Toggle Dev Notes panel">Notes</button><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v161</span></button></div>
+    <div class="foot-right"><button id="btn-notes" class="ghost" type="button" title="Toggle Dev Notes panel">Notes</button><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v162</span></button></div>
 </footer>
 </div>
 <script src="js/version.js"></script>
-<script src="js/assets.js?v=art183"></script>
-<script src="js/audio.js?v=art183"></script>
-<script src="js/game.js?v=art183"></script>
-<script src="js/helpers.js?v=art183"></script>
-<script src="js/save.js?v=art183"></script>
-<script src="js/ui.js?v=art183"></script>
+<script src="js/assets.js?v=art184"></script>
+<script src="js/audio.js?v=art184"></script>
+<script src="js/game.js?v=art184"></script>
+<script src="js/helpers.js?v=art184"></script>
+<script src="js/save.js?v=art184"></script>
+<script src="js/ui.js?v=art184"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>

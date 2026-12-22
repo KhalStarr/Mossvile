@@ -1413,7 +1413,7 @@ function loop(t){
  if(_uiAcc>=0.15){_uiAcc=0;ui()}
  requestAnimationFrame(loop);
 }
-function setPause(v){paused=v;if(typeof SND!=='undefined'&&SND.rain)SND.rain(RAIN.amt,paused);document.getElementById('pause').style.display=v?'flex':'none'}
+function setPause(v){paused=v;if(typeof SND!=='undefined'&&SND.rain)SND.rain(RAIN.amt,paused);document.getElementById('pause').style.display=v?'flex':'none';if(typeof syncSpeedBtns==='function')syncSpeedBtns()}
 document.addEventListener('visibilitychange',()=>{if(started){if(document.hidden)saveGame();setPause(document.hidden)}});
 addEventListener('pagehide',()=>{if(started)saveGame()});
 
