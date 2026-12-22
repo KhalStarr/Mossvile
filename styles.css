@@ -4026,3 +4026,34 @@ body.ui-hidden #main > #m-shop.rw-strip{
     letter-spacing:-0.025em!important;
   }
 }
+
+/* ---------- v179: Pin all docked strips with position:fixed so right sidebar never shifts ---------- */
+@media(min-width:821px){
+  #main > #build-pop.rw-arch,
+  #main > #m-helpers.rw-strip,
+  #main > #m-chests.rw-strip,
+  #main > #m-shop.rw-strip{
+    position:fixed!important;
+    left:0!important;
+    right:84px!important;
+    bottom:0!important;
+    top:auto!important;
+    inset:auto 84px 0 0!important;
+    width:auto!important;
+    max-width:none!important;
+    margin:0!important;
+    z-index:26!important;
+  }
+  #main > #zone-pop{
+    position:fixed!important;
+    left:0!important;
+    right:84px!important;
+    bottom:58px!important;
+    top:auto!important;
+    inset:auto 84px 58px 0!important;
+    width:auto!important;
+    max-width:none!important;
+    margin:0!important;
+    z-index:25!important;
+  }
+}
