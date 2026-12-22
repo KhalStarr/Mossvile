@@ -4,3 +4,8 @@
 assets/
 source_art/misc_renders/
 source_art/assets_raw/
+
+# Local raw generated images & backup archives
+Gemini_Generated_Image_*.jpeg
+_b.tar
+_nat.tar
