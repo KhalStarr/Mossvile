@@ -4004,3 +4004,25 @@ body.ui-hidden #main > #m-shop.rw-strip{
     max-width:155px!important;
   }
 }
+
+/* ---------- v178: Hide redundant single-tab Seeds pill for roomier seed cards ---------- */
+#main > #m-shop.rw-strip .shop-rail-tabs.single-tab{
+  display:none!important;
+}
+@media(min-width:1001px){
+  #main > #m-shop.rw-strip{
+    padding:8px 12px!important;
+    gap:10px!important;
+  }
+  #main > #m-shop.rw-strip #invs.hlp-strip{
+    gap:6px!important;
+  }
+  #main > #m-shop.rw-strip .sh-card{
+    padding:6px 5px 6px!important;
+    max-width:124px!important;
+  }
+  #main > #m-shop.rw-strip .sh-head .cm-name{
+    font-size:9.5px!important;
+    letter-spacing:-0.025em!important;
+  }
+}

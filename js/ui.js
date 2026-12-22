@@ -155,6 +155,8 @@ function syncShopTabs(){
   b.classList.toggle('on',on);
   b.setAttribute('aria-selected',on?'true':'false');
  });
+ const _tw=document.querySelector('#m-shop .shop-rail-tabs');
+ if(_tw){const _vis=[..._tw.querySelectorAll('.shop-tab')].filter(x=>x.style.display!=='none').length;_tw.classList.toggle('single-tab',_vis<=1);}
 }
 function sellHelper(i){
  const h=S.helpers[i];if(!h)return;
