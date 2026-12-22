@@ -151,7 +151,7 @@ function farmerThink(h){
   if(shoreReady.length)S.missingChest=shoreReady[0].crop;
   const shoreSpots=findShoreSpots();
   if(cs&&cs.n>0&&CROPS[cs.crop]?.shore){
-   if(shoreSpots.length){const p=nearestPlot(h,shoreSpots);return {t:'plant',shore:true,tx:p.x,ty:p.y,pt:plotPt(p),d:.5}}
+   if(shoreSpots.length){const p=nearestPlot(h,shoreSpots);return {t:'plant',shore:true,tx:p.x,ty:p.y,pt:plotPt(p),d:1.6}}
    const rch=chestFor(cs.crop);
    if(!rch){S.missingChest=cs.crop;return null}
    return {t:'return_seeds',chest:rch,crop:cs.crop,pt:chestStand(rch),d:.4};
@@ -193,9 +193,9 @@ function farmerThink(h){
   const canGrow=c=>c&&!CROPS[c].isTree&&!CROPS[c].shore&&chestFor(c)&&((S.seeds[c]||0)>0||S.chests.some(ch=>ch.crop===c&&ch.autobuy&&S.coins>=CROPS[c].seed));
   if(cs&&cs.n>0&&!CROPS[cs.crop]?.shore){
    const zMatch=empty.filter(p=>zoneOf(p.x,p.y)===cs.crop);
-   if(zMatch.length){const p=nearestPlot(h,zMatch);return {t:'plant',p,pt:plotPt(p),d:.4}}
+   if(zMatch.length){const p=nearestPlot(h,zMatch);return {t:'plant',p,pt:plotPt(p),d:1.6}}
    const unzoned=empty.filter(p=>!zoneOf(p.x,p.y));
-   if(unzoned.length){const p=nearestPlot(h,unzoned);return {t:'plant',p,pt:plotPt(p),d:.4}}
+   if(unzoned.length){const p=nearestPlot(h,unzoned);return {t:'plant',p,pt:plotPt(p),d:1.6}}
    const rch=chestFor(cs.crop);
    if(!rch){S.missingChest=cs.crop;return null}
    return {t:'return_seeds',chest:rch,crop:cs.crop,pt:chestStand(rch),d:.4};
