@@ -186,7 +186,7 @@ function farmerThink(h){
  }
  if(canWater){
   const dry=P.filter(p=>p.till&&!p.shore&&p.crop&&p.p<1&&!p.wet);
-  if(dry.length){const p=nearestPlot(h,dry);return {t:'water',p,pt:plotPt(p),d:.55}}
+  if(dry.length){const p=nearestPlot(h,dry);return {t:'water',p,pt:plotPt(p),d:1.5}}
  }
  if(canPlant){
   const empty=P.filter(p=>p.till&&!p.shore&&!p.crop);
