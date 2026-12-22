@@ -761,6 +761,9 @@ const WALK_IM={};
  const pim=new Image();
  pim.onload=()=>{WALK_IM.planter_plant_S=pim};
  pim.src='walk_assets/planter_plant_S.png?v='+art;
+ const pime=new Image();
+ pime.onload=()=>{WALK_IM.planter_plant_E=pime};
+ pime.src='walk_assets/planter_plant_E.png?v='+art;
 })();
 function drawHelper(h){const im=IM[HELP[h.job].img]||IM.planter;if(!im)return;
  const isHeld=h.state==='held',isWork=h.state==='work',isSit=h.state==='sit',tt=isWork&&h.task?h.task.t:'';
@@ -770,7 +773,7 @@ function drawHelper(h){const im=IM[HELP[h.job].img]||IM.planter;if(!im)return;
  const isWalk=!isHeld&&!isSit&&!isWork&&(h.state==='move'||h.state==='to_bench'||(!!h.wpt&&h._sp>8));
  const walkRole=HELP[h.job]&&HELP[h.job].img?HELP[h.job].img:'planter';
  const walkKey=walkRole+'_'+(h.dir==='W'?'E':h.dir);
- const plantIm=(isWork&&tt==='plant'&&walkRole==='planter')?WALK_IM.planter_plant_S:null;
+ const plantIm=(isWork&&tt==='plant'&&walkRole==='planter')?(((h.dir==='E'||h.dir==='W')&&WALK_IM.planter_plant_E)?WALK_IM.planter_plant_E:WALK_IM.planter_plant_S):null;
  const walkIm=isWalk?WALK_IM[walkKey]:null;
  const hop=isHeld?14:isSit?0:dropB+((walkIm||plantIm)?0:(h.state==='move'||h.state==='to_bench'?Math.abs(Math.sin(h.anim*9))*5:(tt==='harvest'?Math.max(0,tug)*3+yank*6:(isWork?Math.abs(Math.sin(NOW*9))*3:(h.wpt?Math.abs(Math.sin(h.anim*7))*3.5:0)))));
  const dx=Math.round(h.x),dy=Math.round(h.y-hop);
@@ -795,6 +798,7 @@ function drawHelper(h){const im=IM[HELP[h.job].img]||IM.planter;if(!im)return;
  }else if(h.dropT>0){const q=1+Math.sin(h.dropT/.26*Math.PI)*.09;g.scale(q,1/q)}
  if(plantIm){
   const fi=Math.min(11,Math.max(0,Math.floor((h.wp||0)*12)));
+  if(h.dir==='W'&&plantIm===WALK_IM.planter_plant_E)g.scale(-1,1);
   g.drawImage(plantIm,fi*64,0,64,64,-32,-30,64,64);
  }else if(walkIm){
   const fi=Math.floor((h.anim||0)*11)%8;
