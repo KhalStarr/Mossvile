@@ -4254,3 +4254,13 @@ body.ui-hidden #main > #m-land.rw-strip{
     grid-template-columns:1fr!important;
   }
 }
+
+/* ---------- v181: Hide unlocked maps from Land strip (they live in top-left map bar) ---------- */
+#main > #m-land.rw-strip #land.land-strip.no-maps{
+  grid-template-columns:minmax(250px,1.05fr) minmax(380px,1.55fr)!important;
+}
+@media(max-width:960px){
+  #main > #m-land.rw-strip #land.land-strip.no-maps{
+    grid-template-columns:1fr!important;
+  }
+}

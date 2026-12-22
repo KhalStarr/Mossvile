@@ -96,11 +96,12 @@ function ui(force){hint();invUpdate();if(typeof tutUpdate==='function')tutUpdate
   : `<div class="shop-note ok">All land expansions unlocked!</div>`;
  const _oUn=typeof isOrchardUnlocked==='function'&&isOrchardUnlocked(),_fUn=typeof isFlowerUnlocked==='function'&&isFlowerUnlocked();
  const _fCan=!_fUn&&typeof allTreesUnlocked==='function'&&allTreesUnlocked()&&S.coins>=FLOWER_UNLOCK_COST;
- const mapCards=`<div class="lmap-row${_oUn?'':' locked'}"><div class="lcard-info"><b>Orchard</b><small>${_oUn?'Fruit trees':'Unlock all crops'}</small></div><button class="lcard-btn sm" data-gomap="orchard" ${S.map==='orchard'||!_oUn?'disabled':''}>${S.map==='orchard'?'Here':(_oUn?'Visit':'Locked')}</button></div>`
-  +`<div class="lmap-row${_fUn||_fCan?'':' locked'}"><div class="lcard-info"><b>Flower Meadow</b><small>${_fUn?'Blooms':'11 trees + '+fmtNum(FLOWER_UNLOCK_COST)+'c'}</small></div><button class="lcard-btn gold sm" data-gomap="flower" ${S.map==='flower'||(!_fUn&&!_fCan)?'disabled':''}>${S.map==='flower'?'Here':(_fUn?'Visit':fmtNum(FLOWER_UNLOCK_COST)+'c')}</button></div>`;
+ const mapCards=(!_oUn?`<div class="lmap-row locked"><div class="lcard-info"><b>Orchard</b><small>Unlock all crops</small></div><button class="lcard-btn sm" data-gomap="orchard" disabled>Locked</button></div>`:'')
+  +(!_fUn?`<div class="lmap-row${_fCan?'':' locked'}"><div class="lcard-info"><b>Flower Meadow</b><small>11 trees + ${fmtNum(FLOWER_UNLOCK_COST)}c</small></div><button class="lcard-btn gold sm" data-gomap="flower" ${!_fCan?'disabled':''}>${_fCan?'Unlock · '+fmtNum(FLOWER_UNLOCK_COST)+'c':fmtNum(FLOWER_UNLOCK_COST)+'c'}</button></div>`:'');
  const landSec=`<section class="land-sec"><div class="land-sec-head"><span>Land</span><span class="scard-own">${area} / ${maxArea} tiles</span></div><div class="land-sec-body"><div class="land-bar-wrap"><div class="bar"><i style="width:${pct}%"></i></div><div class="land-pills"><span>Soil <b>${plots.length}</b></span><span>Carts <b>${cartCount()}/${MAX_CARTS}</b></span><span>Cap <b>${cpEach}/cart</b></span></div></div>${landCard}</div></section>`;
  const cartSec=`<section class="land-sec train"><div class="land-sec-head"><span>Minecart</span><span class="lcard-badge gold">${cartCount()*cpEach} total cap</span></div><div class="land-sec-body land-two">${cartCard}${capCard}</div></section>`;
- const mapSec=`<section class="land-sec maps"><div class="land-sec-head"><span>Maps</span></div><div class="land-sec-body">${mapCards}</div></section>`;
+ const mapSec=mapCards?`<section class="land-sec maps"><div class="land-sec-head"><span>Maps</span></div><div class="land-sec-body">${mapCards}</div></section>`:'';
+ $('land').classList.toggle('no-maps',!mapCards);
  $('land').innerHTML=landSec+cartSec+mapSec;
  $('land').querySelectorAll('button[data-l]').forEach(b=>b.onclick=()=>buyLand());
  $('land').querySelectorAll('button[data-gomap]').forEach(b=>b.onclick=()=>{if(typeof switchMap==='function')switchMap(b.dataset.gomap);closeModals()});
