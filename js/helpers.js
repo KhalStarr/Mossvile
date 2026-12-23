@@ -255,7 +255,7 @@ function checkSafetyNet(){
  return true;
 }
 const LBL={plant:['Going to plant','Planting'],water:['Going to water','Watering'],harvest:['Going to harvest','Harvesting'],harvest_tree:['Going to tree','Picking fruit'],tend_tree:['Going to tend','Tending tree'],replant_tree:['Going to replant','Replanting tree'],tend_shore:['Going to mist','Misting crop'],pickup:['Picking up crop','Grabbing crop'],deliver:['Heading to storage','Dropping off'],fetch:['Going for seeds','Taking seeds'],return_seeds:['Returning seeds','Storing seeds'],to_cart_pick:['Heading to chest','Loading bundle'],to_cart_drop:['Hauling to cart','Loading cart']};
-function validTask(tk){
+function validTask(tk,h){
  if(tk.t==='to_cart_pick')return !!(tk.chest&&S.chests.includes(tk.chest)&&tk.chest.crop===tk.crop&&tk.chest.autosell&&(S.b[tk.crop]||0)>0&&tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
  if(tk.t==='to_cart_drop')return !!(tk.cart&&tk.cart.state==='idle'&&cartLoadCount(tk.cart)<tk.cart.cap);
  if(tk.t==='fetch'||tk.t==='return_seeds')return !!(tk.chest&&S.chests.includes(tk.chest)&&(!tk.crop||tk.chest.crop===tk.crop));
@@ -267,7 +267,7 @@ function validTask(tk){
  if(tk.t==='tend_shore')return !!(tk.p&&PM.has(tk.p.x+','+tk.p.y)&&tk.p.crop&&tk.p.p<1);
  if(tk.t==='plant'&&tk.shore)return !PM.has(tk.tx+','+tk.ty)&&isShoreSand(tk.tx,tk.ty);
  const p=tk.p;if(!p)return true;if(!PM.has(p.x+','+p.y))return false;
- if(tk.t==='plant'){const _tz=zoneOf(p.x,p.y);return !!(p.till&&!p.crop&&h.cs&&(!_tz||_tz===h.cs.crop));}
+ if(tk.t==='plant'){const _tz=zoneOf(p.x,p.y);return !!(p.till&&!p.crop&&(h&&h.cs&&(!_tz||_tz===h.cs.crop)));}
  return tk.t==='water'?p.crop&&p.p<1&&!p.wet:p.crop&&p.p>=1
 }
 function finishTask(h,tk){
@@ -513,7 +513,7 @@ function stepHelper(h,dt){
  }
  const tk=h.task;
  if(h.state==='move'){
-  if(!validTask(tk)){if(tk.p)tk.p.claim=null;if(tk.tree&&tk.tree.claim===h)tk.tree.claim=null;if(tk.drop&&tk.drop.claim===h)tk.drop.claim=null;h.task=null;h.state='idle';h.t=.15;return}
+  if(!validTask(tk,h)){if(tk.p)tk.p.claim=null;if(tk.tree&&tk.tree.claim===h)tk.tree.claim=null;if(tk.drop&&tk.drop.claim===h)tk.drop.claim=null;h.task=null;h.state='idle';h.t=.15;return}
   if(tk.t==='pickup'&&tk.drop){tk.pt.x=tk.drop.x;tk.pt.y=tk.drop.y+6}
   const dx=tk.pt.x-h.x,dy=tk.pt.y-h.y,d=Math.hypot(dx,dy);
   if(d<3){h.state='work';h.wp=0;h.label=LBL[tk.t][1];return}
@@ -521,6 +521,6 @@ function stepHelper(h,dt){
  }
  if(h.state==='work'){
   h.wp+=dt*hWork(h)*bm/tk.d;
-  if(h.wp>=1){if(validTask(tk))finishTask(h,tk);if(tk.p)tk.p.claim=null;if(tk.tree&&tk.tree.claim===h)tk.tree.claim=null;if(tk.drop&&tk.drop.claim===h)tk.drop.claim=null;h.task=null;h.state='idle';h.dir='S';h.t=.15;h.wt=1.8+Math.random()*1.4}
+  if(h.wp>=1){if(validTask(tk,h))finishTask(h,tk);if(tk.p)tk.p.claim=null;if(tk.tree&&tk.tree.claim===h)tk.tree.claim=null;if(tk.drop&&tk.drop.claim===h)tk.drop.claim=null;h.task=null;h.state='idle';h.dir='S';h.t=.15;h.wt=1.8+Math.random()*1.4}
  }
 }
