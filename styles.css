@@ -4300,3 +4300,33 @@ body.ui-hidden #main > #m-land.rw-strip{
     grid-template-columns:1fr!important;
   }
 }
+
+/* ---------- v183: Zero scrollbars on desktop docked strips (everything fits cleanly) ---------- */
+@media(min-width:961px){
+  #main > #m-land.rw-strip,
+  #main > #m-shop.rw-strip,
+  #main > #m-chests.rw-strip,
+  #main > #m-helpers.rw-strip{
+    max-height:none!important;
+    overflow:visible!important;
+    overflow-y:visible!important;
+    overflow-x:visible!important;
+  }
+  #main > #m-land.rw-strip{
+    padding:7px 12px!important;
+  }
+  #main > #m-land.rw-strip .land-sec{
+    padding:6px 8px!important;
+    gap:5px!important;
+  }
+  #main > #m-land.rw-strip .land-sec-body{
+    gap:4px!important;
+  }
+  #main > #m-land.rw-strip .lcard{
+    padding:5px 7px!important;
+    gap:5px!important;
+  }
+  #main > #m-land.rw-strip .lmap-row{
+    padding:4px 7px!important;
+  }
+}
