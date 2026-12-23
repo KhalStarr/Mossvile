@@ -225,7 +225,7 @@ function applyMapState(data, mapId, migrated = false) {
     S.autosell = data.autosell ?? false;
     S.speed = data.speed === 3 ? 3 : (data.speed === 2 ? 2 : 1);
     S.tutDone = typeof data.tutDone === 'boolean' ? data.tutDone : (isOrchard || isFlower || S.land > 0 || (data.helpers || []).length > 1);
-    S.tutStep = Math.max(0, Math.min(5, data.tutStep || 0));
+    S.tutStep = Math.max(0, Math.min(7, data.tutStep || 0));
 
     const layoutV2 = data.layout === 2;
     S.fences = layoutV2 && data.fences && typeof data.fences === 'object' ? { ...data.fences } : {};

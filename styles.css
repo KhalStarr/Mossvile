@@ -5301,4 +5301,202 @@ body.ui-hidden #main > #m-land.rw-strip{
   color:#f0e4c8!important;
 }
 
+/* ---------- v195: Upgraded cozy-pixel interactive tutorial & HUD spotlight ---------- */
+#tut-help{
+  width:32px!important;
+  height:32px!important;
+  border-radius:6px!important;
+  border:2px solid rgba(232,201,122,.46)!important;
+  background:linear-gradient(180deg,rgba(36,48,37,.94) 0%,rgba(18,25,19,.98) 100%)!important;
+  color:#f5e4b2!important;
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:13px!important;
+  box-shadow:0 3px 0 rgba(8,14,10,.90),0 8px 18px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,244,204,.16)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#tut-help:hover{
+  border-color:rgba(232,201,122,.82)!important;
+  color:#fff8e0!important;
+  transform:translateY(-1px);
+}
+#tut-help:active{
+  transform:translateY(2px);
+  box-shadow:0 1px 0 rgba(8,14,10,.90)!important;
+}
+
+#tut-card{
+  left:14px!important;
+  bottom:14px!important;
+  width:min(336px,calc(100% - 28px))!important;
+  padding:0!important;
+  gap:0!important;
+  overflow:hidden!important;
+  background:linear-gradient(180deg,rgba(28,39,29,.97) 0%,rgba(14,20,15,.99) 100%)!important;
+  border:2px solid rgba(232,201,122,.52)!important;
+  border-radius:8px!important;
+  box-shadow:
+    0 5px 0 rgba(8,14,10,.92),
+    0 18px 38px rgba(0,0,0,.60),
+    inset 0 1px 0 rgba(255,244,204,.16)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  z-index:24!important;
+  transition:bottom .16s ease,opacity .18s ease!important;
+}
+#tut-card.lift{
+  bottom:148px!important;
+}
+#tut-card.done{
+  border-color:rgba(125,211,138,.78)!important;
+  box-shadow:
+    0 5px 0 rgba(16,44,22,.92),
+    0 0 24px rgba(125,211,138,.28),
+    0 18px 38px rgba(0,0,0,.60)!important;
+}
+#tut-card .tut-head{
+  padding:7px 11px!important;
+  background:linear-gradient(180deg,rgba(68,50,32,.76) 0%,rgba(34,26,18,.88) 100%)!important;
+  border-bottom:2px solid rgba(232,201,122,.28)!important;
+  box-shadow:inset 0 1px 0 rgba(255,232,182,.14)!important;
+}
+#tut-card .tut-dots{
+  gap:4px!important;
+}
+#tut-card .tut-dot{
+  width:6px!important;
+  height:6px!important;
+  border-radius:2px!important;
+  background:rgba(255,244,204,.18)!important;
+}
+#tut-card .tut-dot.done{
+  background:rgba(125,211,138,.72)!important;
+}
+#tut-card .tut-dot.on{
+  width:16px!important;
+  background:#e8c97a!important;
+  box-shadow:0 0 8px rgba(232,201,122,.55)!important;
+}
+#tut-card .tut-count{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:9px!important;
+  color:#e8c97a!important;
+  letter-spacing:.04em!important;
+}
+#tut-card .tut-skip{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:8.5px!important;
+  color:rgba(240,228,200,.68)!important;
+  padding:2px 5px!important;
+}
+#tut-card .tut-skip:hover{
+  color:#fff6df!important;
+}
+#tut-card .tut-main{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  padding:11px 12px 9px;
+}
+#tut-card .tut-title{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:12px!important;
+  letter-spacing:.02em!important;
+  line-height:1.25!important;
+  color:#f8edd2!important;
+  text-shadow:0 2px 0 rgba(16,12,8,.88)!important;
+}
+#tut-card .tut-body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif!important;
+  font-size:12px!important;
+  line-height:1.42!important;
+  color:#d7e2d5!important;
+}
+#tut-card .tut-goal{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 8px;
+  border-radius:5px;
+  background:rgba(10,15,11,.56);
+  border:1.5px solid rgba(232,201,122,.22);
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif;
+  font-size:8.5px;
+  letter-spacing:.02em;
+  color:#f0dca4;
+  line-height:1.25;
+}
+#tut-card .tut-goal::before{
+  content:"";
+  width:6px;
+  height:6px;
+  flex:0 0 6px;
+  border-radius:1px;
+  background:#e8c97a;
+}
+#tut-card.done .tut-goal{
+  border-color:rgba(125,211,138,.52);
+  background:rgba(34,74,42,.38);
+  color:#b9f3c2;
+}
+#tut-card.done .tut-goal::before{
+  background:#7dd38a;
+}
+#tut-card .tut-foot{
+  padding:7px 12px 10px!important;
+  margin:0!important;
+  border-top:1px solid rgba(232,201,122,.14)!important;
+  background:rgba(10,15,11,.36)!important;
+}
+#tut-card .tut-status{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:8.5px!important;
+  letter-spacing:.02em!important;
+  color:#7dd38a!important;
+}
+#tut-card .tut-nav{
+  gap:6px!important;
+}
+#tut-card .tut-nav button{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:9px!important;
+  letter-spacing:.02em!important;
+  padding:5px 10px!important;
+  border-radius:5px!important;
+  box-shadow:0 2px 0 rgba(8,14,10,.86),inset 0 1px 0 rgba(255,244,204,.14)!important;
+}
+#tut-card .tut-nav button.primary{
+  border:1.5px solid rgba(255,246,204,.55)!important;
+  box-shadow:0 2px 0 #2b6b37,inset 0 1px 0 rgba(255,255,255,.35)!important;
+}
+#tut-card .tut-nav button:active:not(:disabled){
+  transform:translateY(1px)!important;
+}
+
+/* Live pulsing spotlight ring on the target HUD button */
+.tut-spot{
+  position:relative!important;
+  z-index:22!important;
+  border-color:#ffe69e!important;
+  animation:tutSpotPulse 1.35s ease-in-out infinite!important;
+}
+@keyframes tutSpotPulse{
+  0%,100%{
+    box-shadow:
+      0 0 0 2px rgba(255,230,158,.72),
+      0 0 12px rgba(232,197,107,.55),
+      0 2px 0 rgba(8,14,10,.85)!important;
+  }
+  50%{
+    box-shadow:
+      0 0 0 4px rgba(255,230,158,.96),
+      0 0 22px rgba(232,197,107,.88),
+      0 2px 0 rgba(8,14,10,.85)!important;
+  }
+}
+body.ui-hidden .tut-spot{
+  animation:none!important;
+}
+
+
 
