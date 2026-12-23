@@ -4643,7 +4643,7 @@ body.ui-hidden #main > #m-land.rw-strip{
     0 0 24px rgba(125,211,138,.20)!important;
 }
 #title-box h1{
-  font-family:"Pixelify Sans","Iowan Old Style",Georgia,serif!important;
+  font-family:"Silkscreen","Iowan Old Style",Georgia,serif!important;
   font-size:clamp(56px, 8.8vw, 80px)!important;
   font-weight:700!important;
   letter-spacing:.03em!important;
@@ -4667,13 +4667,13 @@ body.ui-hidden #main > #m-land.rw-strip{
   height:4px!important;
 }
 #title-box .subtitle{
-  font-family:"Pixelify Sans",ui-sans-serif,system-ui,sans-serif!important;
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
   font-size:13px!important;
   font-weight:600!important;
   letter-spacing:.12em!important;
 }
 #title-box .title-actions button{
-  font-family:"Pixelify Sans",ui-sans-serif,system-ui,sans-serif!important;
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
   border-radius:6px!important;
   font-size:16px!important;
   letter-spacing:.04em!important;
@@ -4713,7 +4713,24 @@ body.ui-hidden #main > #m-land.rw-strip{
   box-shadow:0 1px 0 rgba(10,16,12,.90)!important;
 }
 #title-box .title-actions button.danger-ghost{
-  font-family:"Pixelify Sans",ui-sans-serif,system-ui,sans-serif!important;
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
   font-size:13px!important;
   letter-spacing:.03em!important;
+}
+
+/* ---------- v188: Silkscreen size tuning (cleaner 'e' and balanced proportions) ---------- */
+#title-box h1{
+  font-size:clamp(42px, 6.2vw, 60px)!important;
+  letter-spacing:.02em!important;
+}
+#title-box .subtitle{
+  font-size:10.5px!important;
+  letter-spacing:.10em!important;
+}
+#title-box .title-actions button{
+  font-size:13px!important;
+  letter-spacing:.03em!important;
+}
+#title-box .title-actions button.danger-ghost{
+  font-size:11px!important;
 }
