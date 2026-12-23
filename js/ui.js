@@ -494,6 +494,39 @@ if($('ver-badge')){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLiveUpdate(false)});
 }
 
+/* ---------- Dev Mode toggle (unlimited coins, reversible) ---------- */
+function syncDevBtn(){
+  const b=$('dev-btn'),t=$('dev-txt'),cb=$('set-dev'),dot=$('set-dev-dot');
+  if(b&&t){
+    b.classList.toggle('on',!!S.dev);
+    t.textContent=S.dev?'Dev · ∞':'Dev';
+    b.title=S.dev?'Dev Mode ON (unlimited coins) · click to restore real coins':'Toggle Dev Mode (unlimited coins)';
+  }
+  if(cb)cb.checked=!!S.dev;
+  if(dot)dot.style.display=S.dev?'':'none';
+}
+function toggleDevMode(){
+  if(!S.dev){
+    S.devCoins=S.coins;
+    S.dev=true;
+    S.coins=99999999;
+    pop(CAM.x+cv.width/CAM.z/2,CAM.y+70/CAM.z,'Dev Mode ON · ∞ coins','#e8c56b');
+  }else{
+    S.coins=S.devCoins!==null?S.devCoins:20;
+    S.dev=false;
+    S.devCoins=null;
+    pop(CAM.x+cv.width/CAM.z/2,CAM.y+70/CAM.z,'Dev Mode OFF · real coins restored','#7dd38a');
+  }
+  if(typeof SND!=='undefined')SND.build();
+  syncDevBtn();
+  shopSig='';chestSig='';invSig='';
+  saveGame();
+  ui(true);
+}
+if($('dev-btn')){$('dev-btn').onclick=toggleDevMode;}
+if($('set-dev')){$('set-dev').onchange=()=>{if($('set-dev').checked!==!!S.dev)toggleDevMode()};}
+syncDevBtn();
+
 /* ---------- Cozy 6-step interactive tutorial ---------- */
 const TUT_STEPS=[
   {

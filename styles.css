@@ -4914,3 +4914,391 @@ body.ui-hidden #main > #m-land.rw-strip{
   letter-spacing:.02em!important;
   line-height:1!important;
 }
+
+/* ---------- v193: Main-menu cozy-pixel Silkscreen styling for modals & settings ---------- */
+#m-settings .modal-card,
+#m-stats .modal-card,
+#m-chest .modal-card,
+#inv #invc{
+  background:linear-gradient(180deg,rgba(28,39,29,.97) 0%,rgba(14,20,15,.99) 100%)!important;
+  border:2px solid rgba(232,201,122,.46)!important;
+  border-radius:8px!important;
+  box-shadow:
+    0 5px 0 rgba(8,14,10,.92),
+    0 20px 46px rgba(0,0,0,.64),
+    inset 0 1px 0 rgba(255,244,204,.16)!important;
+}
+#m-settings .modal-head,
+#m-stats .modal-head,
+#m-chest .modal-head,
+#inv #invh{
+  background:linear-gradient(180deg,rgba(68,50,32,.68) 0%,rgba(34,26,18,.82) 100%)!important;
+  border-bottom:2px solid rgba(232,201,122,.28)!important;
+  box-shadow:inset 0 1px 0 rgba(255,232,182,.14)!important;
+  padding:10px 14px!important;
+}
+#m-settings .modal-head b,
+#m-stats .modal-head b,
+#m-chest .modal-head b,
+#inv #invh b{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:13px!important;
+  letter-spacing:.03em!important;
+  color:#f8edd2!important;
+  text-shadow:0 2px 0 rgba(18,14,8,.88)!important;
+}
+#m-settings .modal-head .icon-btn,
+#m-stats .modal-head .icon-btn,
+#m-chest .modal-head .icon-btn,
+#inv #invh .icon-btn{
+  border-radius:5px!important;
+  border:1.5px solid rgba(232,201,122,.32)!important;
+  background:rgba(16,22,17,.72)!important;
+  color:#f0e4c8!important;
+  box-shadow:0 2px 0 rgba(8,14,10,.82),inset 0 1px 0 rgba(255,244,204,.12)!important;
+}
+#m-settings .modal-head .icon-btn:hover:not(:disabled),
+#m-stats .modal-head .icon-btn:hover:not(:disabled),
+#m-chest .modal-head .icon-btn:hover:not(:disabled),
+#inv #invh .icon-btn:hover:not(:disabled){
+  border-color:rgba(232,201,122,.62)!important;
+  background:rgba(34,46,35,.88)!important;
+  color:#fff!important;
+}
+#m-settings .modal-head .icon-btn:active:not(:disabled),
+#m-stats .modal-head .icon-btn:active:not(:disabled),
+#m-chest .modal-head .icon-btn:active:not(:disabled),
+#inv #invh .icon-btn:active:not(:disabled){
+  transform:translateY(1px)!important;
+  box-shadow:0 1px 0 rgba(8,14,10,.82)!important;
+}
+
+/* Section labels & tabs */
+#m-settings .m-sub,
+#m-stats .m-sub,
+#m-chest .m-sub{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:10px!important;
+  letter-spacing:.06em!important;
+  color:#e8c97a!important;
+}
+#m-settings .shop-tabs{
+  background:rgba(10,15,11,.68)!important;
+  border:1.5px solid rgba(232,201,122,.28)!important;
+  border-radius:6px!important;
+  padding:2px!important;
+  gap:3px!important;
+}
+#m-settings .shop-tab{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:10px!important;
+  letter-spacing:.02em!important;
+  padding:5px 10px!important;
+  border-radius:4px!important;
+  color:rgba(226,232,218,.78)!important;
+  border:1px solid transparent!important;
+}
+#m-settings .shop-tab:hover{
+  color:#fff6df!important;
+  background:rgba(255,255,255,.06)!important;
+}
+#m-settings .shop-tab.on{
+  background:linear-gradient(180deg,rgba(141,224,153,.28) 0%,rgba(74,148,88,.24) 100%)!important;
+  border-color:rgba(232,201,122,.56)!important;
+  color:#f7f2e0!important;
+  box-shadow:0 1px 0 rgba(8,14,10,.78),inset 0 1px 0 rgba(255,244,204,.16)!important;
+}
+
+/* Inner cards & tiles */
+#m-settings .set-card,
+#m-stats .stat-tile,
+#m-chest .chest-cur{
+  background:linear-gradient(180deg,rgba(34,45,35,.86) 0%,rgba(20,27,21,.94) 100%)!important;
+  border:1.5px solid rgba(232,201,122,.20)!important;
+  border-radius:6px!important;
+  box-shadow:0 2px 0 rgba(8,14,10,.82),inset 0 1px 0 rgba(255,244,204,.08)!important;
+}
+#m-settings .set-mix-head b,
+#m-chest .chest-cur .cinfo b{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:10.5px!important;
+  letter-spacing:.02em!important;
+  color:#f3ebd2!important;
+}
+#m-settings .set-vol-pct{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:10px!important;
+  color:#e8c97a!important;
+}
+#m-settings .set-snd-row #btn-snd{
+  border-radius:5px!important;
+  border:1.5px solid rgba(232,201,122,.28)!important;
+  background:rgba(16,22,17,.78)!important;
+  box-shadow:0 2px 0 rgba(8,14,10,.82),inset 0 1px 0 rgba(255,244,204,.10)!important;
+}
+
+/* Readable sans-serif for longer helper notes & descriptions */
+#m-settings .set-note,
+#m-settings .switch-row small,
+#m-settings .set-mix-head small{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif!important;
+}
+
+/* Stats tiles & rows */
+#m-stats .stat-tile small{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:9px!important;
+  letter-spacing:.04em!important;
+  color:rgba(232,201,122,.78)!important;
+}
+#m-stats .stat-tile b{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:13px!important;
+  color:#f8f3e3!important;
+}
+#m-stats .stat-row b{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:10px!important;
+  color:#e8f4e2!important;
+}
+#m-stats .bar{
+  border-radius:4px!important;
+  border:1px solid rgba(232,201,122,.16)!important;
+  background:rgba(8,12,9,.72)!important;
+}
+
+/* Chest picker & modal action buttons */
+#m-chest .cpick button{
+  border-radius:6px!important;
+  border:1.5px solid rgba(255,255,255,.12)!important;
+  background:linear-gradient(180deg,rgba(36,48,37,.88) 0%,rgba(22,29,23,.94) 100%)!important;
+  box-shadow:0 2px 0 rgba(8,14,10,.82),inset 0 1px 0 rgba(255,244,204,.08)!important;
+}
+#m-chest .cpick button b{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:8.5px!important;
+  letter-spacing:.01em!important;
+}
+#m-chest .cpick button.on{
+  border-color:rgba(232,201,122,.62)!important;
+  background:linear-gradient(180deg,rgba(125,211,138,.26) 0%,rgba(54,102,62,.36) 100%)!important;
+}
+#m-settings .set-menu-btn,
+#m-settings .bak-row button,
+#m-chest #chest-sell,
+#m-chest #chest-del,
+#inv #sellall,
+#inv #invf button{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:10px!important;
+  letter-spacing:.02em!important;
+  border-radius:5px!important;
+  border:1.5px solid rgba(232,201,122,.30)!important;
+  background:linear-gradient(180deg,rgba(44,58,45,.90) 0%,rgba(24,33,25,.96) 100%)!important;
+  color:#f4ebd2!important;
+  box-shadow:0 2px 0 rgba(8,14,10,.86),inset 0 1px 0 rgba(255,244,204,.12)!important;
+  transition:transform .08s ease,border-color .14s ease,background .14s ease,box-shadow .12s ease!important;
+}
+#m-settings .set-menu-btn:hover:not(:disabled),
+#m-settings .bak-row button:hover:not(:disabled),
+#m-chest #chest-sell:hover:not(:disabled),
+#inv #sellall:hover:not(:disabled),
+#inv #invf button:hover:not(:disabled){
+  border-color:rgba(232,201,122,.58)!important;
+  background:linear-gradient(180deg,rgba(56,74,58,.94) 0%,rgba(30,42,32,.98) 100%)!important;
+}
+#m-settings .set-menu-btn:active:not(:disabled),
+#m-settings .bak-row button:active:not(:disabled),
+#m-chest #chest-sell:active:not(:disabled),
+#m-chest #chest-del:active:not(:disabled),
+#inv #sellall:active:not(:disabled),
+#inv #invf button:active:not(:disabled),
+#m-chest .cpick button:active:not(:disabled){
+  transform:translateY(2px)!important;
+  box-shadow:0 1px 0 rgba(8,14,10,.86)!important;
+}
+#m-chest #chest-del{
+  border-color:rgba(224,108,98,.42)!important;
+  background:linear-gradient(180deg,rgba(98,42,38,.78) 0%,rgba(58,24,22,.90) 100%)!important;
+  color:#ffd6d1!important;
+}
+#m-chest #chest-del:hover:not(:disabled){
+  border-color:rgba(240,136,126,.72)!important;
+  background:linear-gradient(180deg,rgba(122,52,46,.88) 0%,rgba(74,30,27,.95) 100%)!important;
+}
+
+/* ---------- v194: Silkscreen pixel font for Build / Helpers / Seeds / Chest Manager / Land strips ---------- */
+/* Shared docked strip surface matching the cozy-pixel main menu & chest modal */
+#main > #build-pop.rw-arch,
+#main > #m-helpers.rw-strip,
+#main > #m-chests.rw-strip,
+#main > #m-shop.rw-strip,
+#main > #m-land.rw-strip,
+#main > #zone-pop{
+  background:linear-gradient(180deg,rgba(26,36,27,.97) 0%,rgba(14,20,15,.99) 100%)!important;
+  border-top:2px solid rgba(232,201,122,.36)!important;
+}
+
+/* Pixel font family across all five docked strips + zone strip */
+#main > #build-pop.rw-arch .rw-tile b,
+#main > #build-pop.rw-arch .rw-cost,
+#main > #build-pop.rw-arch .rw-tab,
+#main > #m-helpers.rw-strip .hlp-info b,
+#main > #m-helpers.rw-strip .hlp-sub,
+#main > #m-helpers.rw-strip .hlp-fire,
+#main > #m-helpers.rw-strip .hlp-hire,
+#main > #m-shop.rw-strip .shop-rail-tabs .shop-tab,
+#main > #m-shop.rw-strip .sh-head .cm-name,
+#main > #m-shop.rw-strip .sh-cnt,
+#main > #m-shop.rw-strip .sh-b,
+#main > #m-shop.rw-strip .sh-place,
+#main > #m-shop.rw-strip .sh-req,
+#main > #m-shop.rw-strip .sh-unlock,
+#main > #m-shop.rw-strip .sh-note,
+#main > #m-chests.rw-strip .cm-name,
+#main > #m-chests.rw-strip .cm-card .cm-q,
+#main > #m-chests.rw-strip .cm-card .cm-tog,
+#main > #m-chests.rw-strip .cm-card-empty,
+#main > #m-chests.rw-strip .cm-empty,
+#main > #m-land.rw-strip .land-sec-head,
+#main > #m-land.rw-strip .land-pills-inline,
+#main > #m-land.rw-strip .lcard-info b,
+#main > #m-land.rw-strip .lcard-badge,
+#main > #m-land.rw-strip .lcard-btn,
+#main > #zone-pop .zp-btn,
+#main > #zone-pop #zone-clear{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+}
+
+/* Build strip tuning */
+#main > #build-pop.rw-arch .rw-tile b{
+  font-size:8px!important;
+  letter-spacing:.01em!important;
+}
+#main > #build-pop.rw-arch .rw-cost{
+  font-size:7.5px!important;
+}
+#main > #build-pop.rw-arch .rw-tile{
+  border:1.5px solid rgba(232,201,122,.20)!important;
+  box-shadow:0 2px 0 rgba(8,14,10,.82),inset 0 1px 0 rgba(255,244,204,.08)!important;
+}
+#main > #build-pop.rw-arch .rw-tile.on{
+  border-color:rgba(232,220,164,.72)!important;
+}
+
+/* Helpers strip tuning */
+#main > #m-helpers.rw-strip .hlp-info b{
+  font-size:9.5px!important;
+  letter-spacing:.01em!important;
+}
+#main > #m-helpers.rw-strip .hlp-sub{
+  font-size:8px!important;
+  letter-spacing:.01em!important;
+}
+#main > #m-helpers.rw-strip .hlp-hire{
+  font-size:9px!important;
+  letter-spacing:.01em!important;
+}
+#main > #m-helpers.rw-strip .hlp-fire{
+  font-size:12px!important;
+}
+
+/* Seeds / Shop 12-card strip tuning */
+#main > #m-shop.rw-strip .shop-rail-tabs .shop-tab{
+  font-size:8px!important;
+}
+#main > #m-shop.rw-strip .sh-head .cm-name{
+  font-size:7.5px!important;
+  letter-spacing:-0.02em!important;
+}
+#main > #m-shop.rw-strip .sh-cnt{
+  font-size:7px!important;
+  padding:1px 3px!important;
+}
+#main > #m-shop.rw-strip .sh-b{
+  font-size:7.5px!important;
+  letter-spacing:-0.01em!important;
+}
+#main > #m-shop.rw-strip .sh-place,
+#main > #m-shop.rw-strip .sh-unlock{
+  font-size:7.5px!important;
+}
+#main > #m-shop.rw-strip .sh-req{
+  font-size:7px!important;
+}
+#main > #m-shop.rw-strip .sh-note{
+  font-size:9px!important;
+}
+#main > #m-shop.rw-strip .sh-card{
+  border:1.5px solid rgba(232,201,122,.18)!important;
+}
+
+/* Chest Manager 12-card strip tuning */
+#main > #m-chests.rw-strip .cm-name{
+  font-size:7.5px!important;
+  letter-spacing:-0.02em!important;
+}
+#main > #m-chests.rw-strip .cm-card .cm-tog{
+  font-size:7px!important;
+  letter-spacing:-0.02em!important;
+  padding:0 2px!important;
+}
+#main > #m-chests.rw-strip .cm-card-empty,
+#main > #m-chests.rw-strip .cm-empty{
+  font-size:8px!important;
+}
+#main > #m-chests.rw-strip .cm-card{
+  border:1.5px solid rgba(232,201,122,.18)!important;
+}
+
+/* Land strip tuning */
+#main > #m-land.rw-strip .land-sec-head{
+  font-size:8.5px!important;
+  letter-spacing:.04em!important;
+}
+#main > #m-land.rw-strip .land-pills-inline{
+  font-size:7.5px!important;
+}
+#main > #m-land.rw-strip .lcard-info b{
+  font-size:9px!important;
+  letter-spacing:.01em!important;
+}
+#main > #m-land.rw-strip .lcard-info small{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif!important;
+}
+#main > #m-land.rw-strip .lcard-badge{
+  font-size:7.5px!important;
+  letter-spacing:.01em!important;
+}
+#main > #m-land.rw-strip .lcard-btn{
+  font-size:8.5px!important;
+  letter-spacing:.01em!important;
+}
+#main > #m-land.rw-strip .lmap-row .lcard-btn.sm{
+  font-size:8px!important;
+}
+#main > #m-land.rw-strip .land-sec{
+  border:1.5px solid rgba(232,201,122,.22)!important;
+  box-shadow:0 2px 0 rgba(8,14,10,.72),inset 0 1px 0 rgba(255,244,204,.06)!important;
+}
+
+/* Zone strip buttons */
+#main > #zone-pop .zp-btn,
+#main > #zone-pop #zone-clear{
+  font-size:8.5px!important;
+  letter-spacing:.01em!important;
+  border-radius:5px!important;
+}
+
+/* Consistent crisp bevels on strip close buttons */
+#main > #build-pop.rw-arch .build-x,
+#main > #m-helpers.rw-strip .build-x,
+#main > #m-chests.rw-strip .build-x,
+#main > #m-shop.rw-strip .build-x,
+#main > #m-land.rw-strip .build-x{
+  border:1.5px solid rgba(232,201,122,.30)!important;
+  background:rgba(16,22,17,.78)!important;
+  color:#f0e4c8!important;
+}
+
+
