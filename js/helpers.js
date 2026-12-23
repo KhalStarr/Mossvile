@@ -267,7 +267,8 @@ function validTask(tk){
  if(tk.t==='tend_shore')return !!(tk.p&&PM.has(tk.p.x+','+tk.p.y)&&tk.p.crop&&tk.p.p<1);
  if(tk.t==='plant'&&tk.shore)return !PM.has(tk.tx+','+tk.ty)&&isShoreSand(tk.tx,tk.ty);
  const p=tk.p;if(!p)return true;if(!PM.has(p.x+','+p.y))return false;
- return tk.t==='plant'?p.till&&!p.crop:tk.t==='water'?p.crop&&p.p<1&&!p.wet:p.crop&&p.p>=1
+ if(tk.t==='plant'){const _tz=zoneOf(p.x,p.y);return !!(p.till&&!p.crop&&h.cs&&(!_tz||_tz===h.cs.crop));}
+ return tk.t==='water'?p.crop&&p.p<1&&!p.wet:p.crop&&p.p>=1
 }
 function finishTask(h,tk){
  const p=tk.p;
@@ -277,7 +278,7 @@ function finishTask(h,tk){
    const sp={x:tk.tx,y:tk.ty,g:'shore',till:false,shore:true,crop:h.cs.crop,p:0,wet:true,claim:null};
    plots.push(sp);PM.set(tk.tx+','+tk.ty,sp);
    if(--h.cs.n<=0)h.cs=null;
-  }else{if(typeof SND!=='undefined')SND.plant();shock(p.x*T+T/2,p.y*T+T/2,44,.5);p.crop=h.cs.crop;p.p=0;p.wet=false;p.v=null;if(--h.cs.n<=0)h.cs=null}
+  }else{const _tz=zoneOf(p.x,p.y);if(!h.cs||!p.till||p.crop||(_tz&&_tz!==h.cs.crop))return;if(typeof SND!=='undefined')SND.plant();shock(p.x*T+T/2,p.y*T+T/2,44,.5);p.crop=h.cs.crop;p.p=0;p.wet=false;p.v=null;if(--h.cs.n<=0)h.cs=null}
  }
  else if(tk.t==='water'){p.wet=true;if(typeof SND!=='undefined')SND.water();shock(p.x*T+T/2,p.y*T+T/2,50,.6);burst(p.x*T+T/2,p.y*T+26,'#63b3ed',7,40,30)}
  else if(tk.t==='harvest'){
