@@ -7,7 +7,10 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Mossville</title>
-<link rel="stylesheet" href="styles.css?v=art208">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=art209">
 </head><body>
 <div id="title">
     <div class="title-motes" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -20,16 +23,24 @@
                 <circle cx="4" cy="12" r="2" fill="#ffe6a3"/>
             </svg>
             <div class="title-crest">
-                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-                    <ellipse cx="18" cy="29.5" rx="9" ry="2.6" fill="#5e3d21" opacity=".82"/>
-                    <path d="M18 28.5V16.5" stroke="#64b866" stroke-width="2.7" stroke-linecap="round"/>
-                    <path d="M18 21C13 21 9.5 17.6 9.5 12.8C14.3 12.8 17.6 15.8 18 21Z" fill="url(#leafL)"/>
-                    <path d="M18 18.2C22.6 18.2 26.2 14.8 26.2 10.2C21.6 10.2 18.4 13.4 18 18.2Z" fill="url(#leafR)"/>
-                    <circle cx="18" cy="9.2" r="2.2" fill="#ffe69e"/>
-                    <defs>
-                        <linearGradient id="leafL" x1="9.5" y1="12.8" x2="18" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#a8f0b1"/><stop offset="1" stop-color="#4e9e5b"/></linearGradient>
-                        <linearGradient id="leafR" x1="26.2" y1="10.2" x2="18" y2="18.2" gradientUnits="userSpaceOnUse"><stop stop-color="#bdf4bc"/><stop offset="1" stop-color="#56aa63"/></linearGradient>
-                    </defs>
+                <svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                    <!-- soil mound -->
+                    <rect x="4" y="12" width="8" height="2" fill="#5e3d21"/>
+                    <rect x="5" y="11" width="6" height="1" fill="#7c5230"/>
+                    <!-- stem -->
+                    <rect x="7" y="7" width="2" height="5" fill="#4f9b57"/>
+                    <rect x="7" y="6" width="1" height="2" fill="#6cc474"/>
+                    <!-- left leaf -->
+                    <rect x="3" y="6" width="3" height="2" fill="#6cc474"/>
+                    <rect x="4" y="5" width="3" height="2" fill="#9ee8a6"/>
+                    <rect x="5" y="7" width="2" height="1" fill="#4f9b57"/>
+                    <!-- right leaf -->
+                    <rect x="9" y="5" width="3" height="2" fill="#6cc474"/>
+                    <rect x="9" y="4" width="3" height="2" fill="#b4f2b8"/>
+                    <rect x="9" y="6" width="2" height="1" fill="#4f9b57"/>
+                    <!-- golden bud -->
+                    <rect x="7" y="2" width="2" height="2" fill="#ffe69e"/>
+                    <rect x="7" y="1" width="1" height="1" fill="#fff5d4"/>
                 </svg>
             </div>
             <svg class="title-sprig flip" width="54" height="22" viewBox="0 0 54 22" fill="none">
@@ -54,7 +65,7 @@
         </div>
     </div>
 </div>
-<div id="main"><header id="topbar"><div class="top-left"><div id="map-bar" role="tablist" aria-label="Farm maps"><button class="map-pill on" data-map="crop" type="button">Crop Farm</button><button class="map-pill" data-map="orchard" type="button" style="display:none">Orchard</button><button class="map-pill" data-map="flower" type="button" style="display:none">Flower Meadow</button></div></div><div class="top-right"><div class="pill coin-pill" title="Your coins"><span class="coin"></span><span id="coins" class="num">0</span></div><div class="top-utils"><button id="btn-settings" class="ghost util-btn icon-only" type="button" aria-label="Settings" title="Settings (audio, dev mode, save backup)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span id="set-dev-dot" class="badge-dot" style="display:none"></span></button><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v186</span></button></div></div></header><div id="stage"><div id="wrap"><canvas id="c" width="768" height="512"></canvas>
+<div id="main"><header id="topbar"><div class="top-left"><div id="map-bar" role="tablist" aria-label="Farm maps"><button class="map-pill on" data-map="crop" type="button">Crop Farm</button><button class="map-pill" data-map="orchard" type="button" style="display:none">Orchard</button><button class="map-pill" data-map="flower" type="button" style="display:none">Flower Meadow</button></div></div><div class="top-right"><div class="pill coin-pill" title="Your coins"><span class="coin"></span><span id="coins" class="num">0</span></div><div class="top-utils"><button id="btn-settings" class="ghost util-btn icon-only" type="button" aria-label="Settings" title="Settings (audio, dev mode, save backup)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span id="set-dev-dot" class="badge-dot" style="display:none"></span></button><button id="ver-badge" class="ghost" type="button" title="Checking for live updates…"><span class="vdot"></span><span id="ver-txt">v187</span></button></div></div></header><div id="stage"><div id="wrap"><canvas id="c" width="768" height="512"></canvas>
 <button id="btn-showui" class="ghost icon-btn" aria-label="Show UI" title="Show UI (U)"></button>
 <button id="tut-help" class="ghost" type="button" aria-label="Show tutorial" title="Show quick guide">?</button>
 <aside id="tut-card" role="region" aria-label="Quick start guide">
@@ -255,12 +266,12 @@
     </div>
 </footer>
 </div>
-<script src="js/version.js?v=art208"></script>
-<script src="js/assets.js?v=art208"></script>
-<script src="js/audio.js?v=art208"></script>
-<script src="js/game.js?v=art208"></script>
-<script src="js/helpers.js?v=art208"></script>
-<script src="js/save.js?v=art208"></script>
-<script src="js/ui.js?v=art208"></script>
+<script src="js/version.js?v=art209"></script>
+<script src="js/assets.js?v=art209"></script>
+<script src="js/audio.js?v=art209"></script>
+<script src="js/game.js?v=art209"></script>
+<script src="js/helpers.js?v=art209"></script>
+<script src="js/save.js?v=art209"></script>
+<script src="js/ui.js?v=art209"></script>
 <script>if("serviceWorker"in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
 </body></html>
