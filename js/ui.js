@@ -414,7 +414,7 @@ addEventListener('keydown',e=>{
 /* ---------- live update status pill (force-refresh on deploy) ---------- */
 const APP_VER = (typeof self !== 'undefined' && self.MOSSVILLE_VER) ? self.MOSSVILLE_VER : 'mossville-v165';
 let _liveVer = null, _autoUpdTimer = null;
-function _shortVer(v){const m=String(v||'').match(/v\d+/);return m?m[0]:v}
+function _shortVer(v){const m=String(v||'').match(/v\d+(?:\.\d+)*/);return m?m[0]:v}
 async function checkLiveUpdate(manual){
   const badge=$('ver-badge'),txt=$('ver-txt');
   if(!badge||!txt)return;
