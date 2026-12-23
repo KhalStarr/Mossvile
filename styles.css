@@ -4734,3 +4734,175 @@ body.ui-hidden #main > #m-land.rw-strip{
 #title-box .title-actions button.danger-ghost{
   font-size:11px!important;
 }
+
+/* ---------- v189: Unify in-game UI with Silkscreen cozy-pixel title screen ---------- */
+/* Subtle warm brass-moss edges on major chrome */
+#topbar{
+  border-bottom:2px solid rgba(232,201,122,.24)!important;
+  box-shadow:0 3px 0 rgba(10,16,12,.72), 0 8px 20px rgba(0,0,0,.32)!important;
+}
+@media(min-width:821px){
+  #main > #footer{
+    border-left:2px solid rgba(232,201,122,.24)!important;
+    box-shadow:inset 1px 0 0 rgba(255,244,204,.08), -4px 0 0 rgba(10,16,12,.45), -10px 0 28px rgba(0,0,0,.34)!important;
+  }
+}
+#main > #build-pop.rw-arch,
+#main > #zone-pop,
+#main > #m-helpers.rw-strip,
+#main > #m-chests.rw-strip,
+#main > #m-shop.rw-strip,
+#main > #m-land.rw-strip{
+  border-top:2px solid rgba(232,201,122,.32)!important;
+  box-shadow:0 -3px 0 rgba(10,16,12,.68), 0 -10px 26px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,244,204,.10)!important;
+}
+
+/* Crisp pixel-inspired typography for headers, map pills, rail captions & dock labels */
+#topbar .map-pill,
+#main > #footer .foot-left::before,
+#main > #footer #dock #hud::before,
+#main > #footer #dock #hud-r::before,
+#main > #footer .foot-right::before,
+#main > #footer #dock .gb-btn .gb-lbl,
+#main > #m-land.rw-strip .land-sec-head,
+#main > #m-helpers.rw-strip .hlp-info b,
+.modal-head b{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+}
+#topbar .map-pill{
+  font-size:10px!important;
+  letter-spacing:.02em!important;
+  border-radius:6px!important;
+  border:1.5px solid rgba(255,255,255,.12)!important;
+  box-shadow:0 2px 0 rgba(10,16,12,.85), inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+#topbar .map-pill.on{
+  border-color:rgba(232,201,122,.58)!important;
+  box-shadow:0 2px 0 rgba(28,62,34,.92), inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+#topbar .coin-pill,
+#topbar .util-btn,
+#topbar #ver-badge{
+  border-radius:6px!important;
+  box-shadow:0 2px 0 rgba(10,16,12,.80), inset 0 1px 0 rgba(255,244,204,.10)!important;
+}
+#topbar .coin-pill{
+  border:1.5px solid rgba(232,201,122,.42)!important;
+}
+
+/* Right sidebar buttons: crisper pixel-bevel corners */
+@media(min-width:821px){
+  #main > #footer .foot-left::before,
+  #main > #footer #dock #hud::before,
+  #main > #footer #dock #hud-r::before,
+  #main > #footer .foot-right::before{
+    font-size:7.5px!important;
+    letter-spacing:.06em!important;
+    color:rgba(232,201,122,.62)!important;
+  }
+  #main > #footer #spdctl,
+  #main > #footer #camctl{
+    border-radius:7px!important;
+    border:1.5px solid rgba(232,201,122,.16)!important;
+  }
+  #main > #footer #spdctl .spd-btn,
+  #main > #footer #camctl .spd-btn{
+    border-radius:5px!important;
+    box-shadow:0 2px 0 rgba(8,14,10,.82), inset 0 1px 0 rgba(255,255,255,.08)!important;
+  }
+  #main > #footer #spdctl .spd-btn.on{
+    border-color:rgba(255,244,204,.48)!important;
+    box-shadow:0 2px 0 rgba(28,68,36,.95), inset 0 1px 0 rgba(255,255,255,.26)!important;
+  }
+  #main > #footer #spdctl #spd-0.on{
+    border-color:rgba(255,232,168,.62)!important;
+    box-shadow:0 2px 0 rgba(102,72,22,.95), inset 0 1px 0 rgba(255,255,255,.28)!important;
+  }
+  #main > #footer #dock .gb-btn{
+    border-radius:7px!important;
+    border:1.5px solid rgba(255,255,255,.11)!important;
+    box-shadow:0 3px 0 rgba(8,14,10,.88), inset 0 1px 0 rgba(255,244,204,.09)!important;
+  }
+  #main > #footer #dock .gb-btn:hover:not(:disabled){
+    border-color:rgba(232,201,122,.46)!important;
+    box-shadow:0 3px 0 rgba(8,14,10,.88), inset 0 1px 0 rgba(255,244,204,.16)!important;
+  }
+  #main > #footer #dock .gb-btn:active:not(:disabled){
+    transform:translateY(2px)!important;
+    box-shadow:0 1px 0 rgba(8,14,10,.88)!important;
+  }
+  #main > #footer #dock .gb-btn .gb-ico{
+    border-radius:5px!important;
+  }
+  #main > #footer #dock .gb-btn .gb-lbl{
+    font-size:8px!important;
+    letter-spacing:.01em!important;
+  }
+  #main > #footer #dock .gb-btn.open{
+    border-color:rgba(232,220,164,.66)!important;
+    box-shadow:0 2px 0 rgba(30,72,38,.95), 0 0 12px rgba(125,211,138,.25), inset 0 1px 0 rgba(255,255,255,.24)!important;
+  }
+  #main > #footer #dock #btn-hand.open{
+    border-color:rgba(255,228,154,.76)!important;
+    box-shadow:0 2px 0 rgba(108,78,24,.95), 0 0 12px rgba(232,184,78,.28), inset 0 1px 0 rgba(255,255,255,.24)!important;
+  }
+}
+
+/* Tactile matching corners & bevels across all bottom strip cards */
+#main > #build-pop.rw-arch .rw-tile,
+#main > #m-helpers.rw-strip .hlp-pill,
+#main > #m-chests.rw-strip .cm-card,
+#main > #m-shop.rw-strip .sh-card,
+#main > #m-land.rw-strip .land-sec,
+#main > #m-land.rw-strip .lcard,
+#main > #m-land.rw-strip .lmap-row{
+  border-radius:6px!important;
+}
+#main > #m-chests.rw-strip .cm-card,
+#main > #m-shop.rw-strip .sh-card,
+#main > #m-helpers.rw-strip .hlp-pill{
+  box-shadow:0 2px 0 rgba(8,14,10,.78), inset 0 1px 0 rgba(255,244,204,.08)!important;
+}
+#main > #m-chests.rw-strip .cm-card .cm-ico,
+#main > #m-shop.rw-strip .sh-card .cm-ico,
+#main > #m-helpers.rw-strip .hlp-pill .hire-ico{
+  border-radius:5px!important;
+}
+#main > #m-helpers.rw-strip .hlp-info b{
+  font-size:10.5px!important;
+  letter-spacing:.01em!important;
+}
+#main > #m-land.rw-strip .land-sec-head{
+  font-size:9px!important;
+  letter-spacing:.06em!important;
+}
+#main > #m-land.rw-strip .lcard-btn,
+#main > #m-helpers.rw-strip .hlp-hire,
+#main > #m-helpers.rw-strip .hlp-fire,
+#main > #m-shop.rw-strip .sh-b,
+#main > #m-shop.rw-strip .sh-unlock,
+#main > #m-shop.rw-strip .sh-place,
+#main > #m-chests.rw-strip .cm-card .cm-tog,
+#main > #build-pop.rw-arch .build-x,
+#main > #m-helpers.rw-strip .build-x,
+#main > #m-chests.rw-strip .build-x,
+#main > #m-shop.rw-strip .build-x,
+#main > #m-land.rw-strip .build-x{
+  border-radius:5px!important;
+  box-shadow:0 2px 0 rgba(8,14,10,.65), inset 0 1px 0 rgba(255,255,255,.10)!important;
+}
+
+/* Match remaining center modals (Settings, Chest editor, Stats) */
+.modal-card{
+  border-radius:8px!important;
+  border:2px solid rgba(232,201,122,.34)!important;
+  box-shadow:0 6px 0 rgba(8,14,10,.82), 0 18px 42px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,244,204,.12)!important;
+}
+.modal-head{
+  border-bottom:1.5px solid rgba(232,201,122,.16)!important;
+}
+.modal-head b{
+  font-size:13px!important;
+  letter-spacing:.03em!important;
+  color:#f5ebd0!important;
+}
