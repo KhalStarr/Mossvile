@@ -180,10 +180,10 @@ function applyMapState(data, mapId, migrated = false) {
     const isFlower = ACTIVE_MAP === 'flower';
     const validCrop = k => Object.prototype.hasOwnProperty.call(CROPS, k);
 
-    S.dev = !!data.dev;
     const startC = isOrchard ? 120 : (isFlower ? 20 : 10);
-    S.devCoins = S.dev ? (data.devCoins ?? data.coins ?? startC) : null;
-    S.coins = S.dev ? 99999999 : (data.coins ?? startC);
+    S.dev = false;
+    S.devCoins = null;
+    S.coins = (data.dev && data.devCoins !== null && data.devCoins !== undefined) ? data.devCoins : (data.coins ?? startC);
     S.b = emptyCrops(); for (const [k, v] of Object.entries(data.b || {})) if (validCrop(k)) S.b[k] = v;
     S.h = emptyCrops(); for (const [k, v] of Object.entries(data.h || {})) if (validCrop(k)) S.h[k] = v;
     S.seeds = emptyCrops(); for (const [k, v] of Object.entries(data.seeds || {})) if (validCrop(k)) S.seeds[k] = v;
