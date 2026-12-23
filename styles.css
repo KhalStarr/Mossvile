@@ -4906,3 +4906,11 @@ body.ui-hidden #main > #m-land.rw-strip{
   letter-spacing:.03em!important;
   color:#f5ebd0!important;
 }
+
+/* ---------- v190: Silkscreen money display ---------- */
+#topbar .coin-pill #coins{
+  font-family:"Silkscreen",ui-sans-serif,system-ui,sans-serif!important;
+  font-size:13px!important;
+  letter-spacing:.02em!important;
+  line-height:1!important;
+}
